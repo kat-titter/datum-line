@@ -43,7 +43,7 @@ def a8():
         bad_batch = b['verdict'] == 'failed'
         h = ax.Y(0) - ax.Y(b['size'])
         g.append(f'<rect class="f" style="animation-delay:{0.2 + 0.06 * k:.2f}s" x="{ax.X(k + 0.18):.1f}" y="{ax.Y(b["size"]):.1f}" '
-                 f'width="{ax.X(0.64) - ax.X(0):.1f}" height="{h:.1f}" rx="3" fill="{PINK if bad_batch else FAINT}"/>')      # 17 Nov (Kat: "evry slide should use 1 or both colors"): the failed batches are the outliers, pink
+                 f'width="{ax.X(0.64) - ax.X(0):.1f}" height="{h:.1f}" rx="3" fill="{PINK if bad_batch else FAINT}"/>')      # every slide uses one or both of the deck's colours: the failed batches are the outliers, pink
         if b['batch'] in (good['batch'], bad['batch']):
             g.append(text(ax.X(k + 0.5), min(ax.Y(b['size']), ax.Y(line)) - 10, '&#9660;', 19, INK, 'middle'))   # over the fail line, never on it
     g.append(f'<path d="M {ax.x0} {ax.Y(line):.1f} L {ax.x0 + ax.w + 4} {ax.Y(line):.1f}" stroke="{INK2}" stroke-width="2" stroke-dasharray="6 5"/>'

@@ -1,4 +1,4 @@
-"""Last pass over the hand-built slides 02 and 03 (26 Oct 2026, Kat: "always explain where core key numbers come from"): each
+"""Last pass over the hand-built slides 02 and 03, so every key number says where it comes from: each
 key number on stage gets a short source line in the foot slot every builder slide uses (bottom left, bottom:44, Plex Mono 15px).
 Idempotent: each line is redrawn on every build."""
 import re
@@ -33,14 +33,14 @@ def motion(deck):
 
 
 def apply(deck):
-    # 26 Oct (Kat: "move 02 and 03 into builders"): the passes that patched 02 and 03 (sources, fewer_words, normal_defined,
+    # 26 Oct, 02 and 03 moved into builders: the passes that patched 02 and 03 (sources, fewer_words, normal_defined,
     # chance_grey, overlays_hide_team, talk_last, chance_tick, icon_floor, lab_tags, confusion_grid, tile_channels, real_cells)
     # left the chain; their result is figures/templates/slide02.html and slide03.html, edited there directly
     return bar_labels(doc_links(board_words(colour_meaning(motion(green_text(deck))))))
 
 
 def colour_meaning(s):
-    """26 Oct (Kat: "design cohesion: pink for outlier // single point, green for larger field"). Pink stays on marks for one lab,
+    """Design cohesion: pink for an outlier or a single point, green for the larger field. Pink stays on marks for one lab,
     one batch, one well or one flagged point (and the progress bar's "you are here"); everything that was pink only for emphasis
     or decoration turns green (headline accents, the field), grey (titles, rules, borders) or ink."""
     import re
@@ -87,7 +87,7 @@ DOCS = 'https://kat-titter.github.io/datum-line/docs/'
 
 
 def doc_links(s):
-    """26 Oct (Kat: "public pitch decks should link to public supporting docs: landscape, etc"): each slide with a document behind it
+    """A public pitch deck links to its public supporting documents (landscape and the rest): each slide with a document behind it
     links it in the bottom-right corner, left of the view dots; absolute URLs, so the PDF's links work too."""
     import re
     where = {3: ('whitepaper.html', 'white paper', True), 4: ('product-vision.html', 'product vision', True),

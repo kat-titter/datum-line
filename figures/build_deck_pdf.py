@@ -29,11 +29,11 @@ const META = {json.dumps(meta)};
 const PAGES = {json.dumps(pages)};
 // settle every animation and transition at its end state; keep shadows and gradients as on screen
 const SETTLE = '*{{animation-delay:0s!important;animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}}';      // .talk shows: the PDF prints the stage
-// 10 Nov (Kat: "keep the slides lowest essential text"): the PDF prints what the room sees; legends and sources are notes
+// slides carry the lowest essential text: the PDF prints what the room sees; legends and sources are notes
 const STAGE = '.pdf{{display:none!important}}.pdfv{{visibility:hidden!important}}';
 for (const [i, s] of PAGES) {{
   const host = document.createElement('div'); host.className = 'pg in';
-  // 17 Nov 2026 (Kat: "should link out to each slide"): each page takes its slide's address (04, 04b, A7), as the web deck's
+  // links reach each slide: each page takes its slide's address (04, 04b, A7), as the web deck's
   // sections do, so an in-page link (#A7) prints as a jump to that page of the PDF
   host.id = (i < 10 ? String(i + 1).padStart(2, '0') : 'A' + (i - 10)) + (s ? String.fromCharCode(97 + s) : '');
   // Chrome lists a PDF's jump targets from links in the page itself and never looks inside a slide's shadow tree, so each page

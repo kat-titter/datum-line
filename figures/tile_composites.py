@@ -1,4 +1,4 @@
-"""03's tiles as two-channel composites (26 Oct, Kat: "dont show only nuclei in images: two channels one pink one green").
+"""03's tiles as two-channel composites, one pink and one green, so an image shows more than nuclei.
 For each lab, the DMSO field e15 imaged on the lab's first plate (cache/images, as the game on slide 03 shows it): DNA
 (Hoechst) as pink nuclei laid over AGP (phalloidin, WGA) as a green cell body, each channel as e15 windowed it, on black;
 320 x 320 JPEG. The field's width in microns goes beside it, so the 100-micron bars stay true. Run once; the assets are tracked.
@@ -6,7 +6,7 @@ For each lab, the DMSO field e15 imaged on the lab's first plate (cache/images, 
 Usage:  python figures/tile_composites.py
 Writes: figures/assets/tile-composite/{source}.jpg, figures/assets/tile-composite/fields.json, and your-lab.jpg / your-lab.json
 
-your-lab (1 Nov 2026, Kat: "animate empty data > your data" on the final slide): the tile that fills on slide 10 with the
+your-lab (1 Nov 2026, the final slide's move from empty data to your data): the tile that fills on slide 10 with the
 listener's data. No listener has shared yet, so it stands in with lab 2's ("my cells" on 02b) DMSO field from its second
 plate, the same recipe; the reader's layer says so.
 """
