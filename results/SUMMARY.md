@@ -395,8 +395,6 @@ Can the lab be named? 38,063 DMSO wells the move never saw, 1,828 plates, 128 ba
 
 The centre aligns: to a straight-line classifier the lab goes from 99.9% to 11.8% in the field's frame (13.0% on own controls, 14.7% with only the plate's DMSO mean removed), against 9.1% by chance and 8.8% with shuffled labels. The spread does not: given each component's square as well, the same classifier names the lab 44.3% of the time. The move is a shift and a rescale, not an eraser.
 
-Curve over the number of reference labs: partial: m = 4, 6, 7, 8, 9 still running.
-
 Does the gain grow? 125 batches of 11 labs, each judged against all 10 other labs on 7 compounds; 4 batches left out for failed positive controls. The reference is m of the other labs: 3 sets per judged lab and m (every set when fewer exist), and the 10th to 90th percentile is over draws of the whole field, one of its sets for each judged lab. Higher is better. Flat lines, in the 10-lab space: as measured 0.746 agreement and 0.520 margin; own controls 0.760 and 0.565.
 
 | labs in the reference | agreement, field's frame | 10th to 90th | margin, field's frame | 10th to 90th | as measured in the same space: agreement, margin | control, labs dissolved: agreement, margin |
@@ -404,7 +402,12 @@ Does the gain grow? 125 batches of 11 labs, each judged against all 10 other lab
 | 1 | 0.756 | 0.750 to 0.763 | 0.565 | 0.539 to 0.590 | 0.733, 0.530 | 0.782, 0.589 |
 | 2 | 0.771 | 0.762 to 0.779 | 0.596 | 0.576 to 0.618 | 0.747, 0.535 | 0.782, 0.587 |
 | 3 | 0.776 | 0.769 to 0.786 | 0.586 | 0.570 to 0.603 | 0.750, 0.532 | not run |
+| 4 | 0.782 | 0.779 to 0.786 | 0.589 | 0.581 to 0.596 | 0.750, 0.527 | 0.782, 0.587 |
 | 5 | 0.784 | 0.780 to 0.787 | 0.578 | 0.571 to 0.585 | 0.750, 0.517 | not run |
+| 6 | 0.780 | 0.774 to 0.786 | 0.591 | 0.581 to 0.600 | 0.746, 0.526 | not run |
+| 7 | 0.785 | 0.783 to 0.787 | 0.579 | 0.574 to 0.584 | 0.749, 0.516 | not run |
+| 8 | 0.780 | 0.778 to 0.782 | 0.589 | 0.585 to 0.594 | 0.744, 0.523 | 0.782, 0.587 |
+| 9 | 0.782 | 0.780 to 0.785 | 0.585 | 0.578 to 0.591 | 0.746, 0.519 | not run |
 | 10 | 0.782 | one set | 0.588 | one set | 0.746, 0.520 | not run |
 
 From 1 reference lab to all 10: agreement +0.026 (higher in 118 of 125 batches), margin +0.023 (higher in 107 of 125). Control, each batch moved by another lab's DMSO wells (20 shuffles, all 10 labs in the reference): agreement 0.725, margin 0.510.
