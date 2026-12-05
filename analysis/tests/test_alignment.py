@@ -134,7 +134,8 @@ class Lift(unittest.TestCase):
         pooled = [e10.POSCON[c] for c in COMPOUNDS]
         missing = (meta.Metadata_Source == 'source_5') & (meta.Metadata_JCP2022 == COMPOUNDS[2])   # one lab never ran one compound
         meta, X = meta[~missing].reset_index(drop=True), X[~missing.to_numpy()]
-        t = pd.concat([e21.lift_for(l, e21.wells_in_frame(meta, X, l, pooled, set(), K, SHRINK), labs, draws=4) for l in labs])
+        wells = {l: e21.wells_in_frame(meta, X, l, pooled, set(), K, SHRINK) for l in labs}
+        t = pd.concat([e21.lift_for(l, wells[l], labs, draws=4) for l in labs] + [e21.shuffled_labels(l, wells[l], labs, shuffles=3) for l in labs])
         self.assertEqual(set(t.form), set(e21.FORMS))
         alone = t[(t.m == 1) & (t.held_out == 'source_1') & (t.arm == 'raw') & (t.model == 'nearest centroid') & (t.form == e21.FORMS[0])]
         self.assertEqual(len(alone), 3)                                # of four single labs, the one that lacks a compound is not used
@@ -146,7 +147,10 @@ class Lift(unittest.TestCase):
         out = e21.summarise(t, np.random.default_rng(0))
         easy = out[e21.FORMS[0]]
         self.assertGreater(easy['name the compound']['logistic regression']['auc']['as measured'], 0.9)
-        self.assertAlmostEqual(easy['name the compound']['control: training labels shuffled']['auc'], 0.5, delta=0.15)
+        shuffled = easy['name the compound']['control: training labels shuffled']
+        self.assertAlmostEqual(shuffled['auc'], 0.5, delta=0.15)
+        self.assertEqual(shuffled['draws_per_lab'], 3)
+        self.assertTrue(shuffled['ci95'][0] <= shuffled['auc'] <= shuffled['ci95'][1])
         self.assertAlmostEqual(easy['same or different']['control: held-out labels shuffled']['auc'], 0.5, delta=0.05)
         self.assertEqual(sorted(easy['name the compound']['nearest centroid']['by_training_labs']), [1, 2, 3, 4])
 

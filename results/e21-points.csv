@@ -1,5 +1,5 @@
 held_out,form,task,model,m,arm,auc,draws,test_wells,train_plates
-source_1,all compounds,name the compound,control: training labels shuffled,10,raw,0.4951,1,2848,1713.0
+source_1,all compounds,name the compound,control: training labels shuffled,10,raw,0.5006,20,2848,1713.0
 source_1,all compounds,name the compound,logistic regression,1,field,0.856,6,2848,189.5
 source_1,all compounds,name the compound,logistic regression,1,own,0.8238,6,2848,189.5
 source_1,all compounds,name the compound,logistic regression,1,raw,0.8453,6,2848,189.5
@@ -64,7 +64,7 @@ source_1,all compounds,same or different,control: held-out labels shuffled,10,ra
 source_1,all compounds,same or different,cosine of two wells,10,field,0.7693,3,2848,1713.0
 source_1,all compounds,same or different,cosine of two wells,10,own,0.7624,3,2848,1713.0
 source_1,all compounds,same or different,cosine of two wells,10,raw,0.7594,3,2848,1713.0
-source_1,without AMG900,name the compound,control: training labels shuffled,10,raw,0.512,1,2441,1713.0
+source_1,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5105,20,2441,1713.0
 source_1,without AMG900,name the compound,logistic regression,1,field,0.8448,6,2441,189.5
 source_1,without AMG900,name the compound,logistic regression,1,own,0.8174,6,2441,189.5
 source_1,without AMG900,name the compound,logistic regression,1,raw,0.8255,6,2441,189.5
@@ -129,7 +129,7 @@ source_1,without AMG900,same or different,control: held-out labels shuffled,10,r
 source_1,without AMG900,same or different,cosine of two wells,10,field,0.7418,3,2441,1713.0
 source_1,without AMG900,same or different,cosine of two wells,10,own,0.7335,3,2441,1713.0
 source_1,without AMG900,same or different,cosine of two wells,10,raw,0.7368,3,2441,1713.0
-source_10,all compounds,name the compound,control: training labels shuffled,10,raw,0.4423,1,5734,1559.0
+source_10,all compounds,name the compound,control: training labels shuffled,10,raw,0.496,20,5734,1559.0
 source_10,all compounds,name the compound,logistic regression,1,field,0.9431,5,5734,191.0
 source_10,all compounds,name the compound,logistic regression,1,own,0.9161,5,5734,191.0
 source_10,all compounds,name the compound,logistic regression,1,raw,0.9338,5,5734,191.0
@@ -194,7 +194,7 @@ source_10,all compounds,same or different,control: held-out labels shuffled,10,r
 source_10,all compounds,same or different,cosine of two wells,10,field,0.8346,3,5734,1559.0
 source_10,all compounds,same or different,cosine of two wells,10,own,0.8183,3,5734,1559.0
 source_10,all compounds,same or different,cosine of two wells,10,raw,0.7997,3,5734,1559.0
-source_10,without AMG900,name the compound,control: training labels shuffled,10,raw,0.4843,1,4914,1559.0
+source_10,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5052,20,4914,1559.0
 source_10,without AMG900,name the compound,logistic regression,1,field,0.9626,5,4914,191.0
 source_10,without AMG900,name the compound,logistic regression,1,own,0.9325,5,4914,191.0
 source_10,without AMG900,name the compound,logistic regression,1,raw,0.9515,5,4914,191.0
@@ -259,7 +259,7 @@ source_10,without AMG900,same or different,control: held-out labels shuffled,10,
 source_10,without AMG900,same or different,cosine of two wells,10,field,0.791,3,4914,1559.0
 source_10,without AMG900,same or different,cosine of two wells,10,own,0.7736,3,4914,1559.0
 source_10,without AMG900,same or different,cosine of two wells,10,raw,0.7573,3,4914,1559.0
-source_11,all compounds,name the compound,control: training labels shuffled,10,raw,0.47,1,4599,1597.0
+source_11,all compounds,name the compound,control: training labels shuffled,10,raw,0.4948,20,4599,1597.0
 source_11,all compounds,name the compound,logistic regression,1,field,0.8126,6,4599,187.8
 source_11,all compounds,name the compound,logistic regression,1,own,0.8091,6,4599,187.8
 source_11,all compounds,name the compound,logistic regression,1,raw,0.7968,6,4599,187.8
@@ -324,7 +324,7 @@ source_11,all compounds,same or different,control: held-out labels shuffled,10,r
 source_11,all compounds,same or different,cosine of two wells,10,field,0.8093,3,4599,1597.0
 source_11,all compounds,same or different,cosine of two wells,10,own,0.8036,3,4599,1597.0
 source_11,all compounds,same or different,cosine of two wells,10,raw,0.7874,3,4599,1597.0
-source_11,without AMG900,name the compound,control: training labels shuffled,10,raw,0.4934,1,3938,1597.0
+source_11,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5212,20,3938,1597.0
 source_11,without AMG900,name the compound,logistic regression,1,field,0.8063,6,3938,187.8
 source_11,without AMG900,name the compound,logistic regression,1,own,0.7899,6,3938,187.8
 source_11,without AMG900,name the compound,logistic regression,1,raw,0.7656,6,3938,187.8
@@ -389,7 +389,7 @@ source_11,without AMG900,same or different,control: held-out labels shuffled,10,
 source_11,without AMG900,same or different,cosine of two wells,10,field,0.7468,3,3938,1597.0
 source_11,without AMG900,same or different,cosine of two wells,10,own,0.7427,3,3938,1597.0
 source_11,without AMG900,same or different,cosine of two wells,10,raw,0.7291,3,3938,1597.0
-source_15,all compounds,name the compound,control: training labels shuffled,10,raw,0.5087,1,4065,1618.0
+source_15,all compounds,name the compound,control: training labels shuffled,10,raw,0.4826,20,4065,1618.0
 source_15,all compounds,name the compound,logistic regression,1,field,0.8413,6,4065,173.3
 source_15,all compounds,name the compound,logistic regression,1,own,0.8099,6,4065,173.3
 source_15,all compounds,name the compound,logistic regression,1,raw,0.8414,6,4065,173.3
@@ -454,7 +454,7 @@ source_15,all compounds,same or different,control: held-out labels shuffled,10,r
 source_15,all compounds,same or different,cosine of two wells,10,field,0.8009,3,4065,1618.0
 source_15,all compounds,same or different,cosine of two wells,10,own,0.7901,3,4065,1618.0
 source_15,all compounds,same or different,cosine of two wells,10,raw,0.7793,3,4065,1618.0
-source_15,without AMG900,name the compound,control: training labels shuffled,10,raw,0.3469,1,3484,1618.0
+source_15,without AMG900,name the compound,control: training labels shuffled,10,raw,0.4814,20,3484,1618.0
 source_15,without AMG900,name the compound,logistic regression,1,field,0.8266,6,3484,173.3
 source_15,without AMG900,name the compound,logistic regression,1,own,0.7847,6,3484,173.3
 source_15,without AMG900,name the compound,logistic regression,1,raw,0.8239,6,3484,173.3
@@ -519,7 +519,7 @@ source_15,without AMG900,same or different,control: held-out labels shuffled,10,
 source_15,without AMG900,same or different,cosine of two wells,10,field,0.759,3,3484,1618.0
 source_15,without AMG900,same or different,cosine of two wells,10,own,0.748,3,3484,1618.0
 source_15,without AMG900,same or different,cosine of two wells,10,raw,0.7439,3,3484,1618.0
-source_2,all compounds,name the compound,control: training labels shuffled,10,raw,0.427,1,5828,1556.0
+source_2,all compounds,name the compound,control: training labels shuffled,10,raw,0.5025,20,5828,1556.0
 source_2,all compounds,name the compound,logistic regression,1,field,0.92,5,5828,182.8
 source_2,all compounds,name the compound,logistic regression,1,own,0.8821,5,5828,182.8
 source_2,all compounds,name the compound,logistic regression,1,raw,0.8906,5,5828,182.8
@@ -584,7 +584,7 @@ source_2,all compounds,same or different,control: held-out labels shuffled,10,ra
 source_2,all compounds,same or different,cosine of two wells,10,field,0.8421,3,5828,1556.0
 source_2,all compounds,same or different,cosine of two wells,10,own,0.8417,3,5828,1556.0
 source_2,all compounds,same or different,cosine of two wells,10,raw,0.8135,3,5828,1556.0
-source_2,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5384,1,4995,1556.0
+source_2,without AMG900,name the compound,control: training labels shuffled,10,raw,0.4895,20,4995,1556.0
 source_2,without AMG900,name the compound,logistic regression,1,field,0.9351,5,4995,182.8
 source_2,without AMG900,name the compound,logistic regression,1,own,0.8895,5,4995,182.8
 source_2,without AMG900,name the compound,logistic regression,1,raw,0.8821,5,4995,182.8
@@ -649,7 +649,7 @@ source_2,without AMG900,same or different,control: held-out labels shuffled,10,r
 source_2,without AMG900,same or different,cosine of two wells,10,field,0.8018,3,4995,1556.0
 source_2,without AMG900,same or different,cosine of two wells,10,own,0.7963,3,4995,1556.0
 source_2,without AMG900,same or different,cosine of two wells,10,raw,0.7747,3,4995,1556.0
-source_3,all compounds,name the compound,control: training labels shuffled,10,raw,0.4645,1,4815,1592.0
+source_3,all compounds,name the compound,control: training labels shuffled,10,raw,0.5128,20,4815,1592.0
 source_3,all compounds,name the compound,logistic regression,1,field,0.9264,5,4815,176.6
 source_3,all compounds,name the compound,logistic regression,1,own,0.8736,5,4815,176.6
 source_3,all compounds,name the compound,logistic regression,1,raw,0.9123,5,4815,176.6
@@ -714,7 +714,7 @@ source_3,all compounds,same or different,control: held-out labels shuffled,10,ra
 source_3,all compounds,same or different,cosine of two wells,10,field,0.8547,3,4815,1592.0
 source_3,all compounds,same or different,cosine of two wells,10,own,0.8478,3,4815,1592.0
 source_3,all compounds,same or different,cosine of two wells,10,raw,0.8343,3,4815,1592.0
-source_3,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5845,1,4126,1592.0
+source_3,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5321,20,4126,1592.0
 source_3,without AMG900,name the compound,logistic regression,1,field,0.9083,5,4126,176.6
 source_3,without AMG900,name the compound,logistic regression,1,own,0.8413,5,4126,176.6
 source_3,without AMG900,name the compound,logistic regression,1,raw,0.8955,5,4126,176.6
@@ -779,7 +779,7 @@ source_3,without AMG900,same or different,control: held-out labels shuffled,10,r
 source_3,without AMG900,same or different,cosine of two wells,10,field,0.8255,3,4126,1592.0
 source_3,without AMG900,same or different,cosine of two wells,10,own,0.8161,3,4126,1592.0
 source_3,without AMG900,same or different,cosine of two wells,10,raw,0.8102,3,4126,1592.0
-source_5,all compounds,name the compound,control: training labels shuffled,10,raw,0.4863,1,5516,1567.0
+source_5,all compounds,name the compound,control: training labels shuffled,10,raw,0.501,20,5516,1567.0
 source_5,all compounds,name the compound,logistic regression,1,field,0.9283,6,5516,174.2
 source_5,all compounds,name the compound,logistic regression,1,own,0.9426,6,5516,174.2
 source_5,all compounds,name the compound,logistic regression,1,raw,0.9074,6,5516,174.2
@@ -844,7 +844,7 @@ source_5,all compounds,same or different,control: held-out labels shuffled,10,ra
 source_5,all compounds,same or different,cosine of two wells,10,field,0.8463,3,5516,1567.0
 source_5,all compounds,same or different,cosine of two wells,10,own,0.8429,3,5516,1567.0
 source_5,all compounds,same or different,cosine of two wells,10,raw,0.8201,3,5516,1567.0
-source_5,without AMG900,name the compound,control: training labels shuffled,10,raw,0.428,1,4728,1567.0
+source_5,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5155,20,4728,1567.0
 source_5,without AMG900,name the compound,logistic regression,1,field,0.9405,6,4728,174.2
 source_5,without AMG900,name the compound,logistic regression,1,own,0.926,6,4728,174.2
 source_5,without AMG900,name the compound,logistic regression,1,raw,0.9035,6,4728,174.2
@@ -909,7 +909,7 @@ source_5,without AMG900,same or different,control: held-out labels shuffled,10,r
 source_5,without AMG900,same or different,cosine of two wells,10,field,0.8165,3,4728,1567.0
 source_5,without AMG900,same or different,cosine of two wells,10,own,0.8058,3,4728,1567.0
 source_5,without AMG900,same or different,cosine of two wells,10,raw,0.7932,3,4728,1567.0
-source_6,all compounds,name the compound,control: training labels shuffled,10,raw,0.4965,1,5857,1555.0
+source_6,all compounds,name the compound,control: training labels shuffled,10,raw,0.4907,20,5857,1555.0
 source_6,all compounds,name the compound,logistic regression,1,field,0.9513,6,5857,156.3
 source_6,all compounds,name the compound,logistic regression,1,own,0.9105,6,5857,156.3
 source_6,all compounds,name the compound,logistic regression,1,raw,0.9271,6,5857,156.3
@@ -974,7 +974,7 @@ source_6,all compounds,same or different,control: held-out labels shuffled,10,ra
 source_6,all compounds,same or different,cosine of two wells,10,field,0.8319,3,5857,1555.0
 source_6,all compounds,same or different,cosine of two wells,10,own,0.833,3,5857,1555.0
 source_6,all compounds,same or different,cosine of two wells,10,raw,0.8152,3,5857,1555.0
-source_6,without AMG900,name the compound,control: training labels shuffled,10,raw,0.6171,1,5020,1555.0
+source_6,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5363,20,5020,1555.0
 source_6,without AMG900,name the compound,logistic regression,1,field,0.9364,6,5020,156.3
 source_6,without AMG900,name the compound,logistic regression,1,own,0.9126,6,5020,156.3
 source_6,without AMG900,name the compound,logistic regression,1,raw,0.904,6,5020,156.3
@@ -1039,7 +1039,7 @@ source_6,without AMG900,same or different,control: held-out labels shuffled,10,r
 source_6,without AMG900,same or different,cosine of two wells,10,field,0.7999,3,5020,1555.0
 source_6,without AMG900,same or different,cosine of two wells,10,own,0.7938,3,5020,1555.0
 source_6,without AMG900,same or different,cosine of two wells,10,raw,0.7874,3,5020,1555.0
-source_7,all compounds,name the compound,control: training labels shuffled,10,raw,0.3989,1,3240,1649.0
+source_7,all compounds,name the compound,control: training labels shuffled,10,raw,0.4979,20,3240,1649.0
 source_7,all compounds,name the compound,logistic regression,1,field,0.8398,5,3240,155.0
 source_7,all compounds,name the compound,logistic regression,1,own,0.7934,5,3240,155.0
 source_7,all compounds,name the compound,logistic regression,1,raw,0.8114,5,3240,155.0
@@ -1104,7 +1104,7 @@ source_7,all compounds,same or different,control: held-out labels shuffled,10,ra
 source_7,all compounds,same or different,cosine of two wells,10,field,0.8288,3,3240,1649.0
 source_7,all compounds,same or different,cosine of two wells,10,own,0.789,3,3240,1649.0
 source_7,all compounds,same or different,cosine of two wells,10,raw,0.7738,3,3240,1649.0
-source_7,without AMG900,name the compound,control: training labels shuffled,10,raw,0.4869,1,2775,1649.0
+source_7,without AMG900,name the compound,control: training labels shuffled,10,raw,0.4956,20,2775,1649.0
 source_7,without AMG900,name the compound,logistic regression,1,field,0.8836,5,2775,155.0
 source_7,without AMG900,name the compound,logistic regression,1,own,0.8095,5,2775,155.0
 source_7,without AMG900,name the compound,logistic regression,1,raw,0.8307,5,2775,155.0
@@ -1169,7 +1169,7 @@ source_7,without AMG900,same or different,control: held-out labels shuffled,10,r
 source_7,without AMG900,same or different,cosine of two wells,10,field,0.7823,3,2775,1649.0
 source_7,without AMG900,same or different,cosine of two wells,10,own,0.7373,3,2775,1649.0
 source_7,without AMG900,same or different,cosine of two wells,10,raw,0.7332,3,2775,1649.0
-source_8,all compounds,name the compound,control: training labels shuffled,10,raw,0.3466,1,5464,1569.0
+source_8,all compounds,name the compound,control: training labels shuffled,10,raw,0.4794,20,5464,1569.0
 source_8,all compounds,name the compound,logistic regression,1,field,0.9601,5,5464,189.8
 source_8,all compounds,name the compound,logistic regression,1,own,0.9308,5,5464,189.8
 source_8,all compounds,name the compound,logistic regression,1,raw,0.9413,5,5464,189.8
@@ -1234,7 +1234,7 @@ source_8,all compounds,same or different,control: held-out labels shuffled,10,ra
 source_8,all compounds,same or different,cosine of two wells,10,field,0.8644,3,5464,1569.0
 source_8,all compounds,same or different,cosine of two wells,10,own,0.858,3,5464,1569.0
 source_8,all compounds,same or different,cosine of two wells,10,raw,0.8195,3,5464,1569.0
-source_8,without AMG900,name the compound,control: training labels shuffled,10,raw,0.4565,1,4683,1569.0
+source_8,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5024,20,4683,1569.0
 source_8,without AMG900,name the compound,logistic regression,1,field,0.9424,5,4683,189.8
 source_8,without AMG900,name the compound,logistic regression,1,own,0.9389,5,4683,189.8
 source_8,without AMG900,name the compound,logistic regression,1,raw,0.9225,5,4683,189.8
@@ -1299,7 +1299,7 @@ source_8,without AMG900,same or different,control: held-out labels shuffled,10,r
 source_8,without AMG900,same or different,cosine of two wells,10,field,0.8263,3,4683,1569.0
 source_8,without AMG900,same or different,cosine of two wells,10,own,0.81,3,4683,1569.0
 source_8,without AMG900,same or different,cosine of two wells,10,raw,0.7773,3,4683,1569.0
-source_9,all compounds,name the compound,control: training labels shuffled,10,raw,0.4833,1,9504,1665.0
+source_9,all compounds,name the compound,control: training labels shuffled,10,raw,0.5078,20,9504,1665.0
 source_9,all compounds,name the compound,logistic regression,1,field,0.8436,6,9504,151.8
 source_9,all compounds,name the compound,logistic regression,1,own,0.7909,6,9504,151.8
 source_9,all compounds,name the compound,logistic regression,1,raw,0.763,6,9504,151.8
@@ -1364,7 +1364,7 @@ source_9,all compounds,same or different,control: held-out labels shuffled,10,ra
 source_9,all compounds,same or different,cosine of two wells,10,field,0.8107,3,9504,1665.0
 source_9,all compounds,same or different,cosine of two wells,10,own,0.8,3,9504,1665.0
 source_9,all compounds,same or different,cosine of two wells,10,raw,0.7859,3,9504,1665.0
-source_9,without AMG900,name the compound,control: training labels shuffled,10,raw,0.4026,1,7920,1665.0
+source_9,without AMG900,name the compound,control: training labels shuffled,10,raw,0.5239,20,7920,1665.0
 source_9,without AMG900,name the compound,logistic regression,1,field,0.8378,6,7920,151.8
 source_9,without AMG900,name the compound,logistic regression,1,own,0.7484,6,7920,151.8
 source_9,without AMG900,name the compound,logistic regression,1,raw,0.7683,6,7920,151.8
