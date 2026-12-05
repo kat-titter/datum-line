@@ -1,0 +1,233 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Datum Line &#183; FRO idea submission</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap"><style>
+:root{--bg:#f6f7f7;--ink:#14171a;--mute:#5d6569;--soft:#454c50;--rule:#dfe3e5;--acc:#be1e74;--grn:#0f8f6c;--gtx:#0a7457}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--ink:#f6f7f7;--mute:#a3abae;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0;--gtx:#3fe0a0}}
+:root[data-theme="dark"]{--bg:#14171a;--ink:#f6f7f7;--mute:#a3abae;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0;--gtx:#3fe0a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--soft);font-family:'Archivo','Helvetica Neue',Helvetica,sans-serif;font-size:16px;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:48px 18px 72px}
+.mast{padding-bottom:18px;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--acc),var(--grn)) 1}
+.eyebrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:'IBM Plex Mono',Menlo,monospace;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.draft{color:var(--acc)}
+h1{font-weight:700;font-size:clamp(34px,6.4vw,50px);letter-spacing:-.035em;line-height:1.03;color:var(--ink);margin:20px 0 10px}
+.sub{font-size:19px;line-height:1.35;color:var(--ink);margin:0}
+.grn{color:var(--gtx)} .ac{color:var(--acc)}
+.back{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute);margin-top:10px}
+@media print{.back{display:none}}
+section{margin-top:34px}
+h2{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--gtx);margin:0 0 12px}
+h2 .n{color:var(--mute);margin-right:10px}
+.lead{font-size:20px;font-weight:600;line-height:1.32;color:var(--ink);margin:0 0 14px;text-wrap:balance}
+p,li{text-wrap:pretty}
+p{margin:0 0 12px} b{color:var(--ink);font-weight:600}
+.hl{background:color-mix(in srgb,var(--acc) 16%,transparent);border-radius:4px;padding:0 3px;color:var(--ink)}
+.fit{font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.4;color:var(--ink);border-left:2px solid var(--grn);padding:4px 0 4px 18px;margin:4px 0 14px}
+.fit b{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:4px 0 2px}
+.stat .v{font-size:29px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1;white-space:nowrap}
+.stat .l{font-size:13.5px;line-height:1.4;color:var(--mute);margin-top:6px}
+.r{font-family:'IBM Plex Mono',monospace;font-size:.78em;color:var(--mute)}
+ul{margin:0 0 12px;padding-left:18px} li{margin-bottom:5px} li::marker{color:var(--mute)}
+.why div{display:flex;gap:16px;align-items:baseline;margin-bottom:7px}
+.why b{flex:none;width:92px;color:var(--ink)}
+.why p{margin:0;font-size:15px;color:var(--soft)}
+.layers{display:grid;grid-template-columns:1fr 64px 1fr;align-items:stretch;gap:0;margin-top:4px}
+.box{border:1.5px solid var(--ink);border-radius:10px;padding:10px 14px 11px}
+.box.fro{border-color:var(--grn)}
+.box .k{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.07em;color:var(--mute)}
+.box .t{font-weight:600;color:var(--ink);font-size:17px;margin:1px 0 5px}
+.box ul{font-size:13.5px;line-height:1.4;margin:0;padding-left:15px}
+.flow{display:flex;flex-direction:column;justify-content:center;gap:12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);text-align:center}
+.flow span{display:block;color:var(--ink);font-size:15px}
+.note{font-size:13.5px;color:var(--mute);margin-top:10px}
+.tw{overflow-x:auto;margin:6px 0 2px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.38}
+th{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);text-align:left;padding:7px 9px;border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+td{padding:8px 9px;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{color:var(--ink)}
+tr.tot td{border-top:1.5px solid var(--ink);border-bottom:none;font-weight:600;color:var(--ink);padding-top:9px}
+.gate{color:var(--gtx);font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.yes{color:var(--gtx);font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.refs{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-size:12px;line-height:1.55;color:var(--mute)}
+.refs h2{margin-bottom:8px}
+.refs ol{margin:0;padding-left:20px} .refs li{margin-bottom:5px} .refs li::marker{font-family:'IBM Plex Mono',monospace;color:var(--acc)}
+a{color:inherit}
+sup.ref{font-family:'IBM Plex Mono',monospace;font-size:.72em;line-height:0} sup.ref a{color:var(--acc);text-decoration:none}
+@media (max-width:640px){.stats,.cols,.layers{grid-template-columns:minmax(0,1fr)}.stats{gap:16px}.flow{flex-direction:row;justify-content:space-around;padding:8px 0}.why b{width:auto}.why div{flex-direction:column;gap:2px}}
+@media print{body{background:#fff;font-size:10pt;line-height:1.45}main{max-width:none;padding:0}h1{font-size:26pt;margin:8pt 0 5pt}.sub{font-size:12pt}section{margin-top:13pt;break-inside:avoid}h2{margin-bottom:6pt}.lead{font-size:12pt;margin-bottom:9pt}.fit{font-size:11pt}.stat .v{font-size:19pt}.stat .l,.box ul,.note,.refs,td,th{font-size:8.6pt}table,.layers,.stats,.why{break-inside:avoid}.refs{margin-top:14pt}tr{break-inside:avoid}h2{break-after:avoid}}
+@page{size:letter;margin:.5in .7in}
+.trace{margin-top:28px;border-top:1px solid var(--rule);padding-top:10px}
+.trace summary{cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gtx)}
+.trace p{font-size:13px;color:var(--mute);margin:10px 0 6px}
+.trace td,.trace th{font-size:12.5px}
+.trace .arg{color:var(--acc)}
+@media print{.trace{display:none}}
+</style></head><body><main>
+
+<header class="mast"><div class="eyebrow"><span>Datum Line &#183; FRO idea submission &#183; Convergent Research</span><span class="draft">draft &#183; 1 Dec 2026</span></div>
+<h1>A neutral ruler for cell data.</h1>
+<p class="sub">A nonprofit focused research organization that builds the open reference for what <span class="grn">&#8220;normal&#8221; cells look like in every lab</span>&#8212;so any lab, dataset or model can be measured against the same line.</p>
+<div class="back"><a href="./">&#8592; all documents</a> &#183; Kat Titterton &#183; San Francisco &#183; <a href="https://kat-titter.github.io/datum-line/">kat-titter.github.io/datum-line</a></div></header>
+
+<section id="thesis">
+<p class="lead">Every result in biology is a difference from a control, and nobody checks the control against anyone else&#8217;s.</p>
+<p>Biology is pooling cell images to train AI, yet a model can name the lab from control wells alone at <span class="hl">99.9% balanced accuracy against 9.1% chance</span> on held-out plates&#8212;so the pooled data is not comparable across the labs that made it.<sup class="ref"><a href="#r1">1</a></sup> Datum Line&#8217;s north star is one open reference map of raw control images, held by a nonprofit, that places any lab&#8217;s cells among everyone else&#8217;s and says how far they have drifted. The holder of that reference must not profit from the answer; that is why it is an FRO, not a company.</p>
+</section>
+
+<section id="bottleneck"><h2><span class="n">01</span>The bottleneck</h2>
+<p class="lead">Cell data does not convert between labs, and the field is pooling it anyway.</p>
+<div class="stats">
+<div class="stat"><div class="v">$1.8B</div><div class="l">the Biohub virtual-cell initiative with DeepMind, Meta, DOE and NIH, pooling cell data to train AI <span class="r">[<a href="#r2">2</a>]</span></div></div>
+<div class="stat"><div class="v">54&#8211;68%</div><div class="l">of compounds pair <i>across</i> four imaging sites running one protocol, against 84&#8211;94% replicating within a site <span class="r">[<a href="#r3">3</a>]</span></div></div>
+<div class="stat"><div class="v">99.9%</div><div class="l">a classifier names the lab from control wells alone, vs 9.1% chance, on public JUMP data <span class="r">[<a href="#r1">1</a>]</span></div></div>
+</div>
+<p style="margin-top:14px">A plate can pass every local quality rule while its vehicle-control wells look like a different lab&#8217;s. &#8220;Normal&#8221; is a comparison no lab can make alone, because no lab can see the others. Consortia publish but do not refresh; platforms erase the lab signal. The layer that would let the field&#8217;s pooled cell data be trusted&#8212;a living, neutral reference every lab is measured against&#8212;does not exist. As the field spends billions turning cell images into models, that missing layer becomes load-bearing.</p>
+</section>
+
+<section id="why-fro"><h2><span class="n">02</span>Why an FRO, not a startup or a lab</h2>
+<p class="fit"><b>An FRO is the best mechanism for building</b> a shared, neutral reference for cell data <b>because it can</b> hold the reference as a public good that no contributor profits from, pool controls from competing labs, and keep refreshing the map for the field&#8217;s benefit, <b>whereas the most plausible alternatives would</b> each break one of those: a company must capture the value it creates, an academic lab cannot sustain the engineering or the cross-lab coordination, and a consortium publishes a snapshot and disbands.</p>
+<p>Convergent&#8217;s own near-miss warning is &#8220;do my startup idea, just with nonprofit funding.&#8221;<sup class="ref"><a href="#r4">4</a></sup> Datum Line passes that test on its defining rule: <span class="hl">the holder of a reference must not profit from the answer it gives.</span> A for-profit that owned the map would have a reason to grade its own members, its own instruments, or its paying customers&#8217; data favourably&#8212;and every lab knows it, so none would contribute. Neutrality is not a value statement here; it is the condition under which labs share at all, which makes the public good and the working product the same object.</p>
+<div class="why">
+<div><b>High-impact</b><p>If cell data becomes comparable, every screen, dataset and virtual-cell model inherits a trustable baseline&#8212;a reference like the one sequencing got from the Human Genome Project.<sup class="ref"><a href="#r5">5</a></sup></p></div>
+<div><b>Not for-profit</b><p>The benefit is diffuse and delayed: the value accrues to the field, not to one dataset, so the market alone does not build it.</p></div>
+<div><b>Not a lab</b><p>It needs sustained engineering, terabyte data handling and coordination across many sites&#8212;not a sequence of papers from one group.</p></div>
+<div><b>Catalytic</b><p>Once the reference exists, journals, consortia, instrument makers and model builders can all build on it; the FRO makes the capability credible, then hands it on.</p></div>
+</div>
+</section>
+
+<section id="output"><h2><span class="n">03</span>What gets built</h2>
+<p class="lead">An open map of every lab&#8217;s control cells, the standard for drift measured on it, and an open benchmark.</p>
+<p>Labs place the control wells they already image onto one shared map; the map returns where their cells sit, how far they have moved from their own baseline, and which features moved. Only control wells are shared. The open reference and its code are the public good; a membership to the live repository is how it sustains itself and reaches the field.</p>
+<div class="layers">
+<div class="box fro"><div class="k">NONPROFIT FRO &#183; OPEN</div><div class="t">The reference</div>
+<ul><li>map of every lab&#8217;s controls</li><li>the standard for drift</li><li>an open benchmark + MIT code</li></ul></div>
+<div class="flow"><div><span>&#8594;</span> map</div><div><span>&#8592;</span> licence</div></div>
+<div class="box"><div class="k">MEMBERSHIP &#183; SUSTAINS IT</div><div class="t">The living repository</div>
+<ul><li>labs that share join free</li><li>screening teams pay per line</li><li>AI teams pay by API</li></ul></div>
+</div>
+<p class="note"><b>Open:</b> the map, the standard, the code, the benchmark. <b>Paid:</b> private per-batch checks and API access. Each contributing lab keeps its data and a share of every membership that uses it. The verdict is never for sale&#8212;no member, vendor or instrument can grade itself.</p>
+</section>
+
+<section id="why-now"><h2><span class="n">04</span>Why now</h2>
+<ul>
+<li><b>The data went public.</b> JUMP Cell Painting released ~1.8 billion cells of open images; the raw material for a cross-lab reference now exists, free to use.<sup class="ref"><a href="#r1">1</a></sup></li>
+<li><b>The money arrived.</b> A $1.8B virtual-cell push&#8212;Google, Meta and Isomorphic among the funders&#8212;is pooling cell data into models now.<sup class="ref"><a href="#r2">2</a></sup></li>
+<li><b>The tool works.</b> A frozen vision model already names the lab from a single label-free brightfield image at 99.5% across eight labs&#8212;as well as the six-dye profile of the same wells&#8212;so placing a raw image on the map is within reach.<sup class="ref"><a href="#r1">1</a></sup></li>
+</ul>
+<p>The field is building models on cell data faster than it is making that data comparable. Whoever builds the neutral layer first sets the reference the rest is measured against.</p>
+</section>
+
+<section id="milestones"><h2><span class="n">05</span>Milestones and gates <span class="draft">proposed</span></h2>
+<p>The cheapest tests are the ones that could end the plan, so they run first, on public data, before money is raised. Each funder-facing milestone is make-or-break and carries a go/no-go the project will report honestly, including any that narrows the product.</p>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Make-or-break milestone</th><th>Go / no-go</th><th>When</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Kill tests on public JUMP data: a label-free image carries the lab signal; batch position changes the drug answer; the signal is not only the instrument model</td><td class="gate">brightfield near 9% chance &#8594; stop or add one stain</td><td>mo 0&#8211;3</td></tr>
+<tr><td>1</td><td>Three labs upload the same line; the map&#8217;s checks agree with independent measurements; first paid pilot</td><td class="gate">labs won&#8217;t share, or checks disagree with ground truth</td><td>mo 3&#8211;9</td></tr>
+<tr><td>2</td><td>A planted-failure reference catches each seeded failure and grades correction methods; a second cell line transfers</td><td class="gate">failures undetected, or a second line does not transfer</td><td>mo 9&#8211;18</td></tr>
+<tr><td>3</td><td>Many labs per reagent lot make cross-lab bad-lot alerts possible; the five-year FRO</td><td class="gate">too few labs share a lot</td><td>mo 18+</td></tr>
+</tbody>
+</table></div>
+<p>By about month 15 the five-year case rests on traction, not the headline accuracy: kill tests all reported; 3+ institutions uploading one line every quarter; checks that agree with independent measurements at every site; 2+ paying members, at least one pharma or CRO; the reference extended past the first line; the planted-failure set under construction.</p>
+</section>
+
+<section id="team"><h2><span class="n">06</span>The team</h2>
+<p><b>Kat Titterton, scientific lead and founder.</b> High-content imaging scientist: eight peer-reviewed papers (two in <i>Nature Communications</i>) and two filed patent applications on image-based bioactivity detection; oversaw assay development, QC and data generation for two Cell Painting datasets of 100,000+ compounds; Cell Painting work with the Broad Institute (2026); prior roles at Insitro, Axiom Bio, MIT and AbbVie.<sup class="ref"><a href="#r1">1</a></sup> Every number in the evidence above is produced by a script in the public repository.</p>
+<p><b>The FRO needs a full-time executive director beside the science.</b> Convergent&#8217;s FROs are led by full-time executives, and the first raise budgets for one so the founder can hold the science while someone whose job is to run the organisation leads it.<sup class="ref"><a href="#r4">4</a></sup> First technical hire: a founding ML engineer in image representation learning and distribution shift. Hires for data platform, assay/imaging and partnerships follow with the five-year FRO, each staged to the phase that needs it.</p>
+</section>
+
+<section id="ask"><h2><span class="n">07</span>The ask <span class="draft">proposed</span></h2>
+<p><b>About $1.8M for the first 18 months</b> to stand up the nonprofit FRO and reach the first paying members&#8212;an $884k plan with an equal contingency, since ambitious research takes two to three times the time and money planned. The kill tests run first on public data; the money then buys an executive director, a founding ML engineer, three partner labs and the planted-failure benchmark. The five-year FRO follows, funded on proof that labs share and members pay&#8212;not on the science alone. Convergent&#8217;s FROs typically launch on grants of $20&#8211;50M over three to seven years.<sup class="ref"><a href="#r6">6</a></sup></p>
+<div class="tw"><table>
+<thead><tr><th>Use of first $1.8M</th><th>18 mo</th><th>What it buys</th></tr></thead>
+<tbody>
+<tr><td>People (ED, scientific lead, ML engineer, payroll)</td><td>$624k</td><td>~71% of the plan; the team that builds it</td></tr>
+<tr><td>Planted-failure benchmark</td><td>$120k</td><td>~60 plates with seeded faults&#8212;the moat</td></tr>
+<tr><td>Partner-lab bench time</td><td>$30k</td><td>3 labs, controls they already image</td></tr>
+<tr><td>Compute and storage</td><td>$45k</td><td>images, models, hosting, API</td></tr>
+<tr><td>Legal, IP, insurance, accounting</td><td>$45k</td><td>incorporation to first contract</td></tr>
+<tr><td>Travel and partner visits</td><td>$20k</td><td>benchmark partners and the three labs</td></tr>
+<tr><td>Contingency (+100%)</td><td>$884k</td><td>plan for 2&#215; time and cost</td></tr>
+<tr class="tot"><td>Total</td><td>~$1.8M</td><td>$884k plan + $884k contingency</td></tr>
+</tbody>
+</table></div>
+<p class="note">Minimum viable: the kill tests (phase 0) cost only a salary and compute and can run from a short bridge, so the plan can be judged on evidence before the full ask. All dollar figures are proposals derived from public benchmarks and salary norms, not quotes.</p>
+</section>
+
+<section class="cols">
+<div id="transition"><h2><span class="n">08</span>After the FRO</h2>
+<p>The transition is designed from the start, not added at the end. In years four to five a member-owned spin-out carries the living repository, while the reference and the standard are handed off, open for good. Free research use of the FRO&#8217;s outputs by academics and nonprofits is preserved regardless of the commercial path&#8212;the model Convergent&#8217;s own FROs follow.<sup class="ref"><a href="#r4">4</a></sup></p></div>
+<div id="impact"><h2><span class="n">09</span>If it works</h2>
+<p>Cell data converts. Any lab knows where its cells sit; any dataset carries that answer with it; any model can be checked against a neutral baseline. The reference becomes a field norm the way a genome reference did&#8212;an inflection point after which others invest and build on top.</p></div>
+</section>
+
+<section id="fit"><h2><span class="n">10</span>Fit with Convergent</h2>
+<p>Convergent&#8217;s focus now includes datasets that complement AI, and its nearest FRO is the template: EvE Bio runs the Pharmome Data Portal, the largest public dataset of drug&#8211;target assay results, under a CC BY-NC-SA licence.<sup class="ref"><a href="#r7">7</a></sup> Datum Line is the same shape for cell images.</p>
+<div class="tw"><table>
+<thead><tr><th>Convergent&#8217;s decision test</th><th>Datum Line</th></tr></thead>
+<tbody>
+<tr><td>A significant bottleneck of broad importance?</td><td class="yes">yes &#8212; uncalibrated cell data, now pooled into AI</td></tr>
+<tr><td>Overlooked or underfunded by the usual routes?</td><td class="yes">yes &#8212; builders abound; a neutral calibrator has no owner</td></tr>
+<tr><td>An FRO better placed than a lab or company?</td><td class="yes">yes &#8212; neutrality is the condition for labs to share</td></tr>
+<tr><td>A concrete tool, dataset or standard to build?</td><td class="yes">yes &#8212; the map, the drift standard, the benchmark</td></tr>
+<tr><td>A team with technical depth and operational leadership?</td><td>scientific lead in place; executive director to hire</td></tr>
+<tr><td>A genuine public-goods component?</td><td class="yes">yes &#8212; open reference, standard and code</td></tr>
+<tr><td>Would a VC-backed company narrow its impact?</td><td class="yes">yes &#8212; a profit motive breaks the neutrality it needs</td></tr>
+<tr><td>A credible transition beyond the initial funding?</td><td class="yes">yes &#8212; member spin-out carries it; reference handed off</td></tr>
+</tbody>
+</table></div>
+<p class="note"><b>Societal risk.</b> Only control-well images are pooled: vehicle (DMSO) wells, cells with no drug. Records would be signed and timestamped so anyone can check them (proposed), and there is no crypto token.</p>
+</section>
+
+<section id="references" class="refs"><h2>References</h2>
+<p>Datum Line figures are produced by scripts in the public repository (<a href="https://github.com/kat-titter/datum-line">github.com/kat-titter/datum-line</a>, MIT; data from the public JUMP Cell Painting set, CC0). Dollar figures for Datum Line are proposals, not quotes.</p>
+<ol class="refs">
+<li id="r1">Datum Line repository: classifier at 99.9% balanced accuracy vs 9.1% chance on 93,228 DMSO control wells from 1,872 plates across 11 labs (held-out); brightfield at 99.5% across 8 labs; JUMP ~1.8 billion cells; founder record. <code>README.md</code>, <code>analysis/</code>, <code>results/</code>, <a href="https://kat-titter.github.io/datum-line/">kat-titter.github.io/datum-line</a>.</li>
+<li id="r2">Biohub Virtual Biology Initiative, ~$1.8B across partners (DOE, Google DeepMind, Isomorphic Labs, Meta, NVIDIA). <a href="https://pharmaphorum.com/news/biohub-raises-18bn-its-virtual-biology-initiative">pharmaphorum</a>, Oct 2026.</li>
+<li id="r3">Wolff C, &#8230; Schmied C. Morphological profiling data resource enables prediction of chemical compound properties. <i>iScience</i> 28(5):112445, 2025 (EU-OPENSCREEN, one protocol at four sites: 84&#8211;94% within-site vs 54&#8211;68% cross-site replication; profiles &#8220;not directly comparable between imaging sites&#8221;).</li>
+<li id="r4">Convergent Research, Get involved / FAQ and About FROs: FRO fit, the &#8220;startup with nonprofit funding&#8221; near-miss, full-time executive leadership, preserved research use of FRO IP. <a href="https://www.convergentresearch.org/get-involved">convergentresearch.org/get-involved</a>.</li>
+<li id="r5">The FRO Launch Playbook (Convergent Research with ARIA, 2026): the FRO as a time-bound nonprofit building public-good scientific infrastructure; the reference-tool pattern of the Human Genome Project.</li>
+<li id="r6">Convergent Research: 15+ FROs launched, $450M+ raised; FROs typically start on grants of $20&#8211;50M over 3&#8211;7 years. <a href="https://www.convergentresearch.org/">convergentresearch.org</a> (2 Nov 2026).</li>
+<li id="r7">EvE Bio, a Convergent FRO (2023), runs the Pharmome Data Portal, the largest public drug&#8211;target assay dataset (CC BY-NC-SA). <a href="https://www.convergentresearch.org/">convergentresearch.org</a>.</li>
+</ol></section>
+
+<details class="trace" id="trace"><summary>Where each claim comes from (screen only)</summary>
+<p>Every claim above, traced to a file in this repository or a page of the FRO Launch Playbook (PDF page numbers). Rows marked <span class="arg">argument</span> are new reasoning in this draft, for Kat to keep, reword or cut.</p>
+<div class="tw"><table>
+<thead><tr><th>Claim</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Title, subtitle: a neutral ruler; an open reference for &#8220;normal&#8221;, held by a nonprofit</td><td><code>docs/fro.html</code> masthead</td></tr>
+<tr><td>Every result is a difference from a control nobody checks against anyone else&#8217;s</td><td><code>README.md</code> &#167;1</td></tr>
+<tr><td>99.9% vs 9.1% chance; 93,228 DMSO wells, 1,872 plates, 11 labs, held-out plates</td><td><code>README.md</code> &#167;3; <code>results/SUMMARY.md</code></td></tr>
+<tr><td>$1.8B Biohub initiative; Google, Meta, Isomorphic among funders</td><td><code>docs/fro.html</code> [1]; <code>docs/product-vision.html</code> &#167;01; README ref 12</td></tr>
+<tr><td>54&#8211;68% pair across four sites vs 84&#8211;94% within (EU-OPENSCREEN)</td><td><code>docs/product-vision.html</code> &#167;01; README ref 13</td></tr>
+<tr><td>Consortia publish but do not refresh; platforms erase the lab signal</td><td><code>docs/fro.html</code> &#167;02</td></tr>
+<tr><td>Mechanism-fit sentence (&#8220;An FRO is the best mechanism for building &#8230;&#8221;)</td><td>Playbook p. 18 (form); wording new, <span class="arg">argument</span></td></tr>
+<tr><td>Near-miss: &#8220;do my startup idea, just with nonprofit funding&#8221;</td><td>Convergent get-involved FAQ; <code>docs/funders.html</code> &#167;01; playbook p. 15</td></tr>
+<tr><td>The holder of a reference must not profit from the answer</td><td><code>docs/fro.html</code> &#167;02; <code>README.md</code> line 3</td></tr>
+<tr><td>A for-profit owner would have reason to grade favourably, so labs would not contribute; neutrality is the condition for sharing</td><td><span class="arg">argument</span></td></tr>
+<tr><td>Human Genome Project as the reference-tool pattern</td><td>Playbook p. 7</td></tr>
+<tr><td>High-impact, not for-profit, not a lab, catalytic</td><td>Playbook p. 11 (FRO-shaped criteria), p. 19 (broad enablement)</td></tr>
+<tr><td>Map, drift standard, open benchmark; open vs paid; only control wells shared; labs keep data and a share</td><td><code>docs/fro.html</code> &#167;03; <code>README.md</code> &#167;3&#8211;4</td></tr>
+<tr><td>The verdict is never for sale</td><td><code>docs/roadmap.html</code> &#167;05</td></tr>
+<tr><td>JUMP ~1.8 billion cells, open</td><td>README ref 25 (JUMP Hub, 1,810,840,525 cells)</td></tr>
+<tr><td>Brightfield names the lab at 99.5% across 8 labs, as well as six-dye</td><td><code>README.md</code> &#167;3; <code>results/e17</code></td></tr>
+<tr><td>Phases 0&#8211;3 with gates and months</td><td><code>docs/roadmap.html</code> &#167;01; table form playbook pp. 22&#8211;23</td></tr>
+<tr><td>Month-15 traction targets</td><td><code>docs/roadmap.html</code> &#167;06</td></tr>
+<tr><td>Founder record: 8 papers, 2 patent applications, 100,000+ compounds; Broad, Insitro, Axiom Bio, MIT, AbbVie</td><td><code>README.md</code> &#167;5; <code>docs/fro.html</code> &#167;05</td></tr>
+<tr><td>A full-time executive director; Convergent FROs led by full-time executives</td><td><code>docs/funders.html</code> &#167;05; playbook p. 11</td></tr>
+<tr><td>First hire ML engineer; later hires staged by phase</td><td><code>docs/roadmap.html</code> &#167;04</td></tr>
+<tr><td>~$1.8M = $884k plan + $884k contingency; line items; ~71% people; 2&#8211;3&#215; overrun</td><td><code>docs/roadmap.html</code> &#167;02&#8211;03</td></tr>
+<tr><td>Convergent FROs launch on $20&#8211;50M over 3&#8211;7 years</td><td><code>docs/funders.html</code> &#167;02</td></tr>
+<tr><td>Minimum viable: phase 0 costs a salary and compute</td><td><code>docs/roadmap.html</code> &#167;01&#8211;02; framing playbook p. 42</td></tr>
+<tr><td>Member spin-out carries the map; standard handed off, open for good</td><td><code>docs/fro.html</code> &#167;04</td></tr>
+<tr><td>Free research use of FRO IP preserved</td><td>Convergent get-involved FAQ; <code>docs/funders.html</code> &#167;02</td></tr>
+<tr><td>If it works: cell data converts; a field norm</td><td><code>docs/product-vision.html</code> Vision; <span class="arg">argument</span></td></tr>
+<tr><td>Convergent focus includes datasets that complement AI; EvE Bio, Pharmome, CC BY-NC-SA</td><td><code>docs/funders.html</code> &#167;02</td></tr>
+<tr><td>Decision-test questions</td><td>Playbook p. 20</td></tr>
+<tr><td>Control wells only; signed records (proposed); no crypto token</td><td><code>README.md</code> &#167;3; risk screen: get-involved FAQ</td></tr>
+</tbody></table></div>
+</details>
+
+</main></body></html>
