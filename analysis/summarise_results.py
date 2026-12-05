@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 
 R = Path('results')
+FRAME = "field's frame"
+PLATE, SQUARES = "plate's DMSO mean removed", "control: field's frame, squares added"
 
 
 def load(name):
@@ -354,6 +356,96 @@ def e17_section():
     return lines
 
 
+def e20_section():
+    """e20: can the lab still be named after the move, and does the gain grow with the labs in the reference?"""
+    lines = []
+    e20 = load('e20-alignment-by-labs.json')
+    if not e20:
+        return lines
+    S = e20['settings']
+    lines += ['## e20: aligned on DMSO wells alone, is the lab still there, and does the gain grow as labs join?', '']
+    if 'named' in e20:
+        N = e20['named']
+        lines += [f"Can the lab be named? {N['n_wells']:,} DMSO wells the move never saw, {N['n_plates']:,} plates, {N['n_batches']} batches, {N['n_labs']} labs; "
+                  f"the other {N['n_wells_that_teach_the_move']:,} DMSO wells of the same plates teach the move. e1's classifier, whole plates held out "
+                  f"{N['folds']} ways, the same wells in every row. Chance is {pct(N['chance'])}; lower means the lab is harder to name.", '',
+                  '| what the classifier is given | balanced accuracy | lowest to highest fold |', '|---|---|---|']
+        for name, r in N['balanced_accuracy'].items():
+            lines.append(f"| {name} | {pct(r['balanced_accuracy'])} | {pct(min(r['per_fold']))} to {pct(max(r['per_fold']))} |")
+        acc = {k: v['balanced_accuracy'] for k, v in N['balanced_accuracy'].items()}
+        lines += ['', f"The centre aligns: to a straight-line classifier the lab goes from {pct(acc['as measured'])} to {pct(acc[FRAME])} in the field's frame "
+                      f"({pct(acc['own controls'])} on own controls, {pct(acc[PLATE])} with only the plate's DMSO mean removed), "
+                      f"against {pct(N['chance'])} by chance and {pct(acc['control: training labels shuffled'])} with shuffled labels. "
+                      f"The spread does not: given each component's square as well, the same classifier names the lab {pct(acc[SQUARES])} "
+                      f"of the time. The move is a shift and a rescale, not an eraser.", '']
+    if e20.get('curve_status', 'complete') != 'complete':
+        lines += [f"Curve over the number of reference labs: {e20['curve_status']}.", '']
+    if 'curve' in e20:
+        C = e20['curve']
+        flat, top, fewest = C['flat_lines_in_the_ten_lab_space'], max(C['reference_labs']), C['fewest_reference_labs']
+        lines += [f"Does the gain grow? {C['n_batches']} batches of {C['n_labs']} labs, each judged against all {top} other labs on {len(S['compounds'])} compounds; "
+                  f"{S['batches_left_out_for_failed_positive_controls']} batches left out for failed positive controls. The reference is m of the other labs: "
+                  f"{S['draws_per_m']} sets per judged lab and m (every set when fewer exist), and the 10th to 90th percentile is over draws of the whole field, "
+                  f"one of its sets for each judged lab. Higher is better. Flat lines, in the {top}-lab space: as measured {flat['as measured']['agree']:.3f} agreement and "
+                  f"{flat['as measured']['margin']:.3f} margin; own controls {flat['own controls']['agree']:.3f} and {flat['own controls']['margin']:.3f}.", '',
+                  "| labs in the reference | agreement, field's frame | 10th to 90th | margin, field's frame | 10th to 90th | as measured in the same space: agreement, margin | control, labs dissolved: agreement, margin |",
+                  '|---|---|---|---|---|---|---|']
+        for m, r in C['by_reference_labs'].items():
+            f, raw, mixed = r["field's frame"], r['as measured, same space'], r.get('control: labs dissolved')
+            band = lambda v: f"{v['p10']:.3f} to {v['p90']:.3f}" if v['draws'] > 1 else 'one set'
+            lines.append(f"| {m} | {f['agree']['mean']:.3f} | {band(f['agree'])} | {f['margin']['mean']:.3f} | {band(f['margin'])} | "
+                         f"{raw['agree']['mean']:.3f}, {raw['margin']['mean']:.3f} | "
+                         + (f"{mixed['agree']['mean']:.3f}, {mixed['margin']['mean']:.3f} |" if mixed else 'not run |'))
+        w, g, h = C['control_wrong_controls'], C['gain_from_one_lab_to_all'], C['batches_higher_with_all_labs_than_with_one']
+        lines += ['', f"From {fewest} reference lab{'s' if fewest > 1 else ''} to all {top}: agreement {g['agree']:+.3f} (higher in {h['agree']} batches), margin {g['margin']:+.3f} (higher in {h['margin']}). "
+                      f"Control, each batch moved by another lab's DMSO wells ({w['agree']['draws']} shuffles, all {top} labs in the reference): "
+                      f"agreement {w['agree']['mean']:.3f}, margin {w['margin']['mean']:.3f}.", '']
+    return lines
+
+
+def e21_section():
+    """e21: does the field's frame lift a model's score on a lab it never saw?"""
+    lines = []
+    e21 = load('e21-auc-lift.json')
+    if not e21:
+        return lines
+    S = e21['settings']
+    forms = [k for k, v in e21.items() if isinstance(v, dict) and 'name the compound' in v]
+
+    def lift(b):
+        low, high = b['ci95']
+        reads = 'higher' if low > 0 else 'lower' if high < 0 else 'null'
+        return f"{b['mean']:+.4f} ({low:+.4f} to {high:+.4f}) | {b['labs_higher']} | {reads}"
+
+    lines += ["## e21: does the field's frame lift a model's score on a lab it never saw?", '',
+              f"{e21['n_wells']:,} positive-control wells, {e21['n_plates']:,} plates, {e21['n_labs']} labs, each lab held out in turn; "
+              f"{S['batches_left_out_for_failed_positive_controls']} batches left out for failed positive controls. ROC AUC, chance 0.5, higher is better. "
+              f"Lift is the field's frame minus the other arm on the same wells, mean over held-out labs, with a 95% interval from "
+              f"{S['bootstrap_resamples']:,} resamples of the labs; null means the interval includes zero. All {e21['n_labs'] - 1} other labs train the model in this table.", '',
+              "| compounds | task | model | as measured | own controls | field's frame | lift over as measured (95%) | labs higher | reads | lift over own controls (95%) | labs higher | reads | labs at 0.99 or more in every arm |",
+              '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    for form in forms:
+        for task, models in e21[form].items():
+            for model, r in models.items():
+                if model.startswith('control'):
+                    lines.append(f"| {form} | {task} | {model} | {r['auc']:.4f} | | | | | | | | | |")
+                else:
+                    a = r['auc']
+                    lines.append(f"| {form} | {task} | {model} | {a['as measured']:.4f} | {a['own controls']:.4f} | {a[FRAME]:.4f} | "
+                                 f"{lift(r['lift_over_as_measured'])} | {lift(r['lift_over_own_controls'])} | {r['labs_at_0.99_or_more_in_every_arm']} |")
+    lines += ['', f"Learning curve, name the compound: m training labs out of the other {e21['n_labs'] - 1}, {S['draws_per_m']} sets per held-out lab and m.", '',
+              "| compounds | model | training labs | plates | as measured | own controls | field's frame | lift over as measured (95%) | labs higher | reads | lift over own controls (95%) | labs higher | reads |",
+              '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    for form in forms:
+        for model, r in e21[form]['name the compound'].items():
+            for m, p in r.get('by_training_labs', {}).items():
+                a = p['auc']
+                lines.append(f"| {form} | {model} | {m} | {p['train_plates']:,} | {a['as measured']:.4f} | {a['own controls']:.4f} | {a[FRAME]:.4f} | "
+                             f"{lift(p['lift_over_as_measured'])} | {lift(p['lift_over_own_controls'])} |")
+    lines.append('')
+    return lines
+
+
 def main():
     lines = ['# Results summary', '',
              'Generated by `analysis/summarise_results.py` from the JSON files in this folder.',
@@ -361,7 +453,7 @@ def main():
 
     for section in (e1_section, e1_redteam_section, e2_section, e1b_section, cell_count_section, e8_section,
                     e9_section, e9_redteam_section, e6_section, e10_section, e11_section, e12_section,
-                    e13_section, e14_section, e15_section, e17_section):
+                    e13_section, e14_section, e15_section, e17_section, e20_section, e21_section):
         lines += section()
 
     (R / 'SUMMARY.md').write_text('\n'.join(lines))
