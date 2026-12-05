@@ -233,6 +233,9 @@ def repository(n_labs):
             f'as members.">{inputs}{go(0.8)}{vault}{go(1.3)}{members}</div>')
 
 
+FIT = 'Pick the data that fits your model.'      # 05b, the AI-team caption's third line; slide 09's fifth milestone is its first test
+
+
 def workflow(B, now, known, n_labs):
     """05b since 17 Nov 2026 (Kat, "Send all five", fix 1: the view was boxes; "show the workflow: a lab uploads its control wells
     and gets a verdict, using lab 2's real case"). Three stations, drawn, left to right: a real plate of the batch, its control
@@ -244,14 +247,14 @@ def workflow(B, now, known, n_labs):
     import csv, gzip
     from appendix import plate_map
     assert now['verdict'] == 'in distribution' and known == 'came out' and now['cell_count_vs_own_history'] == 'inside'
-    G_TEXT = '#0a7457'      # the green as text (AA on the card)
-    W, H = 1124, 336
+    W, H = 1124, 366      # one more caption line under the map than under the plate and the check (y3)
     nest = lambda name, x, y, c, size: (f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="{c}" color="{c}" stroke-width="1.7" '
                                         f'stroke-linecap="round" stroke-linejoin="round">{ICONS.get(name) or PATH_ICONS[name]}</svg>')
     go = lambda x, y, delay: (f'<path class="f" style="animation-delay:{delay:.1f}s" d="M {x} {y} h 30 m -10 -9 l 10 9 l -10 9" fill="none" stroke="{MUTE}" '
                               f'stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
     TOP, BOT = 42, 246      # the three drawings share one top and one bottom
     y1, y2 = 290, 320       # and the two lines under each
+    y3 = 350                # AI teams have a second use of the same map, so their caption has a third line
 
     # 1. the plate: one compound plate of the batch; its DMSO wells and JUMP's eight known drugs are the controls
     jcp = {'JCP2022_037716', 'JCP2022_025848', 'JCP2022_046054', 'JCP2022_035095',      # the positive controls (analysis/e8_pull_wells.py)
@@ -319,7 +322,10 @@ def workflow(B, now, known, n_labs):
     g.append(f'<g class="drop" style="animation-delay:1.7s"><circle cx="{here[0]:.1f}" cy="{here[1]:.1f}" r="10" fill="{PINK}" stroke="#ffffff" stroke-width="3"/>'
              + text(lx, here[1] - 20, 'new batch', T_TEXT, PINK, 'middle') + '</g>')
     g.append(f'<g class="f" style="animation-delay:3.6s">' + nest('ai-reads', MX, y1 - 21, INK2, 26) + text(MX + 34, y1, 'AI teams', T_TEXT, INK, weight=700)
-             + text(MX + 34, y2, 'aligned images, by API', T_TEXT, INK2) + '</g>')
+             + text(MX + 34, y2, 'aligned images, by API', T_TEXT, INK2)
+             # the same map, used a second way: a model team sees which data fits its model before it buys (docs/data-fit.html).
+             # A sentence in the member's own terms; nothing is ranked, and no lift between assays is measured yet (see FEET['s1'])
+             + text(MX + 34, y3, FIT, T_TEXT, INK2) + '</g>')
 
     # 3. the check: the two distances as rulers, one tick a plate spread, then the verdict
     CX = 836; bx = CX + 96
@@ -342,7 +348,7 @@ def workflow(B, now, known, n_labs):
     aria = (f'The workflow, on {lab_name(LAB)}&#8217;s public data. One 384-well plate: its {len(controls)} control wells are sent, the other {n_wells - len(controls)} stay private '
             f'and are backed up free. On the map of {n_labs} labs&#8217; public images the new batch lands {now["from_baseline"]:.1f} plate spreads from its own lab&#8217;s normal and '
             f'{now["to_nearest_other"]:.1f} from the next lab&#8217;s. The check answers normal: its known drugs match and its cells grew as usual. '
-            f'AI teams pay for aligned images by API, screening teams for a check on every batch.')
+            f'AI teams pay for aligned images by API, and pick the data that fits their model; screening teams pay for a check on every batch.')
     return (f'<div class="r fig" style="animation-delay:0.1s; position:absolute; left:56px; top:{FIG_TOP}px; width:1168px; height:{FIG_H}px; {CARD_ON_DARK} '
             f'padding:16px 22px; display:flex; align-items:center;">{svg(W, H, g, aria=aria)}</div>'), plate, len(controls)
 
@@ -531,7 +537,9 @@ def build():
                        f'bars: distance in within-plate spreads over all {R["n_features"]:,} numbers; known drugs worked; {now["cells_per_well"]:.0f} cells per well, '
                        'in its usual range (results/e9, e11). Proposed, except the public map (JUMP, CC0 [7]). Raw images backed up free, off-site and '
                        'immutable: cold storage costs about $1 per TB a month [36]; one cyber insurer asks for a weekly offline or immutable backup [37]. '
-                       'The rest is encrypted and read by no one else. A11, A18, A24')
+                       'The rest is encrypted and read by no one else. AI teams, the second use: on one shared normal a model team can test which '
+                       'data improves its own model most for the same spend, per model and task; proposed, no lift between assays measured yet '
+                       '(docs/data-fit.html). A11, A18, A24')
     body = f'''<div class="flow step-0" style="width:1280px; height:720px; box-sizing:border-box; padding:52px 56px 46px; {DARK_BG} position:relative; overflow:hidden;">
   {dots(5, dark=True)}
   {header('05', '', dark=True, right_html=right)}
