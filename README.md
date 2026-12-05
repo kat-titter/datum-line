@@ -106,6 +106,7 @@ Designed companions to the deck, same type and colour, each a web page with a PD
 | Competitive and collaborative landscape | [`docs/landscape.html`](docs/landscape.html) | [`docs/landscape.pdf`](docs/landscape.pdf) |
 | Brand and design style | [`docs/brand.html`](docs/brand.html) | [`docs/brand.pdf`](docs/brand.pdf) |
 | Funder brief | [`docs/funders.html`](docs/funders.html) | not printed |
+| Which data should a model team buy? | [`docs/data-fit.html`](docs/data-fit.html) | not printed |
 
 ## 7. Files
 

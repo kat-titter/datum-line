@@ -64,7 +64,7 @@ BOARDS = [
 # 17 Nov 2026 (Kat: "pitch should be pitch, appendix link out to supporting science and figures"): the talk prints no boards. Its
 # index is one row per judge question, each linking to the board (archive.html#A7), document or results file that answers it.
 SITE = 'https://kat-titter.github.io/datum-line/'
-DOC_NAMES = {'docs/whitepaper.html': 'white paper', 'docs/roadmap.html': 'roadmap'}
+DOC_NAMES = {'docs/whitepaper.html': 'white paper', 'docs/roadmap.html': 'roadmap', 'docs/data-fit.html': 'data fit'}
 TALK_INDEX = [
     ('Why not batch-correct it away?', ('A3', 'docs/whitepaper.html')),
     ('Does the same drug look the same in another lab?', ('A9', 'A14', 'results/e16-same-perturbation.json', 'results/e12-field-normalization.json')),
@@ -77,12 +77,15 @@ TALK_INDEX = [
     ('What is shared, and who owns it?', ('A18', 'A24')),
     ('Biosecurity: who uses it, and how?', ('A20',)),
     ('Reproducibility: who uses it, and how?', ('A9', 'A14', 'docs/whitepaper.html')),
+    # the map's second use, for a model team choosing data: a method note, with every figure an illustration (build_docs.data_fit)
+    ('Which data should a model team buy?', ('docs/data-fit.html',)),
     ('How does it work?', ('A19', 'A2', '04b')),
     ('What does the money buy? How big?', ('A21', 'A22', 'docs/roadmap.html'))]
 # 17 Nov, later (Kat, on the index: "center, make larger? should link out to each slide (auto-scroll)"): one column of thirteen
 # rows that share the page's height. The question, at 28 px, is a link to the first place that answers it; every place follows at
 # 22 px, the kind said once ("archive A9 A14"). Widths measured in the deck's fonts: the longest question is 636 px, the longest
 # set of links 421 px.
+# Fourteen rows since the data-fit question joined (5 Dec 2026): each row is a fourteenth of the height, about 36 px for a 34 px line.
 TALK_ROW = ('<div class="c" style="flex:1 1 0; min-height:0; display:flex; align-items:center; border-top:1px solid #e4e8e9; animation-delay:{delay:.2f}s;">'
             '<div style="display:flex; align-items:baseline; white-space:nowrap;">'
             '<a class="q" href="{url}" target="_blank" rel="noopener" style="flex:0 0 676px; ' + SANS + ' font-size:28px; font-weight:600; line-height:1.2;">{question}</a>'
