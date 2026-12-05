@@ -146,6 +146,9 @@ CSS2 = BASE_CSS + """
 """
 
 
+GAIN = lambda a: round(100 * (a['field'] / a['raw'] - 1))      # how much more labs agree once aligned, in percent (06a)
+
+
 def bridge(e12, curve=None):
     """06a, the step between "each lab has its own normal" (04) and "every lab that joins sharpens normal" (06b): what aligning on
     controls alone does to a known drug's answer (results/e12). Drawn as the mechanism, 1:1 in px.
@@ -154,9 +157,9 @@ def bridge(e12, curve=None):
     answer to the same known drugs is an arrow from its controls. Right, aligned: every lab's controls are moved onto one normal and
     its drug wells make the same move, so the arrows share one origin and one frame.
 
-    The arrows are drawn to scale, not to flatter: a lab's arrow sits at the angle whose cosine is that lab's measured agreement
-    with the other labs (by_lab, raw then field), either side of the shared direction. The fan narrows by a few degrees, which is
-    the size of the gain (0.746 to 0.782), and the faint lines keep where each arrow was.
+    The arrows are drawn to scale, not to flatter: the fan's mean angle between two arrows is the angle whose cosine is the
+    measured agreement, as measured and then aligned (every_batch). The fan narrows by a few degrees, which is
+    the size of the gain (0.746 to 0.782, 5% more), and the faint lines keep where each arrow was.
 
     curve: the slot for agreement against the number of labs in the reference (analysis e20, in progress). None draws the slot
     empty and says "next"; a list of (labs, agreement) pairs will draw the curve in the same box, with no change to the layout."""
@@ -169,8 +172,14 @@ def bridge(e12, curve=None):
     others = [l for l in labs if l != me]; colour = dict(zip(others, greens(len(others)))); colour[me] = PINK
     ink = lambda l: PINK if l == me else GREEN
     AXIS, L = -40.0, 58      # the shared direction of the drug's answer on the page, and an arrow's length
-    side = {l: (1 if k % 2 == 0 else -1) for k, l in enumerate(sorted(labs, key=lambda l: by[l]['agree_field']['raw']))}      # alternate sides, so the fan is even
-    angle = lambda l, key: AXIS + side[l] * math.degrees(math.acos(by[l]['agree_field'][key]))
+    # One even fan, to scale: n arrows spaced evenly over a width W sit (n + 1) / (3 (n - 1)) W apart on average, so W is set to
+    # make that average the angle whose cosine is the measured agreement (41.7 degrees as measured, 38.6 aligned). The labs that
+    # agree most with the others sit in the middle of the fan, the least at its edges.
+    n = len(labs); mean_angle = lambda key: math.degrees(math.acos(a[key]))
+    width = lambda key: mean_angle(key) * 3 * (n - 1) / (n + 1)
+    ranked = sorted(labs, key=lambda l: -by[l]['agree_field']['raw'])
+    slot_of = {l: ((k + 1) // 2) * (1 if k % 2 else -1) for k, l in enumerate(ranked)}      # 0, +1, -1, +2, -2 ... out from the middle
+    angle = lambda l, key: AXIS + slot_of[l] * width(key) / (n - 1)
 
     def arrow(c, width=2.6, length=L):      # along +x from the origin; its group places and turns it
         return (f'<path d="M 0 0 H {length - 9}" stroke="{c}" stroke-width="{width}" stroke-linecap="round"/>'
@@ -214,13 +223,13 @@ def bridge(e12, curve=None):
     g.append(f'<rect x="{x2}" y="{y0}" width="{pw}" height="{h}" fill="{PANEL}"/>' + head(x2, 'aligned on controls', 'drug wells move with them'))
     for l in order:      # where each arrow was: a faint line, so the turn can be read off the still
         g.append(f'<g class="f" style="animation-delay:4.2s" transform="translate({ox},{oy}) rotate({angle(l, "raw"):.1f})">'
-                 f'<path d="M 22 0 H {L2}" stroke="{ink(l)}" stroke-width="1.6" stroke-dasharray="3 5" opacity=".55"/></g>')
+                 f'<path d="M 34 0 H {L2 + 14}" stroke="{ink(l)}" stroke-width="1.6" stroke-dasharray="3 5" opacity=".6"/></g>')
     for k, l in enumerate(order):
         dx, dy = place[l][0] - (ox - x2), place[l][1] - oy      # from its place in the left panel, drawn in this one
         g.append(f'<g class="f" style="animation-delay:2.2s"><g class="dl-home" style="--dx:{dx:.0f}px; --dy:{dy:.0f}px;" transform="translate({ox},{oy})">'
                  f'{cloud(l)}<g class="dl-turn" style="--a0:{angle(l, "raw"):.1f}deg; transform:rotate({angle(l, "field"):.1f}deg);">{arrow(ink(l), length=L2)}</g></g></g>')
-    g.append(f'<g class="pop" style="animation-delay:3.9s"><circle cx="{ox}" cy="{oy}" r="15" fill="#ffffff" stroke="{GREEN}" stroke-width="4"/></g>'
-             f'<g class="f" style="animation-delay:3.9s">' + text(ox - 26, oy + 34, '&#8220;normal&#8221;', T_TEXT, INK2, 'end') + '</g>')
+    g.append(f'<g class="pop" style="animation-delay:3.9s"><circle cx="{ox}" cy="{oy}" r="26" fill="none" stroke="{GREEN}" stroke-width="4"/></g>'
+             f'<g class="f" style="animation-delay:3.9s">' + text(ox - 36, oy + 40, '&#8220;normal&#8221;', T_TEXT, INK2, 'end') + '</g>')
     # under the panels: what the marks are
     ly = y0 + h + 62
     shades = [colour[others[i]] for i in (0, len(others) // 2, len(others) - 1)]
@@ -229,10 +238,10 @@ def bridge(e12, curve=None):
              + f'<g transform="translate(262,{ly - 8})">{arrow(GREEN, length=44)}</g>' + text(318, ly, 'its answer to a known drug', T_TEXT, INK2) + '</g>')
     # right column: the one number, then the slot for the curve against the number of labs
     rx = 2 * pw + 58 + 34
-    g.append(f'<g class="pop" style="animation-delay:5.4s">' + text(rx, y0 + 34, f'{a["raw"]:.2f}', T_BIG, INK2, weight=700)
-             + f'<path d="M {rx + 106} {y0 + 19} h 34 m -11 -10 l 11 10 l -11 10" fill="none" stroke="{INK2}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
-             + text(rx + 156, y0 + 34, f'{a["field"]:.2f}', T_BIG, G_TEXT, weight=700) + '</g>')
-    g.append(f'<g class="f" style="animation-delay:5.6s">' + text(rx, y0 + 70, 'agreement between labs', T_TEXT, INK) + text(rx, y0 + 98, '1 = same answer', T_TEXT, INK2) + '</g>')
+    # the one number is the change as a percent: two raw scores each carry their own uncertainty and ask the room to subtract;
+    # the exact values are in the reader's legend
+    g.append(f'<g class="pop" style="animation-delay:5.4s">' + text(rx, y0 + 52, f'+{GAIN(a)}%', T_HERO, G_TEXT, weight=700, extra='letter-spacing="-3"') + '</g>')
+    g.append(f'<g class="f" style="animation-delay:5.6s">' + text(rx, y0 + 92, 'agreement between labs', T_TEXT, INK) + '</g>')
     sy, sh, sw = y0 + 128, h - 128, W - rx
     g.append(f'<g class="f" style="animation-delay:5.9s"><rect x="{rx + 1}" y="{sy + 1}" width="{sw - 2}" height="{sh - 2}" rx="12" fill="none" stroke="{GREEN}" stroke-width="2" stroke-dasharray="6 6"/>'
              + (slot_curve(curve, rx, sy, sw, sh) if curve else
@@ -242,7 +251,7 @@ def bridge(e12, curve=None):
              + '</g>')
     aria = (f'Left, as measured: {len(labs)} labs&#8217; control wells sit in {len(labs)} places, and their answers to the same known drugs point in different directions. '
             f'Right, aligned on controls alone: every lab&#8217;s controls are moved onto one normal, its drug wells move with them, and the answers agree a little more: '
-            f'agreement between labs {a["raw"]:.2f} as measured, {a["field"]:.2f} aligned, higher in {a["field_better_in"]} batches. The curve against the number of labs is next.')
+            f'agreement between labs rises {GAIN(a)} percent ({a["raw"]:.2f} as measured, {a["field"]:.2f} aligned), higher in {a["field_better_in"]} batches. The curve against the number of labs is next.')
     return svg(W, HH, g, fit=True, aria=aria)
 
 
@@ -272,14 +281,16 @@ def build_density():
     inner = f'''<div class="r fig" style="animation-delay:0.2s; position:absolute; left:56px; top:{FIG_TOP}px; width:1168px; height:{FIG_H}px; {CARD_ON_DARK} padding:10px 18px 12px; display:flex; flex-direction:column; overflow:hidden;"><div style="flex:1; min-height:0; display:flex; align-items:center;">{density_chart(e13, wide=True)}</div>{strip}</div>'''
     rsl3 = results('e16-same-perturbation.json')['RSL3']['same_dose_only']      # 5 Nov: the payoff's number, from the deck's own A9
     foot = (f'{fig("5b")} error: distance between two maps from different labs, in within-plate spreads; dot: mean of 400 draws, bar: 10th to 90th percentile, ring: as wide as the error; '
-            f'measured to five labs, dashed beyond; {e13["n_plates"]:,} plates; JUMP [7]; results/e13; '
+            f'measured to five labs ({a:.1f} with one, {b:.1f} with five), dashed beyond; {e13["n_plates"]:,} plates; JUMP [7]; results/e13; '
             f'why: RSL3 at {rsl3["dose_um"]:g} &#181;M agrees {rsl3["compared"]["own_lab"]["RSL3"]:.2f} inside a lab, {rsl3["compared"]["other_labs"]["RSL3"]:.2f} across (A9, e16)')
     stage = ''      # its 6.2 -> 2.8 is derived on 05a; the full legend stays in the reader's layer
     five = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'][ms[-1]]      # the most labs a reference was built from
-    title = (f'Every lab that joins sharpens &#8220;normal&#8221;:<br><span style="color:{D_GREEN};">error {a:.1f} with one lab, {b:.1f} with {five}.</span>')
+    # the comparison as a percent, not two raw values: each mean has a wide 10th-to-90th range (in the legend), and a fall reads at once
+    title = (f'Every lab that joins sharpens &#8220;normal&#8221;:<br><span style="color:{D_GREEN};">error falls {round(100 * (1 - b / a))}% from one lab to {five}.</span>')
     # 06a, the bridge: the finding with its number in the headline, the mechanism in the card, the size of the gain in the legend
     e12 = results('e12-field-normalization.json'); a12, m12, own12 = (e12['every_batch'][k] for k in ('agree_field', 'margin', 'agree_own'))
-    title0 = (f'Labs aligned on controls alone<br><span style="color:{D_GREEN};">agree more on the same drug: {a12["field_better_in"]} batches.</span>')
+    frac, pct = ratio(a12['field_better_in'])
+    title0 = (f'Labs aligned on controls alone<br><span style="color:{D_GREEN};">agree {GAIN(a12)}% more on the same drug: {frac} batches {pct}.</span>')
     inner0 = (f'<div class="r fig" style="animation-delay:0.2s; position:absolute; left:56px; top:{FIG_TOP}px; width:1168px; height:{FIG_H}px; {CARD_ON_DARK} '
               f'padding:10px 18px; display:flex; align-items:center; overflow:hidden;">{bridge(e12)}</div>')
     foot0 = (f'{fig("5a")} the move is learned on DMSO control wells only: a batch&#8217;s controls are moved onto the controls of the other ten labs (mean and covariance, '
@@ -287,8 +298,8 @@ def build_density():
              f'batch&#8217;s effect of a known drug and every other lab&#8217;s, {len(e12["compounds"])} compounds, {e12["every_batch"]["n_batches"]} batches, {e12["n_plates"]:,} plates: '
              f'{a12["raw"]:.3f} as measured, {a12["own"]:.3f} on each lab&#8217;s own controls, {a12["field"]:.3f} aligned, higher in {a12["field_better_in"]} batches '
              f'({a12["field_better_than_own_in"]} against own controls); margin over the wrong compound {m12["raw"]:.3f} to {m12["field"]:.3f}, {m12["field_better_in"]}; '
-             f'agreement with a lab&#8217;s own first batch unchanged ({own12["raw"]:.3f}, {own12["field"]:.3f}). A modest gain. Arrows: one per lab, at the angle whose cosine is '
-             f'its agreement with the other labs, so the fan narrows to scale; faint lines: before. Places: lab centres on 04&#8217;s map, for the eye. '
+             f'agreement with a lab&#8217;s own first batch unchanged ({own12["raw"]:.3f}, {own12["field"]:.3f}). A modest gain. Arrows: one per lab, in one even fan whose mean angle between two '
+             f'arrows is the angle whose cosine is the agreement, so the fan narrows to scale; labs that agree most sit in its middle; faint lines: before. Places: lab centres on 04&#8217;s map, for the eye. '
              f'Next: the gain against the number of labs in the reference (e20, in progress). JUMP [7]; results/e12; A14')
     body, steps = two_views('06', ('The alignment', 'The standard'), (title0, title), (inner0, inner), (foot0, foot))
     return CSS2, body, steps

@@ -9,7 +9,7 @@ Usage:  python figures/build_docs.py
 import json
 import re
 
-from parts import dmso_words  # one wording for the control wells
+from parts import dmso_words, ratio  # one wording for the control wells; one form for a count out of a whole
 from appendix import MARKET, PRESEED, MULTIPLIER, market, preseed_total   # the proposed prices and the plan, one source with the deck
 
 R = 'results'
@@ -663,9 +663,9 @@ def data_fit(head):
         'lab&#8217;s control wells, placed on one shared &#8220;normal&#8221;.</p>\n'
         + table(['Comparison', 'Status', 'What is known'],
                 [['between labs, one assay', 'measured',
-                  f'Aligned on DMSO control wells alone, a lab&#8217;s known drugs agree more with every other lab&#8217;s: {a12["raw"]:.3f} as measured, {a12["field"]:.3f} on the map '
-                  f'(1 = the same answer), higher in {a12["field_better_in"]} batches; the margin over the wrong compound goes from {m12["raw"]:.3f} to {m12["field"]:.3f}, '
-                  f'in {m12["field_better_in"]}. A modest gain, on {e12["n_plates"]:,} public plates from {e12["n_labs"]} labs (results/e12).'],
+                  f'Aligned on DMSO control wells alone, a lab&#8217;s known drugs agree {round(100 * (a12["field"] / a12["raw"] - 1))}% more with every other lab&#8217;s '
+                  f'({a12["raw"]:.3f} as measured, {a12["field"]:.3f} on the map; 1 = the same answer), higher in {" ".join(ratio(a12["field_better_in"]))} of batches; the margin over the wrong compound '
+                  f'grows {round(100 * (m12["field"] / m12["raw"] - 1))}% ({m12["raw"]:.3f} to {m12["field"]:.3f}), in {" ".join(ratio(m12["field_better_in"]))}. A modest gain, on {e12["n_plates"]:,} public plates from {e12["n_labs"]} labs (results/e12).'],
                  ['lift for a model', '<span class="pend">not measured</span>', 'No model has been trained on the map&#8217;s data for this comparison.'],
                  ['between assays', '<span class="pend">not measured</span>',
                   'It needs the same cells read by two assays. That is the first cross-assay pilot, a milestone of the <a href="../#09">deck&#8217;s plan</a>.']])
