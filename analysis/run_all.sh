@@ -23,6 +23,8 @@ for k in 100 400; do python analysis/e12_field_normalization.py --k $k --tag=-k$
 python analysis/e12_field_normalization.py --shrink 0.05 --tag=-shrink05
 python analysis/e12_field_normalization.py --shrink 0.5 --tag=-shrink50
 python analysis/e13_baseline_density.py
+python analysis/e20_alignment_by_labs.py      # about two hours: one frame per draw of reference labs
+python analysis/e21_auc_lift.py
 python analysis/e14_leaderboard.py
 python analysis/e15_pull_images.py
 python analysis/a5_pair.py
