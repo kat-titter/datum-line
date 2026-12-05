@@ -1,0 +1,109 @@
+{
+ "settings": {
+  "k": 200,
+  "shrink": 0.2,
+  "seed": 0,
+  "draws_per_m": 3,
+  "compounds": [
+   "AMG900",
+   "FK-866",
+   "LY2109761",
+   "NVS-PAK1-1",
+   "TC-S-7004",
+   "dexamethasone",
+   "quinidine"
+  ],
+  "batches_left_out_for_failed_positive_controls": 4,
+  "n_wells": 144279,
+  "n_plates": 1829
+ },
+ "named": {
+  "n_wells": 38063,
+  "n_wells_that_teach_the_move": 38639,
+  "n_plates": 1828,
+  "n_batches": 128,
+  "n_labs": 11,
+  "chance": 0.0909,
+  "folds": 5,
+  "balanced_accuracy": {
+   "as measured": {
+    "balanced_accuracy": 0.9989,
+    "per_fold": [
+     0.9998,
+     0.9959,
+     0.9999,
+     1.0,
+     0.9988
+    ],
+    "converged": true
+   },
+   "plate's DMSO mean removed": {
+    "balanced_accuracy": 0.1466,
+    "per_fold": [
+     0.1483,
+     0.1614,
+     0.1464,
+     0.1401,
+     0.1361
+    ],
+    "converged": true
+   },
+   "own controls": {
+    "balanced_accuracy": 0.1301,
+    "per_fold": [
+     0.1306,
+     0.1349,
+     0.1315,
+     0.1237,
+     0.1306
+    ],
+    "converged": true
+   },
+   "field's frame": {
+    "balanced_accuracy": 0.1179,
+    "per_fold": [
+     0.1211,
+     0.1218,
+     0.121,
+     0.1131,
+     0.1142
+    ],
+    "converged": true
+   },
+   "control: field's frame, squares added": {
+    "balanced_accuracy": 0.443,
+    "per_fold": [
+     0.4441,
+     0.4455,
+     0.4395,
+     0.4497,
+     0.4396
+    ],
+    "converged": true
+   },
+   "control: every feature, as e1 reads them": {
+    "balanced_accuracy": 0.9987,
+    "per_fold": [
+     0.9991,
+     0.9976,
+     0.9978,
+     0.9996,
+     0.9998
+    ],
+    "converged": true
+   },
+   "control: training labels shuffled": {
+    "balanced_accuracy": 0.0883,
+    "per_fold": [
+     0.0899,
+     0.0973,
+     0.0825,
+     0.0934,
+     0.0811
+    ],
+    "converged": true
+   }
+  }
+ },
+ "curve_status": "pending: not run yet"
+}

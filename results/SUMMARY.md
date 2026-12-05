@@ -378,3 +378,21 @@ Nearest other lab, 102 batches. Agreement by luck comes from a permutation null:
 | brightfield | 45 of 102 | 40.7 (45) | 0.0720 | 43 of 102 | 39.0 (43) | 0.0832 |
 
 The one-well profile against e9's drift: Spearman 0.956 (0.944 without the first batch), clipped 0.995 (0.993); its nearest lab agrees with e9's map in 68 of 102 batches (24 of e9's nearest labs are outside these 8).
+
+## e20: aligned on DMSO wells alone, is the lab still there, and does the gain grow as labs join?
+
+Can the lab be named? 38,063 DMSO wells the move never saw, 1,828 plates, 128 batches, 11 labs; the other 38,639 DMSO wells of the same plates teach the move. e1's classifier, whole plates held out 5 ways, the same wells in every row. Chance is 9.1%; lower means the lab is harder to name.
+
+| what the classifier is given | balanced accuracy | lowest to highest fold |
+|---|---|---|
+| as measured | 99.9% | 99.6% to 100.0% |
+| plate's DMSO mean removed | 14.7% | 13.6% to 16.1% |
+| own controls | 13.0% | 12.4% to 13.5% |
+| field's frame | 11.8% | 11.3% to 12.2% |
+| control: field's frame, squares added | 44.3% | 44.0% to 45.0% |
+| control: every feature, as e1 reads them | 99.9% | 99.8% to 100.0% |
+| control: training labels shuffled | 8.8% | 8.1% to 9.7% |
+
+The centre aligns: to a straight-line classifier the lab goes from 99.9% to 11.8% in the field's frame (13.0% on own controls, 14.7% with only the plate's DMSO mean removed), against 9.1% by chance and 8.8% with shuffled labels. The spread does not: given each component's square as well, the same classifier names the lab 44.3% of the time. The move is a shift and a rescale, not an eraser.
+
+Curve over the number of reference labs: pending: not run yet.
