@@ -105,5 +105,262 @@
    }
   }
  },
- "curve_status": "pending: not run yet"
+ "curve_status": "partial: m = 2, 3, 4, 5, 6, 7, 8, 9 still running",
+ "curve": {
+  "n_labs": 11,
+  "n_batches": 125,
+  "reference_labs": [
+   1,
+   10
+  ],
+  "flat_lines_in_the_ten_lab_space": {
+   "as measured": {
+    "agree": 0.746,
+    "margin": 0.52
+   },
+   "own controls": {
+    "agree": 0.76,
+    "margin": 0.565
+   }
+  },
+  "by_reference_labs": {
+   "1": {
+    "field's frame": {
+     "agree": {
+      "mean": 0.756,
+      "p10": 0.75,
+      "p90": 0.763,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.565,
+      "p10": 0.539,
+      "p90": 0.59,
+      "draws": 400
+     }
+    },
+    "as measured, same space": {
+     "agree": {
+      "mean": 0.733,
+      "p10": 0.725,
+      "p90": 0.741,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.53,
+      "p10": 0.516,
+      "p90": 0.546,
+      "draws": 400
+     }
+    },
+    "own controls, same space": {
+     "agree": {
+      "mean": 0.719,
+      "p10": 0.71,
+      "p90": 0.728,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.518,
+      "p10": 0.505,
+      "p90": 0.53,
+      "draws": 400
+     }
+    },
+    "control: labs dissolved": {
+     "agree": {
+      "mean": 0.782,
+      "p10": 0.782,
+      "p90": 0.782,
+      "draws": 1
+     },
+     "margin": {
+      "mean": 0.589,
+      "p10": 0.589,
+      "p90": 0.589,
+      "draws": 1
+     }
+    }
+   },
+   "10": {
+    "field's frame": {
+     "agree": {
+      "mean": 0.782,
+      "p10": 0.782,
+      "p90": 0.782,
+      "draws": 1
+     },
+     "margin": {
+      "mean": 0.588,
+      "p10": 0.588,
+      "p90": 0.588,
+      "draws": 1
+     }
+    },
+    "as measured, same space": {
+     "agree": {
+      "mean": 0.746,
+      "p10": 0.746,
+      "p90": 0.746,
+      "draws": 1
+     },
+     "margin": {
+      "mean": 0.52,
+      "p10": 0.52,
+      "p90": 0.52,
+      "draws": 1
+     }
+    },
+    "own controls, same space": {
+     "agree": {
+      "mean": 0.76,
+      "p10": 0.76,
+      "p90": 0.76,
+      "draws": 1
+     },
+     "margin": {
+      "mean": 0.565,
+      "p10": 0.565,
+      "p90": 0.565,
+      "draws": 1
+     }
+    }
+   }
+  },
+  "fewest_reference_labs": 1,
+  "batches_higher_with_all_labs_than_with_one": {
+   "agree": "118 of 125",
+   "margin": "107 of 125"
+  },
+  "gain_from_one_lab_to_all": {
+   "agree": 0.026,
+   "margin": 0.023
+  },
+  "control_wrong_controls": {
+   "agree": {
+    "mean": 0.725,
+    "p10": 0.722,
+    "p90": 0.727,
+    "draws": 20
+   },
+   "margin": {
+    "mean": 0.51,
+    "p10": 0.508,
+    "p90": 0.512,
+    "draws": 20
+   }
+  },
+  "field_frame_by_judged_lab": {
+   "source_1": {
+    "1": {
+     "agree": 0.698,
+     "margin": 0.515
+    },
+    "10": {
+     "agree": 0.74,
+     "margin": 0.607
+    }
+   },
+   "source_10": {
+    "1": {
+     "agree": 0.793,
+     "margin": 0.565
+    },
+    "10": {
+     "agree": 0.805,
+     "margin": 0.598
+    }
+   },
+   "source_11": {
+    "1": {
+     "agree": 0.685,
+     "margin": 0.478
+    },
+    "10": {
+     "agree": 0.73,
+     "margin": 0.501
+    }
+   },
+   "source_15": {
+    "1": {
+     "agree": 0.7,
+     "margin": 0.483
+    },
+    "10": {
+     "agree": 0.707,
+     "margin": 0.493
+    }
+   },
+   "source_2": {
+    "1": {
+     "agree": 0.772,
+     "margin": 0.554
+    },
+    "10": {
+     "agree": 0.799,
+     "margin": 0.577
+    }
+   },
+   "source_3": {
+    "1": {
+     "agree": 0.766,
+     "margin": 0.621
+    },
+    "10": {
+     "agree": 0.814,
+     "margin": 0.668
+    }
+   },
+   "source_5": {
+    "1": {
+     "agree": 0.814,
+     "margin": 0.588
+    },
+    "10": {
+     "agree": 0.842,
+     "margin": 0.605
+    }
+   },
+   "source_6": {
+    "1": {
+     "agree": 0.738,
+     "margin": 0.616
+    },
+    "10": {
+     "agree": 0.762,
+     "margin": 0.617
+    }
+   },
+   "source_7": {
+    "1": {
+     "agree": 0.629,
+     "margin": 0.454
+    },
+    "10": {
+     "agree": 0.645,
+     "margin": 0.458
+    }
+   },
+   "source_8": {
+    "1": {
+     "agree": 0.829,
+     "margin": 0.654
+    },
+    "10": {
+     "agree": 0.877,
+     "margin": 0.667
+    }
+   },
+   "source_9": {
+    "1": {
+     "agree": 0.678,
+     "margin": 0.554
+    },
+    "10": {
+     "agree": 0.694,
+     "margin": 0.576
+    }
+   }
+  }
+ }
 }

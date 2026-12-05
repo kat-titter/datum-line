@@ -395,4 +395,75 @@ Can the lab be named? 38,063 DMSO wells the move never saw, 1,828 plates, 128 ba
 
 The centre aligns: to a straight-line classifier the lab goes from 99.9% to 11.8% in the field's frame (13.0% on own controls, 14.7% with only the plate's DMSO mean removed), against 9.1% by chance and 8.8% with shuffled labels. The spread does not: given each component's square as well, the same classifier names the lab 44.3% of the time. The move is a shift and a rescale, not an eraser.
 
-Curve over the number of reference labs: pending: not run yet.
+Curve over the number of reference labs: partial: m = 2, 3, 4, 5, 6, 7, 8, 9 still running.
+
+Does the gain grow? 125 batches of 11 labs, each judged against all 10 other labs on 7 compounds; 4 batches left out for failed positive controls. The reference is m of the other labs: 3 sets per judged lab and m (every set when fewer exist), and the 10th to 90th percentile is over draws of the whole field, one of its sets for each judged lab. Higher is better. Flat lines, in the 10-lab space: as measured 0.746 agreement and 0.520 margin; own controls 0.760 and 0.565.
+
+| labs in the reference | agreement, field's frame | 10th to 90th | margin, field's frame | 10th to 90th | as measured in the same space: agreement, margin | control, labs dissolved: agreement, margin |
+|---|---|---|---|---|---|---|
+| 1 | 0.756 | 0.750 to 0.763 | 0.565 | 0.539 to 0.590 | 0.733, 0.530 | 0.782, 0.589 |
+| 10 | 0.782 | one set | 0.588 | one set | 0.746, 0.520 | not run |
+
+From 1 reference lab to all 10: agreement +0.026 (higher in 118 of 125 batches), margin +0.023 (higher in 107 of 125). Control, each batch moved by another lab's DMSO wells (20 shuffles, all 10 labs in the reference): agreement 0.725, margin 0.510.
+
+## e21: does the field's frame lift a model's score on a lab it never saw?
+
+57,470 positive-control wells, 1,764 plates, 11 labs, each lab held out in turn; 4 batches left out for failed positive controls. ROC AUC, chance 0.5, higher is better. Lift is the field's frame minus the other arm on the same wells, mean over held-out labs, with a 95% interval from 10,000 resamples of the labs; null means the interval includes zero. All 10 other labs train the model in this table.
+
+| compounds | task | model | as measured | own controls | field's frame | lift over as measured (95%) | labs higher | reads | lift over own controls (95%) | labs higher | reads | labs at 0.99 or more in every arm |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all compounds | name the compound | control: training labels shuffled | 0.4563 | | | | | | | | | |
+| all compounds | name the compound | logistic regression | 0.9592 | 0.9625 | 0.9742 | +0.0150 (+0.0044 to +0.0280) | 11 of 11 | higher | +0.0118 (+0.0019 to +0.0235) | 10 of 11 | higher | 6 of 11 |
+| all compounds | name the compound | nearest centroid | 0.8693 | 0.8784 | 0.8904 | +0.0210 (+0.0148 to +0.0279) | 11 of 11 | higher | +0.0119 (+0.0068 to +0.0176) | 10 of 11 | higher | 0 of 11 |
+| all compounds | same or different | control: held-out labels shuffled | 0.5043 | | | | | | | | | |
+| all compounds | same or different | cosine of two wells | 0.7989 | 0.8170 | 0.8266 | +0.0277 (+0.0210 to +0.0356) | 11 of 11 | higher | +0.0097 (+0.0045 to +0.0168) | 10 of 11 | higher | 0 of 11 |
+| without AMG900 | name the compound | control: training labels shuffled | 0.4864 | | | | | | | | | |
+| without AMG900 | name the compound | logistic regression | 0.9479 | 0.9527 | 0.9675 | +0.0196 (+0.0058 to +0.0357) | 11 of 11 | higher | +0.0148 (+0.0027 to +0.0286) | 9 of 11 | higher | 4 of 11 |
+| without AMG900 | name the compound | nearest centroid | 0.8342 | 0.8450 | 0.8597 | +0.0255 (+0.0171 to +0.0350) | 11 of 11 | higher | +0.0147 (+0.0086 to +0.0218) | 11 of 11 | higher | 0 of 11 |
+| without AMG900 | same or different | control: held-out labels shuffled | 0.5025 | | | | | | | | | |
+| without AMG900 | same or different | cosine of two wells | 0.7644 | 0.7752 | 0.7880 | +0.0237 (+0.0157 to +0.0326) | 11 of 11 | higher | +0.0129 (+0.0078 to +0.0202) | 11 of 11 | higher | 0 of 11 |
+
+Learning curve, name the compound: m training labs out of the other 10, 6 sets per held-out lab and m.
+
+| compounds | model | training labs | plates | as measured | own controls | field's frame | lift over as measured (95%) | labs higher | reads | lift over own controls (95%) | labs higher | reads |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all compounds | logistic regression | 1 | 175 | 0.8700 | 0.8621 | 0.8930 | +0.0229 (+0.0132 to +0.0363) | 10 of 11 | higher | +0.0309 (+0.0184 to +0.0417) | 10 of 11 | higher |
+| all compounds | logistic regression | 2 | 304 | 0.9133 | 0.9086 | 0.9367 | +0.0234 (+0.0124 to +0.0371) | 10 of 11 | higher | +0.0281 (+0.0171 to +0.0403) | 11 of 11 | higher |
+| all compounds | logistic regression | 3 | 484 | 0.9254 | 0.9297 | 0.9533 | +0.0280 (+0.0132 to +0.0450) | 11 of 11 | higher | +0.0236 (+0.0099 to +0.0391) | 10 of 11 | higher |
+| all compounds | logistic regression | 4 | 639 | 0.9393 | 0.9477 | 0.9629 | +0.0236 (+0.0074 to +0.0427) | 10 of 11 | higher | +0.0152 (+0.0053 to +0.0268) | 8 of 11 | higher |
+| all compounds | logistic regression | 5 | 793 | 0.9459 | 0.9493 | 0.9661 | +0.0202 (+0.0078 to +0.0349) | 10 of 11 | higher | +0.0168 (+0.0054 to +0.0302) | 9 of 11 | higher |
+| all compounds | logistic regression | 6 | 944 | 0.9470 | 0.9518 | 0.9672 | +0.0202 (+0.0067 to +0.0370) | 11 of 11 | higher | +0.0155 (+0.0047 to +0.0275) | 9 of 11 | higher |
+| all compounds | logistic regression | 7 | 1,127 | 0.9501 | 0.9544 | 0.9691 | +0.0190 (+0.0058 to +0.0353) | 11 of 11 | higher | +0.0148 (+0.0023 to +0.0293) | 10 of 11 | higher |
+| all compounds | logistic regression | 8 | 1,293 | 0.9555 | 0.9599 | 0.9738 | +0.0182 (+0.0047 to +0.0351) | 10 of 11 | higher | +0.0138 (+0.0025 to +0.0275) | 9 of 11 | higher |
+| all compounds | logistic regression | 9 | 1,436 | 0.9585 | 0.9615 | 0.9740 | +0.0154 (+0.0046 to +0.0289) | 11 of 11 | higher | +0.0125 (+0.0021 to +0.0250) | 9 of 11 | higher |
+| all compounds | logistic regression | 10 | 1,604 | 0.9592 | 0.9625 | 0.9742 | +0.0150 (+0.0041 to +0.0274) | 11 of 11 | higher | +0.0118 (+0.0021 to +0.0237) | 10 of 11 | higher |
+| all compounds | nearest centroid | 1 | 175 | 0.8485 | 0.8566 | 0.8673 | +0.0188 (+0.0144 to +0.0234) | 11 of 11 | higher | +0.0107 (+0.0068 to +0.0150) | 11 of 11 | higher |
+| all compounds | nearest centroid | 2 | 304 | 0.8559 | 0.8663 | 0.8801 | +0.0242 (+0.0170 to +0.0319) | 11 of 11 | higher | +0.0138 (+0.0075 to +0.0202) | 10 of 11 | higher |
+| all compounds | nearest centroid | 3 | 484 | 0.8634 | 0.8726 | 0.8849 | +0.0215 (+0.0159 to +0.0272) | 11 of 11 | higher | +0.0123 (+0.0068 to +0.0182) | 10 of 11 | higher |
+| all compounds | nearest centroid | 4 | 639 | 0.8667 | 0.8757 | 0.8877 | +0.0210 (+0.0159 to +0.0264) | 11 of 11 | higher | +0.0120 (+0.0076 to +0.0168) | 11 of 11 | higher |
+| all compounds | nearest centroid | 5 | 793 | 0.8684 | 0.8777 | 0.8894 | +0.0210 (+0.0149 to +0.0277) | 11 of 11 | higher | +0.0117 (+0.0071 to +0.0169) | 11 of 11 | higher |
+| all compounds | nearest centroid | 6 | 944 | 0.8692 | 0.8785 | 0.8898 | +0.0206 (+0.0152 to +0.0263) | 11 of 11 | higher | +0.0113 (+0.0063 to +0.0165) | 9 of 11 | higher |
+| all compounds | nearest centroid | 7 | 1,127 | 0.8686 | 0.8782 | 0.8899 | +0.0213 (+0.0156 to +0.0278) | 11 of 11 | higher | +0.0118 (+0.0064 to +0.0175) | 10 of 11 | higher |
+| all compounds | nearest centroid | 8 | 1,293 | 0.8692 | 0.8784 | 0.8902 | +0.0211 (+0.0146 to +0.0283) | 11 of 11 | higher | +0.0119 (+0.0067 to +0.0174) | 10 of 11 | higher |
+| all compounds | nearest centroid | 9 | 1,436 | 0.8687 | 0.8779 | 0.8899 | +0.0212 (+0.0149 to +0.0283) | 11 of 11 | higher | +0.0120 (+0.0067 to +0.0179) | 10 of 11 | higher |
+| all compounds | nearest centroid | 10 | 1,604 | 0.8693 | 0.8784 | 0.8904 | +0.0210 (+0.0149 to +0.0280) | 11 of 11 | higher | +0.0119 (+0.0068 to +0.0177) | 10 of 11 | higher |
+| without AMG900 | logistic regression | 1 | 175 | 0.8612 | 0.8537 | 0.8931 | +0.0319 (+0.0206 to +0.0439) | 11 of 11 | higher | +0.0394 (+0.0247 to +0.0552) | 11 of 11 | higher |
+| without AMG900 | logistic regression | 2 | 304 | 0.8908 | 0.8899 | 0.9215 | +0.0307 (+0.0161 to +0.0466) | 10 of 11 | higher | +0.0316 (+0.0182 to +0.0447) | 9 of 11 | higher |
+| without AMG900 | logistic regression | 3 | 484 | 0.9069 | 0.9173 | 0.9415 | +0.0345 (+0.0167 to +0.0534) | 11 of 11 | higher | +0.0242 (+0.0112 to +0.0384) | 9 of 11 | higher |
+| without AMG900 | logistic regression | 4 | 639 | 0.9236 | 0.9323 | 0.9521 | +0.0284 (+0.0104 to +0.0490) | 10 of 11 | higher | +0.0198 (+0.0086 to +0.0317) | 9 of 11 | higher |
+| without AMG900 | logistic regression | 5 | 793 | 0.9298 | 0.9364 | 0.9581 | +0.0283 (+0.0111 to +0.0482) | 10 of 11 | higher | +0.0217 (+0.0077 to +0.0374) | 9 of 11 | higher |
+| without AMG900 | logistic regression | 6 | 944 | 0.9338 | 0.9417 | 0.9597 | +0.0259 (+0.0089 to +0.0445) | 10 of 11 | higher | +0.0180 (+0.0060 to +0.0312) | 9 of 11 | higher |
+| without AMG900 | logistic regression | 7 | 1,127 | 0.9377 | 0.9451 | 0.9617 | +0.0240 (+0.0072 to +0.0428) | 11 of 11 | higher | +0.0166 (+0.0034 to +0.0300) | 9 of 11 | higher |
+| without AMG900 | logistic regression | 8 | 1,293 | 0.9428 | 0.9495 | 0.9676 | +0.0248 (+0.0069 to +0.0465) | 10 of 11 | higher | +0.0181 (+0.0042 to +0.0347) | 9 of 11 | higher |
+| without AMG900 | logistic regression | 9 | 1,436 | 0.9464 | 0.9507 | 0.9674 | +0.0210 (+0.0057 to +0.0383) | 11 of 11 | higher | +0.0167 (+0.0034 to +0.0316) | 9 of 11 | higher |
+| without AMG900 | logistic regression | 10 | 1,604 | 0.9479 | 0.9527 | 0.9675 | +0.0196 (+0.0053 to +0.0354) | 11 of 11 | higher | +0.0148 (+0.0030 to +0.0285) | 9 of 11 | higher |
+| without AMG900 | nearest centroid | 1 | 175 | 0.8115 | 0.8193 | 0.8316 | +0.0201 (+0.0138 to +0.0263) | 11 of 11 | higher | +0.0123 (+0.0078 to +0.0174) | 11 of 11 | higher |
+| without AMG900 | nearest centroid | 2 | 304 | 0.8218 | 0.8307 | 0.8473 | +0.0255 (+0.0167 to +0.0349) | 11 of 11 | higher | +0.0166 (+0.0094 to +0.0240) | 10 of 11 | higher |
+| without AMG900 | nearest centroid | 3 | 484 | 0.8285 | 0.8379 | 0.8528 | +0.0243 (+0.0167 to +0.0321) | 11 of 11 | higher | +0.0149 (+0.0087 to +0.0217) | 10 of 11 | higher |
+| without AMG900 | nearest centroid | 4 | 639 | 0.8316 | 0.8418 | 0.8565 | +0.0249 (+0.0177 to +0.0322) | 11 of 11 | higher | +0.0148 (+0.0094 to +0.0204) | 11 of 11 | higher |
+| without AMG900 | nearest centroid | 5 | 793 | 0.8340 | 0.8446 | 0.8589 | +0.0249 (+0.0169 to +0.0333) | 11 of 11 | higher | +0.0143 (+0.0088 to +0.0207) | 11 of 11 | higher |
+| without AMG900 | nearest centroid | 6 | 944 | 0.8346 | 0.8454 | 0.8592 | +0.0247 (+0.0171 to +0.0327) | 11 of 11 | higher | +0.0139 (+0.0078 to +0.0204) | 10 of 11 | higher |
+| without AMG900 | nearest centroid | 7 | 1,127 | 0.8337 | 0.8449 | 0.8593 | +0.0256 (+0.0176 to +0.0345) | 11 of 11 | higher | +0.0144 (+0.0080 to +0.0215) | 10 of 11 | higher |
+| without AMG900 | nearest centroid | 8 | 1,293 | 0.8343 | 0.8449 | 0.8596 | +0.0253 (+0.0166 to +0.0352) | 11 of 11 | higher | +0.0146 (+0.0084 to +0.0215) | 10 of 11 | higher |
+| without AMG900 | nearest centroid | 9 | 1,436 | 0.8336 | 0.8443 | 0.8591 | +0.0255 (+0.0168 to +0.0347) | 11 of 11 | higher | +0.0148 (+0.0083 to +0.0218) | 10 of 11 | higher |
+| without AMG900 | nearest centroid | 10 | 1,604 | 0.8342 | 0.8450 | 0.8597 | +0.0255 (+0.0170 to +0.0346) | 11 of 11 | higher | +0.0147 (+0.0085 to +0.0218) | 11 of 11 | higher |
