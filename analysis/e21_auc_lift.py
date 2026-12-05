@@ -7,6 +7,10 @@ Name the compound   One positive-control well from a lab the model never saw: sa
                     lab (JUMP's positive controls, e19), on every compound plate. Whole labs are
                     held out: each lab in turn is the test lab. Score: one-vs-rest ROC AUC per
                     compound over the test lab's wells, then the plain mean over compounds.
+                    Amended when the first run stopped on it, before any score was seen: one lab
+                    has no wells of one compound (the results file names both). Its score is the
+                    mean over the compounds it has, and a set of training labs that lacks a
+                    compound is not used, since a model cannot name what it was never shown.
 Same or different   Two wells from two labs, one of them the held-out lab: the same compound, or
                     not? No model is trained; a pair's score is the cosine between the two
                     wells. ROC AUC over pairs.
@@ -68,8 +72,8 @@ UNITS = Path('cache/e21')
 # ---------------------------------------------------------------- scores
 
 def macro_auc(y, scores, classes):
-    """One-vs-rest ROC AUC per class, then the plain mean. scores has a column per class."""
-    return float(np.mean([roc_auc_score(y == c, scores[:, i]) for i, c in enumerate(classes)]))
+    """One-vs-rest ROC AUC per class the wells hold, then the plain mean. scores has a column per class."""
+    return float(np.mean([roc_auc_score(y == c, scores[:, i]) for i, c in enumerate(classes) if (y == c).any()]))
 
 
 def unit_rows(x):
@@ -137,6 +141,8 @@ def lift_for(lab, w, labs, draws, with_regression=True):
             for draw, train_labs in enumerate(e20.subsets(others, m, draws, np.random.default_rng([SEED, i, m]))):
                 train = np.isin(w['lab'], train_labs) & in_form
                 y_train = w['compound'][train]
+                if set(classes) - set(y_train):
+                    continue                         # these labs never ran one of the compounds
                 for arm in ARMS:
                     x_train, x_test = w[arm][train], w[arm][test]
                     keep(form, 'name the compound', 'nearest centroid', m, draw, arm,
@@ -236,6 +242,8 @@ def main():
            'n_labs': len(labs), 'n_wells': int(len(wells['lab'])), 'n_plates': int(pd.unique(wells['plate']).size),
            'wells_by_lab': {l: int((wells['lab'] == l).sum()) for l in labs},
            'wells_by_compound': {c: int((wells['compound'] == c).sum()) for c in pooled},
+           'compounds_a_lab_never_ran': {l: [c for c in pooled if not ((wells['lab'] == l) & (wells['compound'] == c)).any()]
+                                         for l in labs if len(set(wells['compound'][wells['lab'] == l])) < len(pooled)},
            'chance': 0.5, **summarise(t, np.random.default_rng(SEED))}
     json.dump(out, open('results/e21-auc-lift.json', 'w'), indent=1)
     (t.groupby(['held_out', 'form', 'task', 'model', 'm', 'arm'], as_index=False)

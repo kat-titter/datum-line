@@ -115,6 +115,8 @@ class Lift(unittest.TestCase):
         self.assertEqual(e21.macro_auc(y, e21.centroid_scores(x, y, lab, x, classes), classes), 1.0)
         self.assertEqual(e21.macro_auc(y, e21.regression_scores(x, y, x, classes), classes), 1.0)
         self.assertEqual(e21.pair_auc(x[::2], y[::2], x[1::2], y[1::2]), 1.0)
+        two = y != 'c'                                                 # a lab that never ran one compound is scored on the two it has
+        self.assertEqual(e21.macro_auc(y[two], e21.centroid_scores(x, y, lab, x[two], classes), classes), 1.0)
         noise = rng.normal(0, 1, (150, 3))                             # wells that say nothing must score one half
         self.assertAlmostEqual(e21.macro_auc(y, e21.centroid_scores(x, y, lab, noise, classes), classes), 0.5, delta=0.08)
         self.assertAlmostEqual(e21.pair_auc(noise[::2], y[::2], x[1::2], y[1::2]), 0.5, delta=0.05)
@@ -130,13 +132,17 @@ class Lift(unittest.TestCase):
         meta, X = toy_field()
         labs = sorted(set(meta.Metadata_Source))
         pooled = [e10.POSCON[c] for c in COMPOUNDS]
-        t = pd.concat([e21.lift_for(l, e21.wells_in_frame(meta, X, l, pooled, set(), K, SHRINK), labs, draws=2) for l in labs])
+        missing = (meta.Metadata_Source == 'source_5') & (meta.Metadata_JCP2022 == COMPOUNDS[2])   # one lab never ran one compound
+        meta, X = meta[~missing].reset_index(drop=True), X[~missing.to_numpy()]
+        t = pd.concat([e21.lift_for(l, e21.wells_in_frame(meta, X, l, pooled, set(), K, SHRINK), labs, draws=4) for l in labs])
         self.assertEqual(set(t.form), set(e21.FORMS))
+        alone = t[(t.m == 1) & (t.held_out == 'source_1') & (t.arm == 'raw') & (t.model == 'nearest centroid') & (t.form == e21.FORMS[0])]
+        self.assertEqual(len(alone), 3)                                # of four single labs, the one that lacks a compound is not used
         named = t[(t.task == 'name the compound') & (t.model == 'logistic regression')]
         self.assertEqual(sorted(named.m.unique()), [1, 2, 3, 4])
         self.assertTrue(((named.train_wells > 0) & (named.test_wells > 0)).all())
         harder = t[t.form == e21.FORMS[1]]
-        self.assertEqual(harder.test_wells.iloc[0], 2 * 3 * 4 * (len(COMPOUNDS) - 1))   # batches, plates, wells, compounds
+        self.assertEqual(harder[harder.held_out == 'source_1'].test_wells.iloc[0], 2 * 3 * 4 * (len(COMPOUNDS) - 1))   # batches, plates, wells, compounds
         out = e21.summarise(t, np.random.default_rng(0))
         easy = out[e21.FORMS[0]]
         self.assertGreater(easy['name the compound']['logistic regression']['auc']['as measured'], 0.9)
