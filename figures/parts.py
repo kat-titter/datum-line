@@ -22,6 +22,7 @@ PINK, GREEN, INK, INK2, MUTE, FAINT, GRID, PANEL, PAPER = (
     '#be1e74', '#0f8f6c', '#14171a', '#454c50', '#666e72', '#949c9f', '#d3d8da', '#eceeef', '#f6f7f7')
 D_PINK, D_GREEN, D_TEXT, D_SOFT, D_DIM, D_BG = '#ef74ad', '#3fe0a0', '#f6f7f7', '#c9cfd1', '#949c9f', '#14171a'
 PALE_PINK = '#e9a3c6'
+G_TEXT = '#0a7457'      # the green as text on a light card: AA, where GREEN is 4.1:1
 N_TALK = 10
 N_BOARDS = 25          # A1-A25; the old A25 became slide 02's third view on 19 Oct 2026; the new A25 is the shared-data table that left slide 07 on 25 Oct
 # the talk slide each appendix board backs: its top line says so, and the slide's caption cites the board
@@ -76,11 +77,17 @@ def view_motion(n):
     return f'{paused} {{ animation-play-state: paused; }}\n    {running} {{ animation-play-state: running; }}'
 
 
-def ratio(count):
-    """A count out of a whole, as the results files write it ('121 of 125'), in the deck's form: the fraction, then its percent in
-    brackets: '121/125 (97%)'. The fraction shows the size of the sample, the percent reads at once."""
+def ratio(count, noun=''):
+    """A count out of a whole, as the results files write it ('121 of 125'), in the deck's form: the fraction, what it counts, then
+    its percent in brackets: '121/125 batches (97%)'. The fraction shows the size of the sample, the percent reads at once."""
     a, b = (int(x) for x in count.split(' of '))
-    return f'{a}/{b}', f'({round(100 * a / b)}%)'
+    return f'{a}/{b} {noun + " " if noun else ""}({round(100 * a / b)}%)'
+
+
+def percent_change(before, after):
+    """A comparison as its change, a signed whole percent: the deck says the change, never two raw values side by side (each
+    carries its own uncertainty, and a pair asks the reader to subtract). One home, so a headline and its chart cannot disagree."""
+    return round(100 * (after / before - 1))
 
 
 def results(name, folder='results'):

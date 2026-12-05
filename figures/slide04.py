@@ -397,7 +397,7 @@ def density_chart(e13, wide=False):
     # wide: the plot takes the right two thirds; the left third explains its y axis (what the error is, its unit, which end is good)
     ax = Axes(400, 70, 700, 212, (0.5, 11.5), (0, top)) if wide else Axes(110, 64, 900, 376, (0.5, 11.5), (0, top))
     t = (lambda m: 0.5 + 0.5 * (m - 1)) if wide else (lambda m: 0.2 + 0.15 * m)      # when lab m lands
-    g = ax.frame(range(0, top + 1, 2), [(m, str(m)) for m in (1, 6, 11)], '' if wide else 'error in &#8220;normal&#8221; (lower is better)', 'labs on the map', fmt=lambda v: '', room=True)
+    g = ax.frame(range(0, top + 1, 2), [(m, str(m)) for m in (1, 6, 11)], '' if wide else 'error in &#8220;normal&#8221; (lower is better)', 'labs on the map', fmt=(lambda v: f'{v:g}') if wide else (lambda v: ''), room=True)      # wide: the axis names its unit, so its ticks carry values
     if wide:      # expected rings beyond the measured labs, dashed, on the curve: the ring keeps shrinking to today's eleven
         g.append(f'<g class="f" style="animation-delay:{t(ms[-1]) + 0.8:.2f}s">' + ''.join(
             f'<circle cx="{ax.X(x):.1f}" cy="{ax.Y(ref[str(ms[0])]["mean"] / x ** 0.5):.1f}" r="{5.5 * ref[str(ms[0])]["mean"] / x ** 0.5:.1f}" fill="none" stroke="{GREEN}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".7"/>'
@@ -405,7 +405,7 @@ def density_chart(e13, wide=False):
     if wide:      # the axis title reads across, above the plot, where the long rotated one was cut
         # the y axis, explained beside the plot: the quantity with its unit, what it measures, and a scale from pink (one lab alone:
         # the lab shows) down to green (the field: the drug shows), drawn along the axis it explains
-        G_TEXT, bx = '#0a7457', ax.x0 - 40
+        bx = ax.x0 - 64      # left of the tick values
         g.append('<defs><linearGradient id="dl-err" x1="0" y1="0" x2="0" y2="1">'
                  f'<stop offset="0" stop-color="{PINK}"/><stop offset="1" stop-color="{GREEN}"/></linearGradient></defs>')
         g.append(text(0, ax.y0 - 40, 'error in &#8220;normal&#8221;, in plate spreads', T_TEXT, INK, weight=700)
@@ -430,8 +430,13 @@ def density_chart(e13, wide=False):
                  f'{ring}<circle cx="{ax.X(m):.1f}" cy="{ax.Y(v["mean"]):.1f}" r="{6 if wide else 10}" fill="{c}"/></g>')
         if m in (ms[0], ms[-1]):
             off = 5.5 * v['mean'] * 0.75 + 10 if wide else 16      # clear of its ring
-            # on the talk slide the label is the fall from one lab, in percent (the raw means are in the legend); the board keeps the values
-            words = (f'&#8722;{round(100 * (1 - v["mean"] / ref[str(ms[0])]["mean"]))}%' if m != ms[0] else '') if wide else f'{v["mean"]:.1f}'
+            if not wide:
+                words = f'{v["mean"]:.1f}'
+            elif m == ms[0]:
+                continue                      # the first point is what the fall is measured from: no label
+            else:
+                fall_pct = -percent_change(ref[str(ms[0])]['mean'], v['mean'])      # as 06b's headline says it
+                words = f'&#8722;{fall_pct}%'
             g.append(f'<g class="f" style="animation-delay:{t(m) + 0.3:.2f}s">' + text(ax.X(m) + off, ax.Y(v['mean']) - off * 0.6, words, T_SUB, c, weight=700) + '</g>')
     n = e13['n_labs']
     g.append(f'<g class="f" style="animation-delay:{t(3):.2f}s">' + text(ax.X(3), ax.Y(ref['3']['p90']) - 16, 'measured', T_TEXT, GREEN, 'middle') + '</g>')       # the dots, named where they are, as 'expected' names the dashes
