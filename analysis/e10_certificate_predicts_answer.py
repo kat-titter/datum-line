@@ -68,7 +68,7 @@ def scale(meta, X, judged, reference=None):
 
 def scaled(meta, X, judged, reference=None):
     mu, sd, ok = scale(meta, X, judged, reference)
-    Z = X[:, ok]                                    # a copy, then worked on in place: three whole-table temporaries do not fit in 16 GB
+    Z = X.copy() if ok.all() else X[:, ok]          # one copy, then worked on in place: three whole-table temporaries do not fit in 16 GB
     Z -= mu[ok]
     Z /= sd[ok]
     return np.clip(Z, -fd.CLIP, fd.CLIP, out=Z)

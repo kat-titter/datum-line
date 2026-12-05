@@ -97,6 +97,9 @@ class Alignment(unittest.TestCase):
         self.assertGreater(flat['own controls']['margin'], flat['as measured']['margin'])
         self.assertEqual(flat['as measured']['margin'], top['as measured, same space']['margin']['mean'])
         self.assertEqual(top["field's frame"]['margin']['draws'], 1)   # one way to take all four other labs
+        self.assertEqual(out['by_reference_labs'][2]["field's frame"]['margin']['draws'], e20.FIELD_DRAWS)
+        self.assertIn('control: labs dissolved', out['by_reference_labs'][1])
+        self.assertNotIn('control: labs dissolved', out['by_reference_labs'][3])
         self.assertLess(out['control_wrong_controls']['margin']['mean'], top["field's frame"]['margin']['mean'])
 
 
