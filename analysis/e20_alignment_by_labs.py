@@ -28,21 +28,24 @@ other labs'. Two things e12 does not show are asked here, in e12's frame and wit
     Test        e12's, unchanged: each batch of the judged lab against the mean effect of all ten
                 other labs, on the compounds labs agree on (e10). Agreement, and margin: agreement
                 with the right compound minus the wrong ones. Only DMSO wells teach the move.
-    Draws       up to DRAWS sets of m labs per judged lab, fixed seed; every set when fewer exist.
-                One draw of the whole field is one set for each judged lab; its number is the mean
-                over every batch, as e12 reports. Mean and 10th to 90th percentile over draws (e13).
+    Draws       DRAWS sets of m labs per judged lab, fixed seed (every set when fewer exist): one
+                frame takes 20 to 40 s, so three sets is what two to three hours buy. A draw of the
+                whole field is one of its sets for each judged lab, chosen independently; its number
+                is the mean over every batch, as e12 reports. Mean and 10th to 90th percentile over
+                FIELD_DRAWS such draws (e13's form). The band is the spread from which labs are in
+                the reference, as far as three sets per judged lab can show it.
     Flat lines  as measured and own controls, in the ten-lab space: e12's numbers, recomputed here
     Same space  as measured in the m-lab space, kept beside each point, so the part of a change
                 that comes from the space and the part that comes from the move can be told apart
     Controls    wrong controls: each batch moved by the DMSO wells of a batch from another lab
                 (the map learned with lab labels shuffled); labs dissolved: the reference is the
-                same number of DMSO wells drawn from all ten labs at once, so a rise with m that
-                only reflects more wells would show here too; the batches whose positive controls
+                same number of DMSO wells drawn from all ten labs at once (at m = 1, 2, 4, 8), so a
+                rise with m that only reflects more wells would show here too; the batches whose positive controls
                 failed are left out, as in e12
 
-Usage:  python analysis/e20_alignment_by_labs.py [--draws 6] [--only named|curve]
+Usage:  python analysis/e20_alignment_by_labs.py [--draws 3] [--only named|curve]
         One judged lab is one unit, kept in cache/e20/ as it finishes: a rerun starts at the first
-        missing lab. About two hours from an empty cache on a 16 GB laptop, almost all of it (b).
+        missing lab. About three hours from an empty cache on a 16 GB laptop, almost all of it (b).
 Needs:  cache/poscon/, results/e9-replay.json, results/e10-certificate-predicts-answer.json
 Writes: results/e20-alignment-by-labs.json, results/e20-points.csv
 """
@@ -61,8 +64,9 @@ import e12_field_normalization as e12
 import e13_baseline_density as e13
 
 SEED = 0
-DRAWS = 6             # sets of m reference labs per judged lab
-DISSOLVED_DRAWS = 2   # the control needs a mean, not a band
+DRAWS = 3             # sets of m reference labs per judged lab
+FIELD_DRAWS = 400     # draws of the whole field: one of its sets for each judged lab
+DISSOLVED_AT = (1, 2, 4, 8)   # the control needs a mean at a few m, not a band at each
 WRONG_DRAWS = 20      # shuffles of which batch's DMSO wells teach which batch's move
 ARMS = {'raw': 'as measured', 'own': 'own controls', 'field': "field's frame"}
 UNITS = Path('cache/e20')
@@ -158,7 +162,7 @@ def judged_lab(meta, X, lab, labs, replay, pooled, failed, k, shrink, draws):
             if m == len(others):
                 for i, E in enumerate(wrong_controls(meta, P, C_field, shrink, eff['raw'], rng)):
                     keep(E, 'wrong controls', m, i, 'moves shuffled between labs')
-            elif draw < DISSOLVED_DRAWS:
+            elif draw == 0 and m in DISSOLVED_AT:
                 mixed = np.zeros(len(meta), bool)
                 mixed[rng.choice(field_wells, int(reference.sum()), replace=False)] = True
                 eff = e12.effects_for(meta, X, lab, k, shrink, rng, mixed)
@@ -167,9 +171,15 @@ def judged_lab(meta, X, lab, labs, replay, pooled, failed, k, shrink, draws):
     return pd.DataFrame(rows)
 
 
-def field_wide(t):
-    """One number per draw of the whole field: the mean over every batch, each judged lab giving its draw of that index."""
-    return t.groupby('draw').filter(lambda g: g.lab.nunique() == t.lab.nunique()).groupby('draw')[['agree', 'margin']].mean()
+def field_wide(t, rng=None):
+    """One number per draw of the whole field: the mean over every batch, each judged lab giving one of its draws."""
+    per = t.groupby(['lab', 'draw'])[['agree', 'margin']].agg(['sum', 'size'])
+    labs = [per.loc[l] for l in per.index.get_level_values('lab').unique()]
+    if all(len(g) == 1 for g in labs) or rng is None:           # nothing to choose between, or draws that go together
+        return t.groupby('draw').filter(lambda g: g.lab.nunique() == t.lab.nunique()).groupby('draw')[['agree', 'margin']].mean()
+    picks = [g.to_numpy()[rng.integers(len(g), size=FIELD_DRAWS)] for g in labs]     # per lab: sum, n, sum, n
+    total = np.sum(picks, axis=0)
+    return pd.DataFrame({'agree': total[:, 0] / total[:, 1], 'margin': total[:, 2] / total[:, 3]})
 
 
 def summarise(t):
@@ -183,7 +193,7 @@ def summarise(t):
         for name, a in (("field's frame", 'field'), ('as measured, same space', 'raw'), ('own controls, same space', 'own'),
                         ('control: labs dissolved', 'labs dissolved')):
             if a in arm and (arm[a].m == m).any():
-                d = field_wide(arm[a][arm[a].m == m])
+                d = field_wide(arm[a][arm[a].m == m], np.random.default_rng([SEED, int(m)]))
                 point[name] = {v: e13.spread_of(d[v]) for v in ('agree', 'margin')}
     field = arm['field']
     first, last = (field[field.m == m].groupby(['lab', 'batch'])[['agree', 'margin']].mean() for m in (1, top))
