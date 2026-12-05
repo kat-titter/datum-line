@@ -1,7 +1,7 @@
 """Slide 08: who else answers a question about your cells. Six tools, six questions, each with what it does not see.
 
-Written whole. Datum Line is one row of the table and, since 17 Nov (Kat: "datum line should check yes to all of these", "Keep six
-solid"), checks every column. What is proposed and not yet measured (identity and contamination read from control images) is said in
+Written whole. Datum Line is one row of the table and, since 17 Nov, checks every column, all six solid.
+What is proposed and not yet measured (identity and contamination read from control images) is said in
 the notes line, the script and the judge Q&A, not on the slide. The collaborative line (use all of them) stays.
 """
 from parts import *
@@ -20,7 +20,7 @@ TOOL_ICON = {'DNA fingerprint (STR)': 'dna', 'vendor certificate': 'shipped', 'p
              'data factories': 'factory', 'Datum Line': 'map'}
 STAGE_Q = {'Datum Line': '&#8220;Normal&#8221;, next to every lab?', 'DNA fingerprint (STR)': 'Right cell line?', 'vendor certificate': 'Fine when shipped?', 'in-house platforms': 'Own data consistent?',
            'data factories': 'Cell data at scale?'}
-# 26 Oct (Kat: "six tools: show industry knowledge, name specific tools, illustrate covering each others blind spots and synergy"):
+# The six tools show knowledge of the industry: specific tools named, each covering another's blind spot, and the synergy between them:
 # each tool by the products a lab would name (sources in README 14, 29-32), and the hub that shows who sees whose blind spot
 NAMED = {'DNA fingerprint (STR)': 'ATCC STR profiling', 'vendor certificate': 'ATCC, ECACC certificates', 'plate controls': 'Z&#8242;-factor',
          'in-house platforms': 'Incucyte, CellProfiler', 'data factories': 'Recursion, JUMP'}
@@ -30,15 +30,15 @@ SHORT_NO = {'DNA fingerprint (STR)': 'cell behaviour', 'vendor certificate': 'af
             'in-house platforms': 'lab differences', 'data factories': 'other labs', 'Datum Line': 'unstained images'}
 
 
-# 26 Oct (Kat: "datum line sees every lab: this slide is a mess. look @ examples of competitive landscape slides in pitch decks"):
+# 26 Oct, rebuilt after the first version read as a mess, on the model of competitive-landscape slides in pitch decks:
 # the conventional comparison table (practitioner guides: a table for feature differences, 4 to 6 defensible criteria, real
 # competitors named, no rigged axes). Rows are the tools a phenotypic screen runs on; a check where a tool does the step, nothing
 # where it does not; Datum Line's row in pink, a check in every column (17 Nov). It hosts every lab's raw control images
-# and runs on them (Kat, 26 Oct: "datum line runs and hosts raw images not outputs").
-# 17 Nov (Kat: "not just image platforms, other batch QC cell line ID tools"): the table is how a lab checks a batch today, one
+# and runs on them: raw images, not other tools' outputs.
+# 17 Nov, wider than image platforms, with the batch QC and cell-line identity tools: the table is how a lab checks a batch today, one
 # question a column: identity (STR), contamination (mycoplasma), the certificate that reports both when a line ships, plate QC (Z'),
 # then the image tools as one row and the reference data. Still a check where the tool's own documentation says it answers the
-# question and nothing where it does not. 17 Nov, later (Kat: "Keep six solid"): Datum Line checks all six; identity and culture clean
+# question and nothing where it does not. 17 Nov, later, six solid checks: Datum Line checks all six; identity and culture clean
 # from control images are proposed, not yet measured, and STR stays the standard for identity (the notes line, the script, the Q&A).
 SCREEN = [  # (name, what it is, source, questions it answers)
     ('STR profiling', 'DNA fingerprint: is it the line the label says? ATCC', '[14]', {0}),
@@ -47,8 +47,8 @@ SCREEN = [  # (name, what it is, source, questions it answers)
     ('Z&#8242;-factor', 'did this plate&#8217;s controls separate?', '[30]', {2}),
     ('CellProfiler, Harmony, pycytominer', 'measure cells, normalise each plate to its own DMSO; Genedata Screener too', '[32&#8211;35]', {3}),
     ('JUMP, Recursion', 'reference data at scale', '[7, 11]', {4}),
-    ('Datum Line', 'every lab&#8217;s controls, one repository', '', {0, 1, 2, 3, 4, 5}),      # 17 Nov (Kat: "datum line should check yes to all of these"); was {5}
-]      # 17 Nov, night (review fix 3: rings for the two proposed checks were drawn; Kat: "we can def detect contamination from images (culture clean), etc. all checks"): six solid
+    ('Datum Line', 'every lab&#8217;s controls, one repository', '', {0, 1, 2, 3, 4, 5}),      # 17 Nov: Datum Line answers every question; was {5}
+]      # 17 Nov, night (review fix 3: rings for the two proposed checks were drawn; contamination can be read from images, so culture clean is a check like the rest): six solid
 STEPS = ['cell line<br>identity', 'culture<br>clean', 'plate<br>worked', 'image<br>analysis', 'reference<br>data', 'every lab,<br>over time']      # the question each answers, two short lines each
 
 
@@ -69,7 +69,7 @@ def build():
                  + ''.join(f'<span style="display:flex; justify-content:center;">{check(PINK if dl else GREEN) if j in met else ""}</span>' for j in range(len(STEPS)))
                  + '</div>')
     glue = (f'<div class="f" style="animation-delay:1.6s; margin-top:14px; display:flex; align-items:center; gap:12px; {SANS} font-size:22px; color:{INK};">'
-            f'{icon("map", PINK, 28)}<span>Datum Line hosts every lab&#8217;s raw control images, and runs on them.</span></div>')      # 26 Oct (Kat): raw images, not other tools' outputs
+            f'{icon("map", PINK, 28)}<span>Datum Line hosts every lab&#8217;s raw control images, and runs on them.</span></div>')      # raw images, not other tools' outputs
     # 26 Oct: "why not them" (JUMP an archive, Recursion its own cells, Revvity the microscope) lives in the script and docs/landscape.html
     figure = f'<div style="display:flex; flex-direction:column;">{head}{rows}{glue}</div>'
     body = f'''<div style="width:1280px; height:720px; box-sizing:border-box; padding:52px 56px 80px; display:flex; flex-direction:column; gap:20px; {LIGHT_BG} position:relative; overflow:hidden;">

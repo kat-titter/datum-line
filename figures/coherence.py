@@ -43,7 +43,7 @@ A1_FIG = ('<span style="color: #14171a; font-weight: 500;">Fig. A1</span>&#8194;
 
 
 def a1_map():
-    """A1's last card (17 Nov night, Kat: "weird amount of neg space here - please fill"): its answer drawn beside its two lines. The
+    """A1's last card, where two lines of text left the card mostly empty: its answer drawn beside its two lines. The
     deck's map (slide 04): every other lab's DMSO wells in green, this plate's wells in pink, its centre the one pink dot; drawn 1:1."""
     from slide04 import embedding, map_axes
     rows = embedding(); W, H = 470, 128; plate = '1053601756'
@@ -134,7 +134,7 @@ WORDS = {                              # template id -> [(old, new)]
             ('flex-shrink: 0;">There is no control well.</h2>', 'flex-shrink: 0;">Sick plate, sick control.</h2>'),
             ('color: #0f8f6c;">The title, meant literally', 'color: #0f8f6c;">one real plate &#183; one schematic'),
             ('flex-grow: 1;">A control only sees inside its own box.</p>', 'flex-grow: 1;">Controls sit on the same plate as the tests.</p>'),
-            # 17 Nov night (Kat: "weird amount of neg space here - please fill"): the last card draws its answer, keyed to the stored text
+            # the last card had empty space to fill: it draws its answer, keyed to the stored text
             (A1_CARD_STORED, A1_CARD),
             ('Fig. A1</span>left: JUMP plate 1053601756, lab 2, right: schematic, no measurements', 'Fig. A1</span>' + A1_FIG.split('Fig. A1</span>', 1)[1]),
             ('color: #be1e74;">If the plate is sick, so is the control.<br>Then how would anyone know?</div>', 'color: #be1e74;">Seeing a sick plate takes a view from outside it.</div>'),
@@ -219,7 +219,7 @@ WORDS = {                              # template id -> [(old, new)]
             (A2_FOOT, NOTE_LINE + 'results/e1, e1-redteam, e1b, e6 &#183; e5 pending &#183; [1] Ewald et al. 2026</div>'),
             ('>3 &#183; how far from normal?</span>', '>3 &#183; how far from &#8220;normal&#8221;?</span>'),
             ('in units of normal spread.<br>', 'in units of usual spread.<br>')],                    # A5's word for plate-to-plate spread
-    # 17 Nov (Kat: "evry slide should use 1 or both colors"): A3's bar with no correction stays pink, the lab's fingerprint (one lab named);
+    # 17 Nov, every slide uses one or both of the deck's colours: A3's bar with no correction stays pink, the lab's fingerprint (one lab named);
     # the corrected bars are ink, the fingerprint erased (26 Oct had made all three ink)
     't13': [('white-space: nowrap;">site</span>', 'white-space: nowrap;">lab</span>'),
             # the dose: one lab ran compounds at 1/16 and the per-well metadata does not say so [7]
@@ -510,7 +510,7 @@ PAPERS = [('Cell Painting in primary human hepatocytes', 'Cell Systems', 2026, '
           ('Multiplexed imaging of brain nanostructures', 'Nat Commun', 2024, 'Kang', 'MIT'),
           ('Tau aggregation in human iPSC neurons', 'iScience', 2022, 'Manos', 'AbbVie'),
           ('Neurosteroid photolabeling of GABA<sub>A</sub> receptors', 'Eur J Med Chem', 2019, 'Wu', 'U Illinois Chicago')]
-# 26 Oct (Kat: "career number cards: proof, link to papers"): each paper's DOI, from her CV (macrofluidic.me/resume, cv.html)
+# the career number cards link to their proof: each paper's DOI, from the CV (macrofluidic.me/resume, cv.html)
 DOIS = {('Ewald', 'Cell Systems'): '10.1016/j.cels.2026.101566', ('Seal', 'Nat Commun'): '10.1038/s41467-026-68725-5',
         ('Ollitrault', 'bioRxiv'): '10.64898/2026.10.05.756246', ('Yanamandra', 'Mol Neurodegen Adv'): '10.1186/s44477-026-00049-6',
         ('Sebastian', 'iScience'): '10.1016/j.isci.2026.116362', ('Wu', 'J Biol Chem'): '10.1016/j.jbc.2025.110853',
@@ -519,17 +519,17 @@ DOIS = {('Ewald', 'Cell Systems'): '10.1016/j.cels.2026.101566', ('Seal', 'Nat C
 CV = 'https://www.macrofluidic.me/resume'
 
 
-# 25 Oct 2026, "founder slide: less text, focus on institutions and skills, show expertise with publications and patent".
+# The founder slide carries less text and leads with institutions and skills, with publications and patents as the proof.
 # Each row keeps its institution and years and names one skill; three tiles carry the record. Counts: the papers from PAPERS,
 # the compounds from the CV (macrofluidic.me/resume: two Cell Painting datasets, 100,000+ compounds), the patent applications
-# filed at Axiom Bio (count to be confirmed by Kat; None shows the icon alone).
+# filed at Axiom Bio (None shows the icon alone).
 SKILLS = {'founding scientist': 'cell imaging, AI', 'neuroscience assays': 'automated screening', 'expansion microscopy': 'expansion microscopy',
           'tau, neurons': 'neuron assays', 'frog eggs': 'electrophysiology', 'neuroscience + math biology': 'neuroscience, math'}
 SKILL_ICONS = {'cell imaging, AI': 'measure', 'automated screening': 'plate', 'expansion microscopy': 'microscope', 'neuron assays': 'neuron',
                'electrophysiology': 'spike', 'neuroscience, math': 'degree'}       # one drawn noun before each skill
 COMPOUNDS_IMAGED = '100,000+'
 FT_CSS = '.ft{transition:opacity .4s ease}.step-1 .ft,.step-2 .ft{opacity:0}'
-PATENT_APPLICATIONS = 2                        # Kat, 25 Oct 2026: two filed at Axiom Bio, fine to show
+PATENT_APPLICATIONS = 2                        # two filed at Axiom Bio; the count is confirmed and cleared to show (25 Oct 2026)
 
 
 REVEAL_CSS = ('.flow .s{opacity:0;pointer-events:none;transition:opacity .5s ease}.step-1 .s1{opacity:1;pointer-events:auto}'
@@ -887,12 +887,12 @@ def headlines(deck):
         'A13': 'By its own count lab 2 was fine; beside other labs, it had moved.',
         'A14': 'On the map, labs agree a little more on the same drug.',
         'A15': 'Labs earn access by uploading; AI teams pay the most, by API.',
-        'A16': 'The money builds biology&#8217;s ugliest dataset, on purpose.',      # 17 Nov night: headings audit, Kat: "Build all rows"
+        'A16': 'The money builds biology&#8217;s ugliest dataset, on purpose.',      # 17 Nov night: headings audit, every row built
         'A17': 'Labs are ranked on controls, never on results.',
         'A18': 'Only control wells are shared.',
         'A19': 'An image goes in; a position and a correction come out.',
         'A20': 'Every lab leaves a fingerprint, so a wrong label stands out.',
-        'A21': f'An eighteen-month budget of about ${total / 1000:.1f}M, mostly people.',      # 17 Nov (Kat: "'about x million' what? should be clear in title"): a money title names its quantity
+        'A21': f'An eighteen-month budget of about ${total / 1000:.1f}M, mostly people.',      # a money title names its quantity ("about $x M" of what)
         'A22': f'About ${year / 1000:.0f}M a year in revenue, if every likely buyer joined.',
         'A23': 'Cell data sells, but across labs it is not one dataset.',
         'A24': 'Labs keep their data and a share of every membership.',      # README line 39; "anyone can check" is on the card below
@@ -923,7 +923,7 @@ def no_you(deck):
 
 
 def no_middots(deck):
-    """Kat's rule: no dots separating text. 'lab 2 · you' becomes 'lab 2 (you)'; every other ' · ' becomes ', '."""
+    """No dots separate text. 'lab 2 · you' becomes 'lab 2 (you)'; every other ' · ' becomes ', '."""
     out, pos = [], 0
     for m in re.finditer(r'<template id="t\d+">.*?</template>', deck, flags=re.S):
         s = m.group(0)
