@@ -247,7 +247,6 @@ def workflow(B, now, known, n_labs):
     import csv, gzip
     from appendix import plate_map
     assert now['verdict'] == 'in distribution' and known == 'came out' and now['cell_count_vs_own_history'] == 'inside'
-    G_TEXT = '#0a7457'      # the green as text (AA on the card)
     W, H = 1124, 366      # one more caption line under the map than under the plate and the check (y3)
     nest = lambda name, x, y, c, size: (f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="{c}" color="{c}" stroke-width="1.7" '
                                         f'stroke-linecap="round" stroke-linejoin="round">{ICONS.get(name) or PATH_ICONS[name]}</svg>')

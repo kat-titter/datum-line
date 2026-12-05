@@ -60,7 +60,7 @@ def a21():
   <div class="r" style="animation-delay:0.2s; {CARD} padding:10px 8px 4px; display:flex; flex-direction:column; flex-grow:1; min-height:0;">{table}</div>
   <div style="display:flex; gap:16px; align-items:stretch;">
     {decide('No in-house lab', 'Partner labs or a contract lab.<br>Own lab: costs more, proves less.', MUTE)}
-    {decide('What the money must show', f'<b style="color:{GREEN}">1</b> {M[0][0]}, paid from this grant &#183; <b style="color:{GREEN}">2</b> {M[1][0]}<br><b style="color:{GREEN}">3</b> {M[2][0]} &#183; <b style="color:{GREEN}">4</b> {M[3][0]} &#183; <b style="color:{GREEN}">5</b> {M[4][0].split(":")[0]} &#8594; five-year FRO funding', MUTE, grow=2)}
+    {decide('What the money must show', f'<b style="color:{GREEN}">1</b> {M[0][0]}, paid from this grant &#183; <b style="color:{GREEN}">2</b> {M[1][0]}<br><b style="color:{GREEN}">3</b> {M[2][0]} &#183; <b style="color:{GREEN}">4</b> {M[3][0]} &#183; <b style="color:{GREEN}">5</b> {M[4][0]} &#8594; five-year FRO funding', MUTE, grow=2)}
   </div>
   <div class="note" style="{NOTE}">salaries below market &#183; executive director and scientific lead paid &#183; nothing here committed</div>
 </div>"""

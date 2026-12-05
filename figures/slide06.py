@@ -146,10 +146,10 @@ CSS2 = BASE_CSS + """
 """
 
 
-GAIN = lambda a: round(100 * (a['field'] / a['raw'] - 1))      # how much more labs agree once aligned, in percent (06a)
+GAIN = lambda a: percent_change(a['raw'], a['field'])      # how much more labs agree once aligned, in percent (06a)
 
 
-def bridge(e12, curve=None):
+def bridge(e12):
     """06a, the step between "each lab has its own normal" (04) and "every lab that joins sharpens normal" (06b): what aligning on
     controls alone does to a known drug's answer (results/e12). Drawn as the mechanism, 1:1 in px.
 
@@ -161,13 +161,12 @@ def bridge(e12, curve=None):
     measured agreement, as measured and then aligned (every_batch). The fan narrows by a few degrees, which is
     the size of the gain (0.746 to 0.782, 5% more), and the faint lines keep where each arrow was.
 
-    curve: the slot for agreement against the number of labs in the reference (analysis e20, in progress). None draws the slot
-    empty and says "next"; a list of (labs, agreement) pairs will draw the curve in the same box, with no change to the layout."""
+    The dashed box right of the figure holds the place of the next measurement, the gain against the number of labs in the
+    reference; the curve is drawn in that box once its results file exists."""
     by = e12['by_lab']; labs = sorted(by, key=lab_number); me = 'source_2'
     a = e12['every_batch']['agree_field']
     assert all(by[l]['agree_field']['field'] > by[l]['agree_field']['raw'] for l in labs), 'every arrow turns toward the others'
     assert a['field'] > a['own'] > a['raw'], 'the frame beats own controls, which beat as measured'
-    G_TEXT = '#0a7457'      # the green as text (AA on the card)
     W, HH, y0, h, pw = 1132, 406, 74, 258, 370      # the panels share 04b's grid: titles above, key under
     others = [l for l in labs if l != me]; colour = dict(zip(others, greens(len(others)))); colour[me] = PINK
     ink = lambda l: PINK if l == me else GREEN
@@ -226,7 +225,9 @@ def bridge(e12, curve=None):
                  f'<path d="M 34 0 H {L2 + 14}" stroke="{ink(l)}" stroke-width="1.6" stroke-dasharray="3 5" opacity=".6"/></g>')
     for k, l in enumerate(order):
         dx, dy = place[l][0] - (ox - x2), place[l][1] - oy      # from its place in the left panel, drawn in this one
-        g.append(f'<g class="f" style="animation-delay:2.2s"><g class="dl-home" style="--dx:{dx:.0f}px; --dy:{dy:.0f}px;" transform="translate({ox},{oy})">'
+        # the wrapper holds the place (the normal); the group inside animates from its offset to no transform. A CSS transform
+        # replaces an SVG transform attribute on the same element, so the two must not share one
+        g.append(f'<g class="f" style="animation-delay:2.2s" transform="translate({ox},{oy})"><g class="dl-home" style="--dx:{dx:.0f}px; --dy:{dy:.0f}px;">'
                  f'{cloud(l)}<g class="dl-turn" style="--a0:{angle(l, "raw"):.1f}deg; transform:rotate({angle(l, "field"):.1f}deg);">{arrow(ink(l), length=L2)}</g></g></g>')
     g.append(f'<g class="pop" style="animation-delay:3.9s"><circle cx="{ox}" cy="{oy}" r="26" fill="none" stroke="{GREEN}" stroke-width="4"/></g>'
              f'<g class="f" style="animation-delay:3.9s">' + text(ox - 36, oy + 40, '&#8220;normal&#8221;', T_TEXT, INK2, 'end') + '</g>')
@@ -244,20 +245,14 @@ def bridge(e12, curve=None):
     g.append(f'<g class="f" style="animation-delay:5.6s">' + text(rx, y0 + 92, 'agreement between labs', T_TEXT, INK) + '</g>')
     sy, sh, sw = y0 + 128, h - 128, W - rx
     g.append(f'<g class="f" style="animation-delay:5.9s"><rect x="{rx + 1}" y="{sy + 1}" width="{sw - 2}" height="{sh - 2}" rx="12" fill="none" stroke="{GREEN}" stroke-width="2" stroke-dasharray="6 6"/>'
-             + (slot_curve(curve, rx, sy, sw, sh) if curve else
-                text(rx + 18, sy + 40, 'next', T_TEXT, G_TEXT, weight=700) + text(rx + 18, sy + 70, 'the gain, lab by lab', T_TEXT, INK2)
-                + f'<path d="M {rx + 18} {sy + sh - 22} H {rx + sw - 18}" stroke="{MUTE}" stroke-width="2" stroke-linecap="round"/>'
-                + ''.join(f'<circle cx="{rx + 24 + k * (sw - 48) / 9:.1f}" cy="{sy + sh - 22}" r="4" fill="#f6f7f7" stroke="{MUTE}" stroke-width="2"/>' for k in range(10)))
+             + text(rx + 18, sy + 40, 'next', T_TEXT, G_TEXT, weight=700) + text(rx + 18, sy + 70, 'the gain, lab by lab', T_TEXT, INK2)
+             + f'<path d="M {rx + 18} {sy + sh - 22} H {rx + sw - 18}" stroke="{MUTE}" stroke-width="2" stroke-linecap="round"/>'
+             + ''.join(f'<circle cx="{rx + 24 + k * (sw - 48) / 9:.1f}" cy="{sy + sh - 22}" r="4" fill="#f6f7f7" stroke="{MUTE}" stroke-width="2"/>' for k in range(10))
              + '</g>')
     aria = (f'Left, as measured: {len(labs)} labs&#8217; control wells sit in {len(labs)} places, and their answers to the same known drugs point in different directions. '
             f'Right, aligned on controls alone: every lab&#8217;s controls are moved onto one normal, its drug wells move with them, and the answers agree a little more: '
             f'agreement between labs rises {GAIN(a)} percent ({a["raw"]:.2f} as measured, {a["field"]:.2f} aligned), higher in {a["field_better_in"]} batches. The curve against the number of labs is next.')
     return svg(W, HH, g, fit=True, aria=aria)
-
-
-def slot_curve(curve, x, y, w, h):
-    """The curve for 06a's slot, once e20 has measured it: agreement between labs against the number of labs in the reference."""
-    raise NotImplementedError('results/e20 is not in the repository yet: pass curve=None')
 
 
 def build_density():
@@ -286,11 +281,10 @@ def build_density():
     stage = ''      # its 6.2 -> 2.8 is derived on 05a; the full legend stays in the reader's layer
     five = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'][ms[-1]]      # the most labs a reference was built from
     # the comparison as a percent, not two raw values: each mean has a wide 10th-to-90th range (in the legend), and a fall reads at once
-    title = (f'Every lab that joins sharpens &#8220;normal&#8221;:<br><span style="color:{D_GREEN};">error falls {round(100 * (1 - b / a))}% from one lab to {five}.</span>')
+    title = (f'Every lab that joins sharpens &#8220;normal&#8221;:<br><span style="color:{D_GREEN};">error falls {-percent_change(a, b)}% from one lab to {five}.</span>')
     # 06a, the bridge: the finding with its number in the headline, the mechanism in the card, the size of the gain in the legend
     e12 = results('e12-field-normalization.json'); a12, m12, own12 = (e12['every_batch'][k] for k in ('agree_field', 'margin', 'agree_own'))
-    frac, pct = ratio(a12['field_better_in'])
-    title0 = (f'Labs aligned on controls alone<br><span style="color:{D_GREEN};">agree {GAIN(a12)}% more on the same drug: {frac} batches {pct}.</span>')
+    title0 = (f'Labs aligned on controls alone<br><span style="color:{D_GREEN};">agree {GAIN(a12)}% more on the same drug: {ratio(a12["field_better_in"], "batches")}.</span>')
     inner0 = (f'<div class="r fig" style="animation-delay:0.2s; position:absolute; left:56px; top:{FIG_TOP}px; width:1168px; height:{FIG_H}px; {CARD_ON_DARK} '
               f'padding:10px 18px; display:flex; align-items:center; overflow:hidden;">{bridge(e12)}</div>')
     foot0 = (f'{fig("5a")} the move is learned on DMSO control wells only: a batch&#8217;s controls are moved onto the controls of the other ten labs (mean and covariance, '

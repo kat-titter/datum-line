@@ -9,7 +9,7 @@ Usage:  python figures/build_docs.py
 import json
 import re
 
-from parts import dmso_words, ratio  # one wording for the control wells; one form for a count out of a whole
+from parts import dmso_words, ratio, percent_change, text  # one wording for the control wells; one form for a count and for a change; SVG text
 from appendix import MARKET, PRESEED, MULTIPLIER, market, preseed_total   # the proposed prices and the plan, one source with the deck
 
 R = 'results'
@@ -567,9 +567,7 @@ def data_fit(head):
     a12, m12 = e12['every_batch']['agree_field'], e12['every_batch']['margin']
     table = lambda head_, rows: ('<div class="tw"><table>\n<thead>\n<tr>' + ''.join(f'<th>{h}</th>' for h in head_) + '</tr>\n</thead>\n<tbody>\n'
                                  + ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r_) + '</tr>\n' for r_ in rows) + '</tbody>\n</table></div>\n')
-    FONT = "font-family=\"'Archivo','Helvetica Neue',Helvetica,sans-serif\""
-    txt = lambda x, y, s, fill='var(--soft)', anchor='start', weight=400, size=15: (
-        f'<text x="{x:.1f}" y="{y:.1f}" {FONT} font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">{s}</text>')
+    txt = lambda x, y, s, fill='var(--soft)', anchor='start', weight=400, size=15: text(x, y, s, size, fill, anchor, weight)      # the deck's SVG text, in the page's own colours
 
     def curves():
         """Fig. 2: held-out AUC against cumulative spend for the two simulated curves; the one comparison, at $20k, in pink."""
@@ -663,9 +661,9 @@ def data_fit(head):
         'lab&#8217;s control wells, placed on one shared &#8220;normal&#8221;.</p>\n'
         + table(['Comparison', 'Status', 'What is known'],
                 [['between labs, one assay', 'measured',
-                  f'Aligned on DMSO control wells alone, a lab&#8217;s known drugs agree {round(100 * (a12["field"] / a12["raw"] - 1))}% more with every other lab&#8217;s '
-                  f'({a12["raw"]:.3f} as measured, {a12["field"]:.3f} on the map; 1 = the same answer), higher in {" ".join(ratio(a12["field_better_in"]))} of batches; the margin over the wrong compound '
-                  f'grows {round(100 * (m12["field"] / m12["raw"] - 1))}% ({m12["raw"]:.3f} to {m12["field"]:.3f}), in {" ".join(ratio(m12["field_better_in"]))}. A modest gain, on {e12["n_plates"]:,} public plates from {e12["n_labs"]} labs (results/e12).'],
+                  f'Aligned on DMSO control wells alone, a lab&#8217;s known drugs agree {percent_change(a12["raw"], a12["field"])}% more with every other lab&#8217;s '
+                  f'({a12["raw"]:.3f} as measured, {a12["field"]:.3f} on the map; 1 = the same answer), higher in {ratio(a12["field_better_in"], "batches")}; the margin over the wrong compound '
+                  f'grows {percent_change(m12["raw"], m12["field"])}% ({m12["raw"]:.3f} to {m12["field"]:.3f}), in {ratio(m12["field_better_in"])}. A modest gain, on {e12["n_plates"]:,} public plates from {e12["n_labs"]} labs (results/e12).'],
                  ['lift for a model', '<span class="pend">not measured</span>', 'No model has been trained on the map&#8217;s data for this comparison.'],
                  ['between assays', '<span class="pend">not measured</span>',
                   'It needs the same cells read by two assays. That is the first cross-assay pilot, a milestone of the <a href="../#09">deck&#8217;s plan</a>.']])
@@ -703,8 +701,8 @@ def undated(text):
 
 
 # write only once every replacement has succeeded, so a failed run leaves the documents untouched
-for path, text in (('docs/whitepaper.html', w), ('docs/brand.html', b),
+for path, page in (('docs/whitepaper.html', w), ('docs/brand.html', b),
                    ('docs/landscape.html', l), ('docs/roadmap.html', r), ('docs/product-vision.html', v)):
-    open(path, 'w').write(undated(dmso_words(text)).replace('\\~', '~'))
-open('docs/data-fit.html', 'w').write(dmso_words(fit))      # new on 5 Dec 2026: it never carried an event date, so undated() has nothing to find      # 26 Oct: a Markdown escape showed as "\\~$3M"
+    open(path, 'w').write(undated(dmso_words(page)).replace('\\~', '~'))      # 26 Oct: a Markdown escape showed as "\\~$3M"
+open('docs/data-fit.html', 'w').write(dmso_words(fit))      # new on 5 Dec 2026: it never carried an event date, so undated() has nothing to find
 print('documents rebuilt:', ACC, CHANCE, WELLS, CENTRED, SCALED, PERM, BATCH, SCOPE)
