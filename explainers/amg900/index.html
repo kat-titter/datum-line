@@ -13,12 +13,12 @@
    Type: Geist for reading, Geist Mono for labels, numbers and chemistry; six sizes.
    Colour: ink and cool greys, and ONE accent. The accent means one thing on every figure of this page -
    Aurora B's phosphate, the mark that disappears. AMG 900 itself is ink, never the accent
-   (kat-visual-house-style: "AMG doesnt need to be color, black ok").
+   (the house style lets the compound stay black).
    Anatomy is never coloured: chromosomes, envelopes and spindles are ink, muted and wash.
    Figures: authored at 740 px, the width of this page's figure band, so every label renders at its drawn size.
    Panel letters stand alone. A lettered panel carries a bold lowercase letter and nothing else: no "at the
    centromere", no "who responded". Published figures do not title their panels on the canvas, and every one of
-   those phrases is already in the legend, so the words cost ink and say a thing twice (Kat, 2026-11-17). */
+   those phrases is already in the legend, so the words cost ink and say a thing twice. */
 :root{
   /* Datum Line's own palette, value for value from ~/datum-line/figures/parts.py (PINK, GREEN, INK, INK2,
      MUTE, GRID, PANEL and their D_ dark twins), so this page and the deck read as one body of work.
@@ -75,8 +75,8 @@ header h1{margin:0 0 24px; max-width:var(--text)}
 
 /* definition lists: identity numbers and status, key and value like code */
 /* A row of entries fills its rows or it does not wrap at all: auto-fit put the four identity entries at 3 + 1
-   and left one hanging under an empty half-row (Kat, 2026-11-17: "prefer 2 x 2 is 1x4 (one row) here - avoid
-   weird overhang element always"). Four across on the figure band, 2 x 2 on a phone: both divide four. */
+   and left one hanging under an empty half-row; a set of entries never leaves an overhang. Four across on the figure band,
+   2 x 2 on a phone: both divide four. */
 dl{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:24px; margin:32px 0 0}
 @media (max-width:620px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 dl > div{border-top:1px solid var(--hair); padding:12px 0 16px; min-width:0}

@@ -27,7 +27,7 @@ ICON = {'map': '<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><c
         'image': '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M3 9h2M19 9h2"/>',
         'flag': '<path d="M4 21V4h11l-1 3 1 3H4"/><path d="M4 10h11"/>',
         'receipt': '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'}
-# 26 Oct (Kat: "implement all suggested change"; "product is really subscription/membership to data repo"): the first labs outside JUMP,
+# The product is a membership to the data repository, so the milestones run: the first labs outside JUMP,
 # then the first paying member (a screening lab, the wedge, as the roadmap's phase 1 puts paid pilots by month 9), then the
 # benchmark and the model; the paying member is the one pink point. appendix.a21 reads the titles.
 LINE = MARKET['price per line per quarter, $k']
@@ -87,7 +87,7 @@ FIGURE = [playground, labs, any_image, seal]
 
 
 def money(sub, total):
-    """09 (26 Oct, Kat: "raising how much, for what? should be more clear"): where the round goes, one bar: people, the benchmark
+    """09, how much is raised and for what, made clear: where the round goes, one bar: people, the benchmark
     (playground and partner-lab bench time), the rest; each part asked at A21's planned cost times the overrun rule, so the parts
     add to the headline's total."""
     bench = sum(k for name, _, k in PRESEED if name in ('benchmark playground', 'partner-lab bench time'))
@@ -97,7 +97,7 @@ def money(sub, total):
     seg = lambda k, name, v, c: (f'<div class="r" style="animation-delay:{0.3 + 0.2 * k:.1f}s; flex:{v} 1 0; min-width:0; height:46px; box-sizing:border-box; padding:0 14px; '
                                  f'display:flex; align-items:center; justify-content:space-between; gap:8px; background:{c}; {SANS} font-size:20px; color:#ffffff; white-space:nowrap; overflow:hidden;">'
                                  f'<span>{name if v / sub > 0.15 else ""}</span><span style="font-weight:700;">${v * MULTIPLIER / 1000:.2f}M</span></div>')
-    # 26 Oct (Kat: "business model more sexy specifics: how much $ raise, what to use it on"): under each part, its line items, named
+    # The business model in specifics, how much is raised and what it buys: under each part, its line items, named
     # and asked (A21's planned cost x the overrun rule), so every dollar of the round has a place
     SHORT = {'executive director, to run it': 'an executive director', 'scientific lead (me)': 'scientific lead (me)', 'ML engineer': 'ML engineer, from month 7',
              'payroll overhead': 'payroll overhead', 'benchmark playground': 'playground, ~60 plates', 'partner-lab bench time': '3 partner labs',
@@ -116,7 +116,7 @@ def money(sub, total):
 
 
 def build():
-    """09 since 17 Nov (pitch minimum: "use minimum necessary compelling science and figures for pitch"): one full-width timeline,
+    """09 since 17 Nov (pitch minimum: the least science and the fewest figures that still compel): one full-width timeline,
     a tick per stage. Today (public data, no revenue yet), then the eighteen months the round pays for on one card (four steps in
     order, the first paying member the one pink point), then the five-year FRO. The budget bars and their key left the talk:
     board A21 lists every line (26 Oct's bar chart is in the archive's history)."""
@@ -132,7 +132,7 @@ def build():
         f'color:{"#ffffff" if k == PAID else GREEN};">{k + 1}</span>'      # the number inside its circle: one element, its own background
         f'<span style="display:block; margin-top:{TOP - LINE_Y - R}px; {lab} font-weight:600; color:{PINK if k == PAID else INK};">{talk_span(stage) + pdf(title)}</span></div>'
         for k, (title, stage) in enumerate(steps))
-    # 26 Oct (Kat: "a progress line"): where the plan starts, done on public data, with the honest revenue count
+    # a progress line: where the plan starts, done on public data, with the honest revenue count
     today = (f'<span style="{cap} left:0;">today</span>'
              f'<div class="r" style="animation-delay:0.4s; position:absolute; left:0; top:{LINE_Y - 14}px; width:{CARD_X - 24}px;">'
              f'<span style="display:block; width:28px; height:28px; border-radius:50%; background:{GREEN};"></span>'
@@ -146,7 +146,7 @@ def build():
             f'<path d="M 14 {LINE_Y} H {tip - 2}" stroke="{GREEN}" stroke-width="3" opacity=".5"/>'
             f'<path d="M {tip - 12} {LINE_Y - 9} L {tip} {LINE_Y} L {tip - 12} {LINE_Y + 9}" fill="none" stroke="{GREEN}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     fro = (f'<span class="r" style="animation-delay:1.9s; position:absolute; right:0; top:{TOP}px; width:{1168 - CARD_X - card_w - 16}px; text-align:right; '
-           f'{lab} color:{INK2};">five-year FRO funding</span>')      # 17 Nov (Kat: "Nonprofit FRO"): was "seed round"
+           f'{lab} color:{INK2};">five-year FRO funding</span>')      # 17 Nov, as a nonprofit FRO: was "seed round"
     timeline = (f'<div role="img" aria-label="Today: {N_LABS} labs and {N_BATCHES} batches mapped from public data, no revenue yet. By month 18, in order: '
                 + ', '.join(s_ for _, s_ in steps) + f'. Then five-year FRO funding." style="position:relative; width:1168px; height:288px;">{card}{line}{today}{mile}{fro}</div>')
     body = f'''<div style="width:1280px; height:720px; box-sizing:border-box; padding:52px 56px 80px; display:flex; flex-direction:column; gap:18px; {LIGHT_BG} position:relative; overflow:hidden;">

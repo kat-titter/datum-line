@@ -13,8 +13,8 @@ SANS = 'font-family="Archivo, Helvetica Neue, Helvetica, sans-serif"'      # row
 
 def matrix():
     """03b: which lab the classifier named for every well (results/e1, 93,228 wells), true lab down, named lab across; each
-    square's shade is its share of the row, light grey for none, so the diagonal is the 99.9%. Talk scale (26 Oct, Kat: "22 px
-    talk-scale pass"): 22-unit squares on a 28-unit pitch and 22-unit titles; every row named, lab 2's in pink, its square the
+    square's shade is its share of the row, light grey for none, so the diagonal is the 99.9%. Talk scale, 22 px:
+    22-unit squares on a 28-unit pitch and 22-unit titles; every row named, lab 2's in pink, its square the
     one pink point. The shade key is in the reader's line under it."""
     e1 = json.load(open('results/e1.json'))['all_sources']['confusion_matrix']
     num = lambda l: int(l.split('_')[1])
@@ -29,13 +29,13 @@ def matrix():
          f'<text transform="translate(14,{y0}) rotate(90)" {SANS} font-size="22" fill="#454c50">true lab</text>']
     for i, row in enumerate(M):
         total = sum(row)
-        pink = labs[i] == 2                                  # every row named (Kat, 26 Oct: "only lab 2 labelled?"); lab 2's in pink
+        pink = labs[i] == 2                                  # every row named, not lab 2 alone; lab 2's in pink
         g.append(f'<text x="{x0 - 10}" y="{y0 + i * P + 18}" {SANS} font-size="22" font-weight="{700 if pink else 400}" fill="{"#be1e74" if pink else "#454c50"}" text-anchor="end">{labs[i]}</text>')
         for j, c in enumerate(row):
             fill = '#be1e74' if i == j and labs[i] == 2 else shades[level(c / total)]      # lab 2 named right: the one pink point
             g.append(f'<rect class="f" style="animation-delay:{0.3 + 0.025 * (i + j):.2f}s" x="{x0 + j * P}" y="{y0 + i * P}" width="{C}" height="{C}" rx="4" fill="{fill}"/>')
     W, H = x0 + n * P, y0 + n * P
-    # 26 Oct (Kat: "figures: always have legend, prefer position under plot"): the shades' key on stage, under the matrix
+    # every figure has a legend, under the plot where it fits: the shades' key on stage, under the matrix
     key = ('<div class="talk" style="display:flex; align-items:center; gap:6px; margin-top:10px; font-family: \'Archivo\', \'Helvetica Neue\', Helvetica, sans-serif; '
            'font-size:22px; color:#454c50; white-space:nowrap;"><span style="margin-right:4px;">none</span>'
            + ''.join(f'<i style="width:20px; height:20px; border-radius:4px; background:{c};"></i>' for c in shades)
@@ -56,18 +56,18 @@ def n_labs():
 
 
 def source():
-    """03a (17 Nov, Kat: "make it more clear 11 lab data comes from ..."): where the eleven labs' images come from, on stage where
+    """03a, making the source of the eleven labs' data clear: where the eleven labs' images come from, on stage where
     the labs first appear, in the grid's empty twelfth slot above the channel key. The repository names JUMP cpg0016 [7]; the same
     icon marks the public images on 05's repository view."""
     return (f'<div class="src03" style="position:absolute; left:1041px; top:440px; white-space:nowrap; {TXT} color:#454c50;">'
-            # 17 Nov night (review fix 5, "Send all five"): the count waited for the guess, so the first view names the source only;
+            # 17 Nov night (review fix 5): the count waited for the guess, so the first view names the source only;
             # "11 labs" arrives on the click, in the second view's "JUMP Cell Painting: 11 labs, 1.8B cells"
             f'<div style="display:flex; align-items:center; gap:8px; font-weight:700; color:#14171a;">{icon("cells", "#14171a", 24)}public</div>'
             '<div>JUMP data</div></div>')
 
 
 def whynow():
-    """03b (17 Nov, Kat: "the why now is AI thirst for large data pools, more public bio data repos"; it was a dated strip under
+    """03b, why now: AI's thirst for large pools of data, and more public biology repositories (until 17 Nov a dated strip under
     02d). Two forces, each the title of the evidence it explains: the tiles are the public pool (supply), the classifier is the AI
     trained on it (demand), and the two arrows meet between them. What the model learns first is the lab: the 99.9% below."""
     head = 'display:flex; align-items:center; gap:8px; font-weight:700; color:#14171a; white-space:nowrap;'
@@ -90,7 +90,7 @@ TILE_IMG = 'style="width:100%; height:100%; object-fit:cover; display:block;"'
 
 
 def same_scale(html):
-    """17 Nov (pitch minimum, "eleven scale bars to one"): the labs' cameras see fields 627 to 832 micrometres wide, so one bar is
+    """17 Nov (pitch minimum, eleven scale bars become one): the labs' cameras see fields 627 to 832 micrometres wide, so one bar is
     true only if every tile shows the same field. Each image is zoomed about its centre to the narrowest field, and the one bar
     (the last tile's; the template hides the rest) is 100 micrometres of that. Returns the page and the scale's words for the notes."""
     head, *tiles = re.split(r'(?=<div class="tile")', html)

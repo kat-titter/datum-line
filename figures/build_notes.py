@@ -1,7 +1,7 @@
 """Slide notes: every slide's fine print, taken off the slides and kept here, so the slides carry only what the room needs.
 
-10 Nov 2026 (Kat: "the text figure legends and fine print on the bottom of the slides is reading busy. lets save this info for
-slide notes and/or script. try to keep the slides lowest essential text"). The builders still write each legend, source line
+Since 10 Nov 2026 the legends and fine print at the foot of the slides, which read as busy, live in the slide notes and the
+script, so the slides keep the lowest essential text. The builders still write each legend, source line
 and board footnote into the deck, marked as the reader's layer (.pdf, .pdfv) or a note (.note); the stage and the PDF hide
 them, D in the web deck shows them in place. This script reads them back out of index.html and writes:
 

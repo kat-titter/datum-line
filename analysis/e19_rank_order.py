@@ -1,7 +1,7 @@
 """e19: do labs rank the same drugs in the same order by nuclear area?
 
-Kat, 17 Nov 2026: "rank order of drugs that increase nuclei area as therapeutic/bioactive phenotype would be different w/o
-shared data repo". A claim to test. The eight JUMP positive controls sit on every compound plate of every lab at one dose
+The claim under test: without a shared repository, labs would rank the drugs that enlarge nuclei (a bioactive phenotype)
+in different orders. The eight JUMP positive controls sit on every compound plate of every lab at one dose
 (5 uM, JUMP methods [7]), four wells each beside the plate's DMSO wells, so every lab ranks the same drugs.
 
 Effect     per plate: log2( mean nuclear area of a compound's wells / mean nuclear area of the plate's DMSO wells ),
