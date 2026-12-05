@@ -191,6 +191,32 @@ def a3_bars(s):
     return s[:k0] + card + s[k1:]
 
 
+CLAUSE = re.compile(r'(?<!&#\d\d\d;)(?<!&#\d\d\d\d;)(?<=[,;:]) ')      # after a comma, semicolon or colon (an entity's own semicolon is not one)
+
+
+def headlines(deck):
+    """Every board's headline sits on one line when the board is wide enough, and otherwise breaks only where the sense does: each
+    clause is kept whole, so the browser can break only after a comma, semicolon or colon. The headline's box is no longer a fixed
+    width; what stood beside it (the lede, a small figure) stays beside a short headline and drops under a long one. The index
+    (t10) and the talk slides write their own breaks. Runs last and undoes its own marks first, so two builds agree."""
+    def board(m):
+        if int(m.group(1)) < 11:
+            return m.group(0)
+        b = m.group(0); h = re.search(r'<h2([^>]*)>(.*?)</h2>', b, flags=re.S)
+        if not h:
+            return b
+        inner = re.sub(r'<span class="cl"[^>]*>(.*?)</span>', r'\1', h.group(2), flags=re.S)
+        if '<' in inner:                       # a headline with its own markup keeps it
+            return b
+        clauses = ' '.join(f'<span class="cl" style="white-space:nowrap;">{c}</span>' for c in CLAUSE.split(inner.strip()))
+        attrs = re.sub(r'width:\s*\d+px;', 'max-width:100%;', h.group(1))
+        row = list(re.finditer(r'<div style="display:\s*flex; gap:\s*40px; align-items:\s*baseline;[^"]*">', b[:h.start()]))
+        assert row, 'a board whose headline row changed shape'
+        r = row[-1]; open_tag = r.group(0) if 'flex-wrap' in r.group(0) else r.group(0)[:-2] + ' flex-wrap:wrap; row-gap:6px;">'
+        return b[:r.start()] + open_tag + b[r.end():h.start()] + f'<h2{attrs}>{clauses}</h2>' + b[h.end():]
+    return re.sub(r'<template id="t(\d+)">.*?</template>', board, deck, flags=re.S)
+
+
 def patch(deck):
     """The index of every board (t10), and the bars on A3 (t13)."""
     m = re.search(r'<template id="t10">.*?</template>', deck, flags=re.S); s = index(m.group(0))
