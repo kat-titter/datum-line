@@ -76,6 +76,13 @@ def view_motion(n):
     return f'{paused} {{ animation-play-state: paused; }}\n    {running} {{ animation-play-state: running; }}'
 
 
+def ratio(count):
+    """A count out of a whole, as the results files write it ('121 of 125'), in the deck's form: the fraction, then its percent in
+    brackets: '121/125 (97%)'. The fraction shows the size of the sample, the percent reads at once."""
+    a, b = (int(x) for x in count.split(' of '))
+    return f'{a}/{b}', f'({round(100 * a / b)}%)'
+
+
 def results(name, folder='results'):
     return json.load(open(f'{folder}/{name}'))
 

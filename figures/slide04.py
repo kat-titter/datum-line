@@ -394,7 +394,8 @@ def density_chart(e13, wide=False):
     today's eleven; "Labs own their data." sits in the plot's empty corner (decentralization stays on stage)."""
     ref = e13['field_reference_by_labs']; ms = sorted(int(k) for k in ref)
     top = 2 * (int(max(v['p90'] for v in ref.values()) / 2) + 1)
-    ax = Axes(40, 70, 1060, 212, (0.5, 11.5), (0, top)) if wide else Axes(110, 64, 900, 376, (0.5, 11.5), (0, top))      # wide: shorter since 26 Oct, so 06's why-now strip fits under it
+    # wide: the plot takes the right two thirds; the left third explains its y axis (what the error is, its unit, which end is good)
+    ax = Axes(400, 70, 700, 212, (0.5, 11.5), (0, top)) if wide else Axes(110, 64, 900, 376, (0.5, 11.5), (0, top))
     t = (lambda m: 0.5 + 0.5 * (m - 1)) if wide else (lambda m: 0.2 + 0.15 * m)      # when lab m lands
     g = ax.frame(range(0, top + 1, 2), [(m, str(m)) for m in (1, 6, 11)], '' if wide else 'error in &#8220;normal&#8221; (lower is better)', 'labs on the map', fmt=lambda v: '', room=True)
     if wide:      # expected rings beyond the measured labs, dashed, on the curve: the ring keeps shrinking to today's eleven
@@ -402,8 +403,16 @@ def density_chart(e13, wide=False):
             f'<circle cx="{ax.X(x):.1f}" cy="{ax.Y(ref[str(ms[0])]["mean"] / x ** 0.5):.1f}" r="{5.5 * ref[str(ms[0])]["mean"] / x ** 0.5:.1f}" fill="none" stroke="{GREEN}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".7"/>'
             for x in (8, 11)) + '</g>')
     if wide:      # the axis title reads across, above the plot, where the long rotated one was cut
-        g.append(text(ax.x0, ax.y0 - 40, 'error in &#8220;normal&#8221;', T_TEXT, INK, weight=700)
-                 + text(ax.x0, ax.y0 - 12, 'lower: a drug&#8217;s profile shows what the drug does, not the lab', T_TEXT, INK2))      # 5 Nov (Kat: "bioactivity profiles clearer (we know what a drug actually does)")
+        # the y axis, explained beside the plot: the quantity with its unit, what it measures, and a scale from pink (one lab alone:
+        # the lab shows) down to green (the field: the drug shows), drawn along the axis it explains
+        G_TEXT, bx = '#0a7457', ax.x0 - 40
+        g.append('<defs><linearGradient id="dl-err" x1="0" y1="0" x2="0" y2="1">'
+                 f'<stop offset="0" stop-color="{PINK}"/><stop offset="1" stop-color="{GREEN}"/></linearGradient></defs>')
+        g.append(text(0, ax.y0 - 40, 'error in &#8220;normal&#8221;, in plate spreads', T_TEXT, INK, weight=700)
+                 + text(0, ax.y0 - 12, 'how far apart two maps of it sit', T_TEXT, INK2))
+        g.append(f'<rect x="{bx}" y="{ax.y0}" width="16" height="{ax.h}" rx="8" fill="url(#dl-err)"/>')
+        g.append(text(bx - 14, ax.y0 + 22, 'high', T_TEXT, PINK, 'end', 700) + text(bx - 14, ax.y0 + 50, 'you see the lab', T_TEXT, INK2, 'end')
+                 + text(bx - 14, ax.y0 + ax.h - 34, 'low', T_TEXT, G_TEXT, 'end', 700) + text(bx - 14, ax.y0 + ax.h - 6, 'you see the drug', T_TEXT, INK2, 'end'))
         # 17 Nov (pitch minimum): the marks' key (mean of 400 draws, 10th to 90th percentile, ring: the error) left the stage for the reader's line
     one = ref[str(ms[0])]['mean']
     pts = [(ax.X(x), ax.Y(one / x ** 0.5)) for x in (1 + k * 0.1 for k in range(101))]
@@ -421,7 +430,9 @@ def density_chart(e13, wide=False):
                  f'{ring}<circle cx="{ax.X(m):.1f}" cy="{ax.Y(v["mean"]):.1f}" r="{6 if wide else 10}" fill="{c}"/></g>')
         if m in (ms[0], ms[-1]):
             off = 5.5 * v['mean'] * 0.75 + 10 if wide else 16      # clear of its ring
-            g.append(f'<g class="f" style="animation-delay:{t(m) + 0.3:.2f}s">' + text(ax.X(m) + off, ax.Y(v['mean']) - off * 0.6, f'{v["mean"]:.1f}', T_SUB, c, weight=700) + '</g>')
+            # on the talk slide the label is the fall from one lab, in percent (the raw means are in the legend); the board keeps the values
+            words = (f'&#8722;{round(100 * (1 - v["mean"] / ref[str(ms[0])]["mean"]))}%' if m != ms[0] else '') if wide else f'{v["mean"]:.1f}'
+            g.append(f'<g class="f" style="animation-delay:{t(m) + 0.3:.2f}s">' + text(ax.X(m) + off, ax.Y(v['mean']) - off * 0.6, words, T_SUB, c, weight=700) + '</g>')
     n = e13['n_labs']
     g.append(f'<g class="f" style="animation-delay:{t(3):.2f}s">' + text(ax.X(3), ax.Y(ref['3']['p90']) - 16, 'measured', T_TEXT, GREEN, 'middle') + '</g>')       # the dots, named where they are, as 'expected' names the dashes
     g.append(f'<path d="M {ax.X(n):.1f} {ax.y0 + ax.h} L {ax.X(n):.1f} {ax.y0 + ax.h - 36}" stroke="{INK2}" stroke-width="2"/>' + text(ax.X(n) - 10, ax.y0 + ax.h - 14, 'labs today', T_TEXT, INK2, 'end'))
