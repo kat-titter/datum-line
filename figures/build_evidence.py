@@ -25,7 +25,7 @@ import refine
 
 deck_path = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
 out_path = sys.argv[2] if len(sys.argv) > 2 else deck_path
-# 26 Oct 2026 (Kat: "12 appendix slides, the rest archive"): archive.html is the full deck, every board, and the build's source;
+# Twelve appendix boards in the talk, the rest in the archive (since 26 Oct 2026): archive.html is the full deck, every board, and the build's source;
 # index.html is the talk, the index and the twelve boards a judge is most likely to ask for (trim() below)
 FULL = 'archive.html'
 src = FULL if deck_path == 'index.html' and os.path.exists(FULL) else deck_path
@@ -33,8 +33,8 @@ stored = open(src).read()
 
 def assemble(deck, talk):
     """Every slide and board written into the stored deck, then the wording passes. talk=False is the archive, with every view;
-    talk=True is the pitch: slide 02 ends on its third view and slide 04 keeps the map and the drift (17 Nov 2026, Kat: "pitch
-    should be pitch, appendix link out to supporting science and figures")."""
+    talk=True is the pitch: slide 02 ends on its third view and slide 04 keeps the map and the drift; the supporting science and
+    figures are linked from the appendix (since 17 Nov 2026)."""
     css, body, _ = slide01.build()
     deck = parts.install(deck, 't0', css, body)
 
@@ -49,7 +49,7 @@ def assemble(deck, talk):
     for tid, board in (('t14', appendix.a4), ('t17', appendix.a7), ('t18', appendix.a8), ('t19', appendix.a9), ('t20', appendix.a10)):
         css, body, _ = board()
         deck = parts.install(deck, tid, css, body)
-    # 17 Nov 2026 (Kat: "Nonprofit FRO"): board A21's section name was "Preseed"; rename the stored entry, so set_meta finds it and adds none
+    # 17 Nov 2026, a nonprofit FRO raises no pre-seed: board A21's section name was "Preseed"; rename the stored entry, so set_meta finds it and adds none
     assert ('{"name": "Preseed",' in deck) != ('{"name": "First 18 months",' in deck), 'A21: one name, old or new'
     deck = deck.replace('{"name": "Preseed",', '{"name": "First 18 months",', 1)
     for name, board, after in (('Replay', appendix.a11, 'Brightfield'), ('Moved', appendix.a12, 'Replay'),
@@ -61,7 +61,7 @@ def assemble(deck, talk):
         deck = parts.install(deck, f't{names.index(name)}', css, body)
     deck = appendix.patch(deck)
 
-    # 26 Oct 2026 (Kat: "move 02 and 03 into builders"): 02 and 03 are written by their own builders; the passes below patched their
+    # Since 26 Oct 2026, 02 and 03 are written by their own builders; the passes below patched their
     # hand-built HTML and no longer see them (held under another id while the passes run, then written whole)
     OWN = (('t1', lambda: slide02.build(talk)), ('t2', slide03.build))
     for tid, _ in OWN:
@@ -80,10 +80,10 @@ def assemble(deck, talk):
 # fingerprint row answers it on stage.
 # 26 Oct, later still: 05 gained the repository view, so A15 (who pays) went to the archive to keep 27 pages; 05b names the members
 # and 07 their prices
-# 1 Nov (Kat: "Google Images, email, cost slide from before ... add it in as problem expansion"): 02 gained a fourth view (02c,
-# search, ask, guess), so A14 (labs agree a little more on the same drug, on the map) went to the archive to keep 27 pages: its
+# 1 Nov: the problem is expanded with how a lab answers today, so 02 gained a fourth view (02c,
+# search, ask, guess), and A14 (labs agree a little more on the same drug, on the map) went to the archive to keep 27 pages: its
 # effect is the smallest on the boards, and A9 (the same drug looks less alike in another lab) answers the same question
-# 17 Nov 2026 (Kat: "pitch should be pitch, appendix link out to supporting science and figures"): the talk prints no boards; its
+# 17 Nov 2026: the pitch stays a pitch, so the talk prints no boards; its
 # index (appendix.talk_index) links each judge question to the board in the archive, the document or the results file. Until then
 # nine boards printed: A3, A9, A10, A18, A19, A20, A21, A22, A24.
 KEEP = set()      # codes stay as in the archive; a board that returns here also needs its row in appendix.TALK_INDEX
@@ -104,7 +104,7 @@ def trim(deck):
     body = body[:first] + out + body[first:]
     m = re.search(r'const META=(\[.*?\]);', body, flags=re.S)
     body = body[:m.start(1)] + json.dumps([meta[i] for i in keep]) + body[m.end(1):]
-    # 26 Oct (Kat: "re-index slides"): the live boards number A1 to A11 in order, every reference follows; a reference to a board
+    # Boards are re-indexed: the live boards number A1 to A11 in order, every reference follows; a reference to a board
     # that lives only in the archive reads "archive A6", so it cannot be taken for a live code. Text nodes only (never data URIs).
     live = sorted(KEEP, key=lambda c: int(c[1:])); new = {c: f'A{k + 1}' for k, c in enumerate(live)}
     code = lambda m: new.get(m.group(0)) or (m.group(0) if m.group(0) == 'A0' else 'archive ' + m.group(0))
@@ -119,7 +119,7 @@ def trim(deck):
 # Stripped and added again on every build (the script is stored in the archive, the build's source), so two builds agree.
 HOOK, WATCH = 'box.appendChild(st);sec.appendChild(box);', 'secs.forEach(S=>io.observe(S.st));'
 ANCHOR_ID = "/*anchor*/sec.id=i<10?String(i+1).padStart(2,'0'):'A'+(i-10);/*/anchor*/"
-# 17 Nov, later (Kat: "should link out to each slide (auto-scroll)"): a second click on the link the address already names goes
+# Links scroll to their slide every time: a second click on the link the address already names goes
 # again, where the browser fires no hashchange. The jump stays instant: a smooth scroll across twenty slides could not be checked
 # in the preview pane, which draws no frames while hidden.
 ANCHOR_GO = ("\n/*anchor*/function jump(){const h=location.hash.slice(1),m=h.match(/^(\\d\\d)([a-d])$/),el=document.getElementById(m?m[1]:h);"

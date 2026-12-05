@@ -18,7 +18,7 @@ from appendix_business import PRESEED, MULTIPLIER, preseed_total, MARKET, market
 
 
 # ------------------------------------------------------------------ small edits to boards that are not rebuilt
-# 17 Nov 2026 (Kat: "should link out to each slide (auto-scroll)"): the question is the link, the code beside it too; Q_CSS gives
+# Each index row links out to its slide and scrolls there: the question is the link, the code beside it too; Q_CSS gives
 # both index pages' question links their look (ink, underlined in the link colour under the pointer)
 Q_CSS = '.q{color:#14171a;text-decoration:none}.q:hover{color:#8e1657;text-decoration:underline;text-underline-offset:3px}'
 INDEX_ROW = ('<div class="c" style="display:grid; grid-template-columns:40px minmax(0,1fr); column-gap:10px; align-items:baseline; padding:8px 0; '
@@ -61,7 +61,7 @@ BOARDS = [
     ('A25', 'What does the shared data look like?', 'one dataset per lab &#183; every batch checked')]
 
 
-# 17 Nov 2026 (Kat: "pitch should be pitch, appendix link out to supporting science and figures"): the talk prints no boards. Its
+# The pitch stays a pitch; its appendix links out to the science and figures behind it (since 17 Nov 2026). The talk prints no boards. Its
 # index is one row per judge question, each linking to the board (archive.html#A7), document or results file that answers it.
 SITE = 'https://kat-titter.github.io/datum-line/'
 DOC_NAMES = {'docs/whitepaper.html': 'white paper', 'docs/roadmap.html': 'roadmap', 'docs/data-fit.html': 'data fit'}
@@ -81,7 +81,7 @@ TALK_INDEX = [
     ('Which data should a model team buy?', ('docs/data-fit.html',)),
     ('How does it work?', ('A19', 'A2', '04b')),
     ('What does the money buy? How big?', ('A21', 'A22', 'docs/roadmap.html'))]
-# 17 Nov, later (Kat, on the index: "center, make larger? should link out to each slide (auto-scroll)"): one column of thirteen
+# The index, centred and larger, each row a link that scrolls to its slide: one column of thirteen
 # rows that share the page's height. The question, at 28 px, is a link to the first place that answers it; every place follows at
 # 22 px, the kind said once ("archive A9 A14"). Widths measured in the deck's fonts: the longest question is 636 px, the longest
 # set of links 421 px.

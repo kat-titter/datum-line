@@ -104,9 +104,9 @@ CARD_W = 1132      # px: the dark slides' figure cards, inside their 18-px paddi
 
 def field_map(B, lab, pca, one, both=True, now=None, side=None, width=1040, chain=None):
     """Untreated wells in the first two principal components, one shade of green per lab, and how far apart two labs' normals sit.
-    side (26 Oct, Kat: "cut the side panels"): a function drawing into the figure's own right part, past the map, given where the
+    side (the side panels are cut): a function drawing into the figure's own right part, past the map, given where the
     new batch lands; width is then the whole figure's."""
-    px = lambda p: round(p * width / CARD_W, 1)      # 26 Oct (Kat: "font types are too varied in size"): text in px on stage
+    px = lambda p: round(p * width / CARD_W, 1)      # one type scale: text in px on stage
     rows = embedding()
     first = set(B[0]['plates']) | set(B[1]['plates'])
     last = set(B[-1]['plates']) if both else set()
@@ -116,7 +116,7 @@ def field_map(B, lab, pca, one, both=True, now=None, side=None, width=1040, chai
     mine = [r for r in rows if r['lab'] == lab]
     june = [r for r in mine if r['plate'] in first and r['target'] != 'True']        # 8 wells a plate, as e2 kept for every plate;
     june = (june + random.Random(0).sample([r for r in mine if r['target'] == 'True'], pca['wells_per_plate']))[::3]   # the all-well plate cut to 8 at random, as e2 cut the rest; then one in three, as for every lab
-    # 26 Oct (Kat: "number lab centroids. legend more clear and comprehensive"): each lab's "normal", the centre of its wells, is a
+    # Lab centres are numbered and the legend says everything on the map: each lab's "normal", the centre of its wells, is a
     # numbered badge (lab 2's in pink, at its June centre). Badges closer than they are wide move apart along the line between them,
     # with a short line back to the true centre. Wells under a badge are hidden by it, so they are not drawn.
     def centre(pts):
@@ -154,7 +154,7 @@ def field_map(B, lab, pca, one, both=True, now=None, side=None, width=1040, chai
     leads, marks = [], []
     for k, l in enumerate(order):
         m, fade = mark(l, *pos[l], *badge[l]), ''
-        if l not in keep:      # 5 Nov (Kat: "lab numbers here missing?"): every lab keeps its number, faded, so the key's numbered ring reads
+        if l not in keep:      # no lab loses its number: every lab keeps it, faded, so the key's numbered ring reads
             fade = ' opacity=".5"'
         cut = m.index('<circle data-bg="1"')                   # every lead line and true-centre dot under every badge, so no dot lands on a number
         leads.append(f'<g class="pop" style="animation-delay:{1.9 + 0.08 * k:.2f}s"{fade}>{m[:cut]}</g>')
@@ -162,11 +162,11 @@ def field_map(B, lab, pca, one, both=True, now=None, side=None, width=1040, chai
     g += leads + marks
     g.append(f'<circle class="pulse" style="animation-delay:{t2 + 0.6:.2f}s" cx="{badge[lab][0]:.1f}" cy="{badge[lab][1]:.1f}" r="{R}" fill="none" stroke="{PINK}" stroke-width="4"/>')
     # the key, one row (26 Oct, half the words): a well, a lab's "normal", and how to read distance
-    # 9 Nov (Kat: "why is there a 7 here"): the key's ring is any lab's, so it carries no lab number (it had lab 7's)
+    # the key's ring is any lab's, so it carries no lab number (it had lab 7's, which read as a stray 7)
     kx, k1 = ax.x0 + 8, ax.y0 + ax.h + 44
     shades = [colour[others[i]] for i in (0, len(others) // 2, len(others) - 1)]
     if not now and chain:
-        # 17 Nov (Kat: "will have to introduce ML folks to cell image data"): the key's first row is how a well becomes a point, each
+        # Readers from machine learning need cell image data introduced: the key's first row is how a well becomes a point, each
         # step with its number: (words, width in px at the stage's text size, measured in the deck's font); the last step wears the
         # wells' own dots. The second row keeps the lab's ring and how to read distance.
         k1, k2, x = ax.y0 + ax.h + 40, ax.y0 + ax.h + 94, kx
@@ -195,15 +195,15 @@ def field_map(B, lab, pca, one, both=True, now=None, side=None, width=1040, chai
                  f'.dl-fly{{opacity:0;transform-box:fill-box;transform-origin:center;animation:dl-fly 1.7s cubic-bezier(.5,0,.2,1) .2s forwards}}</style>'
                  f'<g class="dl-fly"><image href="{uri}" x="{sx}" y="{sy}" width="{sz}" height="{sz}" preserveAspectRatio="xMidYMid slice"/>'
                  f'<rect x="{sx}" y="{sy}" width="{sz}" height="{sz}" rx="10" fill="none" stroke="{PINK}" stroke-width="5"/></g>')
-    if now:      # 26 Oct (Kat: "figures: always have legend, prefer position under plot"): 04b's key, under the map
+    if now:      # every figure has a legend, under the plot where it fits: 04b's key, under the map
         g.append(''.join(f'<circle cx="{kx + 6 + 13 * i}" cy="{k1 - 9}" r="5" fill="{c}"/>' for i, c in enumerate(shades))
                  + text(kx + 52, k1, 'one well', px(T_TEXT), INK2)
                  + f'<circle cx="{kx + 234}" cy="{k1 - 10}" r="24" fill="#ffffff" stroke="{colour[others[4]]}" stroke-width="5"/>'
                  + text(kx + 266, k1, 'a lab&#8217;s &#8220;normal&#8221;', px(T_TEXT), INK2)
                  + f'<circle cx="{kx + 560}" cy="{k1 - 10}" r="13" fill="{PINK}" stroke="#ffffff" stroke-width="3"/>'
                  + text(kx + 586, k1, f'new batch, {now["n_plates"]} plates', px(T_TEXT), INK2))
-    if now:      # 26 Oct (Kat: "show lab projection one slide"): the certificate view is this same map, still, with one new batch landing
-        # 26 Oct (Kat: "new batch slide, what is the point? looks like it went out of distribution"): the check made visible. The batch
+    if now:      # the lab projection is shown on one slide: the certificate view is this same map, still, with one new batch landing
+        # The new-batch view must show its point, since the batch looked out of distribution: the check made visible. The batch
         # is 2.8 plate spreads from its own lab's normal and 4.4 from the next lab's, in all features (the map is only for the eye):
         # nearer its own lab, so "normal". Solid pink to its own lab, dashed ink to the next.
         here = centre([r for r in mine if r['plate'] in now['plates']]); own, near = badge[lab], badge[now['nearest_other']]
@@ -226,7 +226,7 @@ def field_map(B, lab, pca, one, both=True, now=None, side=None, width=1040, chai
 def trajectory_chart(e10, lab, both=True):
     """04b: one lab through time. Top, its controls' drift from its first batch; below, how well its drug answers still match
     that first batch; one date axis, so the batches the controls flagged line up with the answers that moved.
-    25 Oct 2026: "show trajectory through time more clearly ... how does this predict what is measured?" """
+    Its aim: the trajectory through time, shown clearly, and how it predicts what is measured."""
     bs = sorted(e10['batches'][lab], key=lambda b: b['batch'][:8])
     when = lambda b: date(int(b['batch'][:4]), int(b['batch'][4:6]), int(b['batch'][6:8]))
     first, last = when(bs[0]), when(bs[-1])
@@ -249,7 +249,7 @@ def trajectory_chart(e10, lab, both=True):
     head = lambda y, ic, words, note: (f'<g transform="translate({top.x0 - 4},{y - 25})">{icon(ic, INK2, 30)}</g>'
                                       + text(top.x0 + 36, y, words, 27, INK, weight=600) + note)
     g.append(head(46, 'well', 'controls: distance from first batch', ''))
-    # 26 Oct (Kat: "controls drift: what is y axis? distance?"): the unit, horizontal at the top of the axis, as 04a's 6x counts it
+    # the y axis says what it measures (a distance): the unit, horizontal at the top of the axis, as 04a's 6x counts it
     g.append(text(top.x0 + 12, top.y0 + 24, 'plate spreads', 22, MUTE))      # inside the plot's empty top left
     if both:
         g.append(head(304, 'drug', 'drug answers: match with first batch (1 = perfect)', ''))
@@ -275,7 +275,7 @@ def trajectory_chart(e10, lab, both=True):
                f'the {NUMBERS[len(flagged)]} batches its controls flagged are the ones whose answers moved most.')
 
 
-RED = PINK      # 26 Oct (Kat: "red ring: this is not color in guide"): a flagged batch is an outlier, ringed in the guide's pink, a white gap between
+RED = PINK      # red is not in the colour guide: a flagged batch is an outlier, ringed in the guide's pink, a white gap between
 
 
 def tint(f, a=(0xd2, 0x45, 0x8b), b=(0x6e, 0x0b, 0x3f)):
@@ -284,11 +284,11 @@ def tint(f, a=(0xd2, 0x45, 0x8b), b=(0x6e, 0x0b, 0x3f)):
 
 
 def drift_chart(e10, R, lab):
-    """04c since 26 Oct, two panels (Kat: "one plot two y axis, single horizontal threshold"; "more control drift = less drug
-    [answers]? correlation plot supporting"; "simple two-three panel figure is okay").
+    """04c since 26 Oct, two panels: one plot with a single horizontal threshold, and a second supporting the claim that more
+    control drift means weaker drug answers; a simple figure of two or three panels.
     Left, lab 2 in time: the controls' drift on one axis, in units of the distance to the nearest other lab, so the flag rule
     (nearer another lab than its own first batch, e9) is one line at 1.
-    Right (9 Nov, Kat: "cluttered and noisy"): the mechanism, drawn. A drug's answer is an arrow from the lab's normal to the drug
+    Right (since 9 Nov; the scatter read as cluttered and noisy): the mechanism, drawn. A drug's answer is an arrow from the lab's normal to the drug
     well; a drifted batch moves controls and drug wells together, so the arrow read from normal turns and the known drug fails.
     The scatter it replaced (each batch's drift and answer match, minus its lab's mean, as e10 tests them; rho = -0.71 over 118
     batches, permutation p = 0.0005) is in the reader's line; its rank correlation stays on stage."""
@@ -299,7 +299,7 @@ def drift_chart(e10, R, lab):
     when = lambda b: date(int(b['batch'][:4]), int(b['batch'][4:6]), int(b['batch'][6:8]))
     first, last = when(bs[0]), when(bs[-1])
     lo, hi = date(first.year, first.month, 1), date.fromordinal(last.toordinal() + 12)
-    x0, w, y0, h = 96, 560, 74, 258      # 26 Oct (Kat: "y axis should always be labelled, explain simply"): two-line titles above
+    x0, w, y0, h = 96, 560, 74, 258      # a y axis is always labelled, in plain words: two-line titles above
     X = lambda d: x0 + (d - lo).days / (hi - lo).days * w
     L = lambda v: y0 + h - v / 2 * h                      # left: 0 to 2 nearest-lab distances
     at = lambda b: 0.5 + 1.6 * (X(when(b)) - X(first)) / max(1.0, X(last) - X(first))
@@ -313,18 +313,18 @@ def drift_chart(e10, R, lab):
     while m < hi:
         g.append(text(X(m), y0 + h + 32, m.strftime('%b'), T_TEXT, MUTE) + f'<path d="M {X(m):.1f} {y0 + h} l 0 9" stroke="{MUTE}" stroke-width="2"/>')      # months start on their tick: the axis title's edge
         m = date(m.year + (m.month == 12), m.month % 12 + 1, 1)
-    g.append(text(x0, y0 - 40, f'{lab_name(lab)}&#8217;s controls, drift', T_TEXT, INK, weight=700) + text(x0, y0 - 12, '1 = as far as another lab', T_TEXT, INK2))      # 26 Oct (Kat: "more simple"): one series, one axis
+    g.append(text(x0, y0 - 40, f'{lab_name(lab)}&#8217;s controls, drift', T_TEXT, INK, weight=700) + text(x0, y0 - 12, '1 = as far as another lab', T_TEXT, INK2))      # kept simple: one series, one axis
     path = lambda f, pts: 'M ' + ' L '.join(f'{X(when(b)):.1f} {f(b):.1f}' for b in pts)
     g.append(f'<path class="draw" pathLength="1" style="animation-delay:0.5s" d="{path(lambda b: L(ratio[b["batch"]]), bs)}" fill="none" stroke="{PINK}" stroke-width="3.5" stroke-linejoin="round"/>')
-    # 26 Oct (Kat: "lab 2 trajectory: unique shade for each point (scale by time), highlight red outline when out of
-    # distribution"): each batch its own pink, light to dark in time, the same shade on the right panel; a red ring when flagged
+    # lab 2's trajectory, a shade per point scaled by time and an outline when out of distribution:
+    # each batch its own pink, light to dark in time, the same shade on the right panel; a red ring when flagged
     shade = {b['batch']: tint(k / max(1, len(bs) - 1)) for k, b in enumerate(bs)}
     for b in bs:
         y = L(ratio[b['batch']])
         g.append(f'<g class="pop" style="animation-delay:{at(b):.2f}s"><circle cx="{X(when(b)):.1f}" cy="{y:.1f}" r="8.5" fill="{shade[b["batch"]]}" stroke="{PANEL}" stroke-width="2"/>'
                  + (f'<circle cx="{X(when(b)):.1f}" cy="{y:.1f}" r="15" fill="none" stroke="{RED}" stroke-width="3.5"/>' if b['outside'] else '') + '</g>')
-    # right: the mechanism (9 Nov, Kat: "this slide is a little cluttered and noisy. how does batch drift negatively affect a
-    # bioactive drug's phenotypic profile estimation?"): a drug's answer is its well read from the lab's normal; when a batch
+    # right: the mechanism (9 Nov; the slide read as cluttered, and it had to show how batch drift harms the estimate of a
+    # bioactive drug's phenotypic profile): a drug's answer is its well read from the lab's normal; when a batch
     # drifts, its controls and drug wells move together, so the answer read from normal turns and a known drug fails. The scatter
     # of every tested batch that stood here (each lab's batches, drift against answer match, minus the lab's means) lives in the
     # reader's line and the white paper; its rank correlation stays on stage.
@@ -352,7 +352,7 @@ def drift_chart(e10, R, lab):
     g.append(arrow_to(ox, oy, *D2, PINK, 4.3) + f'<g class="pop" style="animation-delay:4.6s"><circle cx="{D2[0]}" cy="{D2[1]}" r="8" fill="{PINK}"/>' + cross(D2[0] + 26, D2[1]) + '</g>')
     g.append(f'<g class="pop" style="animation-delay:4.6s">' + text(sx0 + 12, y0 + 50, f'&#8722;{abs(a["spearman"]):.2f}', T_BIG, INK, weight=700)
              + text(sx0 + 12, y0 + 80, 'rank correlation', T_TEXT, INK2) + '</g>')      # the batches behind it are in the reader's line
-    ly = y0 + h + 64      # 26 Oct (Kat: "figures: always have legend, prefer position under plot"): each panel's key under it
+    ly = y0 + h + 64      # every figure has a legend, under the plot where it fits: each panel's key under it
     # 17 Nov (pitch minimum): the left panel's key (a batch, light to dark in time; ring = flagged) left the stage for the reader's line:
     # the months are on the axis and the rings sit above the line named 'flag'
     g.append(f'<g class="f" style="animation-delay:4.6s">' + cross(sx0 + 6, ly - 7) + text(sx0 + 22, ly, 'known drug fails', T_TEXT, INK2) + '</g>')
@@ -496,7 +496,7 @@ def frame_chart(e12):
 
 
 def build(talk=False):
-    """17 Nov 2026 (Kat: "pitch should be pitch"): talk=True keeps 04a and 04c. The check on one new batch (04b) stays in the
+    """Since 17 Nov 2026 the pitch stays a pitch: talk=True keeps 04a and 04c. The check on one new batch (04b) stays in the
     archive, at archive.html#04b; 04c shows the same check over time."""
     lab = 'source_2'; n_views = 2 if talk else 3
     map_views = '.step-0 .map01' if talk else '.step-0 .map01, .step-1 .map01'
@@ -510,7 +510,7 @@ def build(talk=False):
     pca = results('e2-plate-position-1053600681.json')['pca']
     e1 = results('e1.json')['all_sources']
     one = e13['field_reference_by_labs']['1']['mean']
-    # 26 Oct (Kat: "total length limit 27 pages"): the known-drugs view (04b) left the talk; its gain is 05a's 86% tile and its
+    # The deck runs to 27 pages at most: the known-drugs view (04b) left the talk; its gain is 05a's 86% tile and its
     # science boards A9 and A14. slide05.known_drugs() still draws it, so it can come back as layer and side 1 here.
 
     css = BASE_CSS + '''
@@ -528,7 +528,7 @@ def build(talk=False):
                           f'<div style="position:relative; width:100%; height:100%;">{inner}</div></div>')
     layer = lambda k, inner: f'<div class="s s{k}" style="position:absolute; inset:0; display:flex; align-items:center;">{inner}</div>'
     right = f'<span data-h="tag" style="{MONO} font-size:14px; letter-spacing:0.1em; text-transform:uppercase; color:{D_GREEN};">The map</span>'
-    # 26 Oct (Kat: "cut the side panels"): the 6x and the certificate are drawn in the map's own figure, right of the map
+    # no side panels: the 6x and the certificate are drawn in the map's own figure, right of the map
     px = lambda p: round(p * 1640 / CARD_W, 1)      # 04a and 04b draw into the map's figure, 1640 units across the card
 
     # how a well becomes a point (17 Nov, the primer): words, and each one's width in px at 22 px Archivo (measured in the deck page)
@@ -536,8 +536,8 @@ def build(talk=False):
     assert (CELLS, e1['n_features']) == (220, 3773), 'the chain widths were measured for these numbers: measure again'
 
     def ruler(_):
-        # 26 Oct (Kat: "cell > well > plate > lab build up should be more clear"; "rings: well, plate, lab spread. quantify all
-        # nested loops/space"): the scale nested, in plate spreads. One well is about 220 cells (median, results/e9); wells sit 1x
+        # The build-up from cell to well to plate to lab is made clear, each nested spread drawn as a ring and given a number:
+        # the scale nested, in plate spreads. One well is about 220 cells (median, results/e9); wells sit 1x
         # from their plate's centre (the unit); a lab's batches 1.6x from its first (median of batches in distribution, e9);
         # two labs' normals 6x apart (e13). Rings drawn to scale, 40 units a spread.
         u, a0, cy = 40, 1150, 330
@@ -550,7 +550,7 @@ def build(talk=False):
         g.append(f'<g class="pop" style="animation-delay:3.4s"><circle cx="{a1:.1f}" cy="{cy}" r="{u}" fill="none" stroke="{GREEN}" stroke-width="4"/><circle cx="{a1:.1f}" cy="{cy}" r="7" fill="{GREEN}"/></g>')
         g.append(f'<g class="f" style="animation-delay:3.6s">' + text(a0, cy + BATCH * u + 40, 'lab 2', px(T_TEXT), PINK, 'middle', 700)
                  + text(a1, cy + BATCH * u + 40, 'another lab', px(T_TEXT), INK2, 'middle') + '</g>')
-        # 17 Nov (Kat: "introduce ML folks to ... signal and noise"): the spread ladder is named: the rings are the noise (05a's bars
+        # 17 Nov, signal and noise introduced for machine-learning readers: the spread ladder is named, the rings are the noise (05a's bars
         # are the signal). "one well: ~220 cells" moved into the chain under the map.
         g.append(f'<g class="f" style="animation-delay:3.8s">' + text(1090, 484, 'noise', px(T_TEXT), INK, weight=700) + '</g>')
         rows = [None,
@@ -565,7 +565,7 @@ def build(talk=False):
         nest = lambda name, x, y, c, size: (f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="{c}" stroke-width="1.7" '
                                             f'stroke-linecap="round" stroke-linejoin="round">{ICONS.get(name) or PATH_ICONS[name]}</svg>')
         g = [f'<g class="f" style="animation-delay:1.0s">' + text(1100, 104, 'Member check', px(T_TEXT), INK, weight=700) + text(1100, 146, 'a new batch, in all features', px(T_TEXT), PINK) + '</g>']
-        # 26 Oct (Kat: "what is the point here? looks like it went out of distribution"): the check itself, in all features: the new
+        # The view shows its point, the check itself, in all features: the new
         # batch sits 2.8 plate spreads from its own lab's normal and 4.4 from the next lab's, so it is its lab's (results/e9)
         sc = 200 / max(now['from_baseline'], now['to_nearest_other'])      # the longer bar 200 units: its label clears the seal
         for k, (v, words, c) in enumerate(((now['from_baseline'], 'own lab', PINK), (now['to_nearest_other'], 'next lab', INK2))):
@@ -573,7 +573,7 @@ def build(talk=False):
             fade = '' if k == 0 else ' opacity=".55"'      # quoted: an unquoted value swallowed the "/>" and hid the label after it
             g.append(f'<g class="f" style="animation-delay:{1.2 + 0.2 * k:.1f}s">' + text(1100, y + 11, words, px(T_TEXT), c, weight=700 if k == 0 else 400)
                      + f'<rect x="1250" y="{y - 12}" width="{v * sc:.1f}" height="26" rx="5" fill="{c}"{fade}/>'
-                     # 9 Nov (Kat: "legends should be highly symbolic. show dont tell what the bar is"): the bar is a ruler, one tick a plate spread
+                     # a legend is a symbol that shows what the bar is: the bar is a ruler, one tick a plate spread
                      + ''.join(f'<path d="M {1250 + t * sc:.1f} {y - 12} v 26" stroke="#ffffff" stroke-width="2.5"/>' for t in range(1, int(v) + 1))
                      + text(1250 + v * sc + 10, y + 11, f'{v:.1f}&#215;', px(T_TEXT), c, weight=700) + '</g>')
         for k, (ic, words) in enumerate((('well', 'nearer its own lab'), ('drug', 'drugs match'), ('count', 'grew as usual'))):
@@ -584,7 +584,7 @@ def build(talk=False):
         return g
     # 26 Oct: 04c's drug-answers panel left; its 0.85 -> 0.67 is no longer drawn (drift_chart has one axis)
     SRC = ('', '', '')      # 26 Oct, half the words: the full legends stay in the reader's layer
-    # 26 Oct (Kat: "similar slides next to each other; show lab projection one slide"): the certificate (05b until now) is this slide's
+    # Similar views sit together and the lab projection is drawn once (26 Oct): the certificate (05b until then) is this slide's
     # second view, the same map with one new batch landing on it, so the projection is drawn once; the drift over time follows it
     replay = results('e9-replay.json')['labs'][lab]
     now = max((b for b in B if b['verdict'] == 'in distribution'), key=lambda b: b['n_plates'])

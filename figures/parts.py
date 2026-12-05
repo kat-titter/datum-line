@@ -12,7 +12,7 @@ MONO = "font-family: 'IBM Plex Mono', Menlo, monospace;"
 MATH = "font-family: 'Source Serif 4', 'STIX Two Math', 'Cambria Math', Georgia, serif; font-style: italic;"
 SVG_MONO = "font-family=\"'IBM Plex Mono', Menlo, monospace\""
 SVG_FONT = "font-family=\"'Archivo', 'Helvetica Neue', Helvetica, sans-serif\""
-# 26 Oct (Kat: "font types are too varied in size, font, format. especially the AMG slide"): one type scale on stage. 22 px for every
+# Type varied too much in size, face and format, most of all on the AMG slide, so there is one type scale on stage. 22 px for every
 # label and line, 28 for a second level, 44 for headlines and big numbers, 72 for the one hero number a slide may have; the title
 # slides' display sizes stand alone. Archivo for words and numbers; IBM Plex Mono only for small-capital labels, the wordmark,
 # years and the document links. SVG text is sized in px through its figure's scale, so 22 renders as 22, not 22.8.
@@ -48,7 +48,7 @@ BASE_CSS = ''':host{display:block;width:1280px;height:720px}.note{display:none!i
     .r { opacity:0; animation: rise .45s cubic-bezier(.2,.8,.2,1) forwards; }
     .f { opacity:0; animation: fade .5s ease-out forwards; }
     .bar { transform-origin: left center; transform-box: fill-box; transform: scaleX(0); animation: grow .7s cubic-bezier(.2,.8,.2,1) forwards; }
-    /* 26 Oct (Kat: "animations should add clarity, connect related elements; transitions add depth, tell story"): motion follows the
+    /* Animation adds clarity and connects related elements; transitions add depth and tell the story. So motion follows the
        story's order, cause then effect. pop: a mark arrives (its number, its badge); draw: a line traced in the order it happened
        (needs pathLength="1"); pulse: lab 2's pink mark rings once where it appears; drop: something arrives from above. */
     @keyframes pop { from { opacity:0; transform: scale(.82); } to { opacity:1; transform: none; } }
@@ -224,7 +224,7 @@ def chart_title(x, y, s, size=21, fill=MUTE):
     return f'<text x="{x:.1f}" y="{y:.1f}" {SVG_MONO} font-size="{size}" fill="{fill}" letter-spacing="{size * 0.1:g}">{s}</text>'
 
 
-# 26 Oct 2026 (Kat: "always explain where core key numbers like est revenue per institution come from"): every talk slide's foot
+# Every key number, such as estimated revenue per institution, says where it comes from: every talk slide's foot
 # slot carries a short source line on stage, in the same place and face on every slide; the reader's layer keeps the full legend there.
 STAGE_SOURCE = 'font-size:15px; line-height:1.4;'
 # the one panel every number column on the dark slides sits in (04a-04c, 06, 07): stat_tile's ground, top-aligned with the figure card
@@ -236,15 +236,15 @@ def source(stage, full=''):
     (1168px of Plex Mono at 15px holds about 129 characters; the figure zone, 56 to 1224), so it never crowds the figure card above it."""
     shown = re.sub(r'&#?\w+;', 'x', re.sub(r'<[^>]+>', '', stage))
     assert len(shown) <= 105, f'source line too long for one line ({len(shown)}): {shown}'
-    # 10 Nov (Kat: "the text figure legends and fine print on the bottom of the slides is reading busy. lets save this info for slide
-    # notes and/or script"): no source line on the stage; the legend lives in the notes (D in the web deck, private/slide-notes.html,
+    # Since 10 Nov the legends and fine print at the foot of a slide, which read as busy, are kept for the notes and the script:
+    # no source line on the stage; the legend lives in the notes (D in the web deck, private/slide-notes.html,
     # the speaker script). The stage line's words are kept in the notes when there is no full legend.
     return pdf(full) if full else (pdf(stage) if stage else '')
 
 
-# 26 Oct (Kat: "i sort of hate this deck ... more passion/joy"; the joy drafts, approved): one wall of every lab's cells, with a tile
-# left open for the listener's lab. Tiles are the 03 game's own fields. 1 Nov (Kat: "use cell images and animate empty data > your
-# data transition which is right now used for first to last slide"): the wall lives on 10 alone, and 10 itself plays the fill: the
+# The deck needed more passion and joy (26 Oct, the joy drafts): one wall of every lab's cells, with a tile
+# left open for the listener's lab. Tiles are the 03 game's own fields. Since 1 Nov the cell images carry the move from empty
+# data to your data, which had run from the first slide to the last: the wall lives on 10 alone, and 10 itself plays the fill: the
 # labs arrive, the open tile waits dashed and empty, then the listener's cells spread into it from the centre like a drop, and its
 # ring turns solid. Reduced motion and print show the filled tile.
 WALL_CSS = '''
@@ -277,8 +277,8 @@ WALL_CSS = '''
 
 
 def logo(size, ring=GREEN, drop=PINK):
-    """Datum Line's mark, as the favicon draws it: a pink drop just off the centre of a green target (26 Oct, Kat: "title slide
-    include datum line logo red and green drop and target")."""
+    """Datum Line's mark, as the favicon draws it: a pink drop just off the centre of a green target; the title slide
+    carries it."""
     return (f'<svg viewBox="0 0 32 32" width="{size}" height="{size}" role="img" aria-label="Datum Line" style="flex-shrink:0; display:block;">'
             f'<circle cx="16" cy="16" r="12" fill="none" stroke="{ring}" stroke-width="3"/><circle cx="19" cy="13" r="4" fill="{drop}"/></svg>')
 
@@ -318,7 +318,7 @@ ICONS = {'well': '<circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="10" r="1
          'person': '<circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
          'flag': '<path d="M4 21V4h11l-1 3 1 3H4"/><path d="M4 10h11"/>',
          'check': '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/>',
-         # 17 Nov 2026 (Kat, on A24's "No crypto token.": "use symbol here"): a coin with its rim, struck through; the strike is
+         # A24's "No crypto token." is a symbol: a coin with its rim, struck through; the strike is
          # cut clear of the coin by a wider stroke in the light ground's colour
          'no-token': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><path d="M4.6 4.6l14.8 14.8" stroke="#f6f7f7" stroke-width="4.8"/><path d="M4 4l16 16"/>',
          'patent': '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 11h6M9 14.5h6"/><circle cx="15.5" cy="18.5" r="2.2"/>',
@@ -472,7 +472,7 @@ def svg(width, height, body, css_width='100%', aria=None, fit=False):
 
 def arrow(kind='ne'):
     """↗ or →, drawn in the text's own colour and size: the web fonts' subsets carry no arrows, so a typed one fell back to Menlo
-    or Helvetica (26 Oct, "font types are too varied")."""
+    or Helvetica, a stray face on stage."""
     path = {'ne': 'M7 17 17 7M9 7h8v8', 'e': 'M4 12h15M14 7l5 5-5 5'}[kind]
     return (f'<svg aria-hidden="true" viewBox="0 0 24 24" width="0.9em" height="0.9em" fill="none" stroke="currentColor" stroke-width="2.2" '
             f'stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-0.1em;"><path d="{path}"/></svg>')

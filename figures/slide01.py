@@ -30,7 +30,7 @@ def dial():
 
 
 def build():
-    """1 Nov (Kat: "revert to animated logo version"): the dial, the mark drawn large and animated, back as the title, as it stood
+    """1 Nov, the animated logo returns: the dial, the mark drawn large and animated, back as the title, as it stood
     before the joy wall (91faa88, byte for byte); the wall and its filling tile moved to 10. Kept since: reduced motion shows the
     end state, as print does."""
     css = BASE_CSS + open('figures/assets/title-dial.css').read() + ALIGN_CSS

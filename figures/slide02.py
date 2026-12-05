@@ -5,7 +5,7 @@ from parts import inline_assets, drop_view
 
 
 def build(talk=False):
-    """17 Nov 2026 (Kat: "pitch should be pitch"): the talk ends on 02c. The fourth view (eleven cells, "Each lab judges normal
+    """Since 17 Nov 2026 the pitch stays a pitch: the talk ends on 02c. The fourth view (eleven cells, "Each lab judges normal
     alone") stays in the archive, where the template is used whole; the same cells are on 03 and 05."""
     t = open('figures/templates/slide02.html').read()
     if talk:

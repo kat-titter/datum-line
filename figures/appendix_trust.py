@@ -8,7 +8,7 @@ from appendix_kit import BOARD, H2, LEDE, FIGURE, NOTE, top_line, plate_map, who
 # ------------------------------------------------------------------ A18
 def a18_columns(L2, wells, dmso, rest):
     """A18's three columns: what is shared (the control wells), what Datum Line does with it, what it never reads."""
-    # 9 Nov (Kat: "a little too gray ... more playful, poppy ... gigantic block of cold white not good look"): colour by meaning,
+    # The board read grey and cold, one large block of white, so it takes colour by meaning,
     # one row grid. Green is what leaves the lab, pink what stays yours (the deck's "you"), Datum Line between them in white with a
     # green-to-pink edge. The three cards share one subgrid (label, figure, two rows), so their rows line up and the figure row takes
     # the spare height: no empty block under a short column. "Your backup" joined the lede, so it is said once. Section labels in
@@ -135,7 +135,7 @@ def a20():
     own = sum(b['wells_named_own_lab'] >= 1 for v in e9.values() for b in v['batches'])
     failed_plates = sum(f['n_plates'] for f in e11['failed'])
     assert len({f['lab'] for f in e11['failed']}) == 1, 'the worked case is one lab'
-    # 17 Nov 2026 (Kat: "more detail on applications for biosecurity"): who uses it, and how, beside the headline; the worked case
+    # The biosecurity application in detail: who uses it, and how, beside the headline; the worked case
     # is the integrity column, its plates counted from results/e11
     users = (f'<div style="flex-grow:1; align-self:center; display:flex; flex-direction:column; gap:5px;">{label("who uses it, and how", GREEN)}'
              + who_uses([('funder or journal', 'checks that data came from the lab on its label'),
@@ -170,7 +170,7 @@ def a24():
         ('low risk by design', 'today', 'cell-line images only<br>no human genetic data &#183; no pathogen data', INK),
         ('signed and timestamped', 'proposed', 'public record &#183; anyone can check<br>dates cannot be changed &#183; blockchain optional', GREEN),
         ('known members', 'proposed', 'verified at sign-up &#183; odd access flagged<br>access log open to members', GREEN),
-        ('open code and data', 'today', 'code: MIT, on GitHub<br>data: JUMP, CC0; every number from a script', GREEN),      # 26 Oct (Kat: "ready for desci community")
+        ('open code and data', 'today', 'code: MIT, on GitHub<br>data: JUMP, CC0; every number from a script', GREEN),      # open code and data, ready for the DeSci community
     ]
     tag = lambda when: (f'<span style="{MONO} font-size:13px; padding:1px 9px; border-radius:999px; border:1px solid {GREEN if when == "today" else "#949c9f"}; '
                         f'color:{GREEN if when == "today" else MUTE};">{when}</span>')
@@ -191,7 +191,7 @@ def a24():
         f'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="{colour}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" '
         f'aria-hidden="true" style="flex-shrink:0; margin-bottom:4px;">{icons[icon]}</svg>'
         f'<span style="{SANS} font-size:22px; font-weight:700; letter-spacing:-0.02em; color:{colour};">{head}</span>'
-        f'<span style="{SANS} font-size:18px; line-height:1.4; color:{INK2};">{what}</span></div>'   # 17 Nov night (Kat: "only A24 looks sparse"): the second lines back on the board (26 Oct had sent them to the reader)
+        f'<span style="{SANS} font-size:18px; line-height:1.4; color:{INK2};">{what}</span></div>'   # A24 alone looked sparse, so since 17 Nov the second lines are back on the board (26 Oct had sent them to the reader)
         for head, what, colour, icon in steps) + '</div>')
     body = f"""<div style="{BOARD}">
   {top_line('A24', 'if asked why a lab would share', 'results/e1 &#183; proposed where marked')}
