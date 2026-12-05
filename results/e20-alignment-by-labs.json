@@ -105,12 +105,15 @@
    }
   }
  },
- "curve_status": "partial: m = 2, 3, 4, 5, 6, 7, 8, 9 still running",
+ "curve_status": "partial: m = 4, 6, 7, 8, 9 still running",
  "curve": {
   "n_labs": 11,
   "n_batches": 125,
   "reference_labs": [
    1,
+   2,
+   3,
+   5,
    10
   ],
   "flat_lines_in_the_ten_lab_space": {
@@ -179,6 +182,152 @@
       "p10": 0.589,
       "p90": 0.589,
       "draws": 1
+     }
+    }
+   },
+   "2": {
+    "field's frame": {
+     "agree": {
+      "mean": 0.771,
+      "p10": 0.762,
+      "p90": 0.779,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.596,
+      "p10": 0.576,
+      "p90": 0.618,
+      "draws": 400
+     }
+    },
+    "as measured, same space": {
+     "agree": {
+      "mean": 0.747,
+      "p10": 0.741,
+      "p90": 0.753,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.535,
+      "p10": 0.524,
+      "p90": 0.546,
+      "draws": 400
+     }
+    },
+    "own controls, same space": {
+     "agree": {
+      "mean": 0.756,
+      "p10": 0.751,
+      "p90": 0.76,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.566,
+      "p10": 0.557,
+      "p90": 0.575,
+      "draws": 400
+     }
+    },
+    "control: labs dissolved": {
+     "agree": {
+      "mean": 0.782,
+      "p10": 0.782,
+      "p90": 0.782,
+      "draws": 1
+     },
+     "margin": {
+      "mean": 0.587,
+      "p10": 0.587,
+      "p90": 0.587,
+      "draws": 1
+     }
+    }
+   },
+   "3": {
+    "field's frame": {
+     "agree": {
+      "mean": 0.776,
+      "p10": 0.769,
+      "p90": 0.786,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.586,
+      "p10": 0.57,
+      "p90": 0.603,
+      "draws": 400
+     }
+    },
+    "as measured, same space": {
+     "agree": {
+      "mean": 0.75,
+      "p10": 0.744,
+      "p90": 0.758,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.532,
+      "p10": 0.522,
+      "p90": 0.54,
+      "draws": 400
+     }
+    },
+    "own controls, same space": {
+     "agree": {
+      "mean": 0.764,
+      "p10": 0.761,
+      "p90": 0.767,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.57,
+      "p10": 0.566,
+      "p90": 0.574,
+      "draws": 400
+     }
+    }
+   },
+   "5": {
+    "field's frame": {
+     "agree": {
+      "mean": 0.784,
+      "p10": 0.78,
+      "p90": 0.787,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.578,
+      "p10": 0.571,
+      "p90": 0.585,
+      "draws": 400
+     }
+    },
+    "as measured, same space": {
+     "agree": {
+      "mean": 0.75,
+      "p10": 0.745,
+      "p90": 0.755,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.517,
+      "p10": 0.512,
+      "p90": 0.523,
+      "draws": 400
+     }
+    },
+    "own controls, same space": {
+     "agree": {
+      "mean": 0.763,
+      "p10": 0.761,
+      "p90": 0.764,
+      "draws": 400
+     },
+     "margin": {
+      "mean": 0.563,
+      "p10": 0.56,
+      "p90": 0.565,
+      "draws": 400
      }
     }
    },
@@ -256,6 +405,18 @@
      "agree": 0.698,
      "margin": 0.515
     },
+    "2": {
+     "agree": 0.727,
+     "margin": 0.545
+    },
+    "3": {
+     "agree": 0.734,
+     "margin": 0.544
+    },
+    "5": {
+     "agree": 0.741,
+     "margin": 0.581
+    },
     "10": {
      "agree": 0.74,
      "margin": 0.607
@@ -265,6 +426,18 @@
     "1": {
      "agree": 0.793,
      "margin": 0.565
+    },
+    "2": {
+     "agree": 0.775,
+     "margin": 0.634
+    },
+    "3": {
+     "agree": 0.791,
+     "margin": 0.609
+    },
+    "5": {
+     "agree": 0.811,
+     "margin": 0.577
     },
     "10": {
      "agree": 0.805,
@@ -276,6 +449,18 @@
      "agree": 0.685,
      "margin": 0.478
     },
+    "2": {
+     "agree": 0.745,
+     "margin": 0.477
+    },
+    "3": {
+     "agree": 0.734,
+     "margin": 0.495
+    },
+    "5": {
+     "agree": 0.731,
+     "margin": 0.511
+    },
     "10": {
      "agree": 0.73,
      "margin": 0.501
@@ -285,6 +470,18 @@
     "1": {
      "agree": 0.7,
      "margin": 0.483
+    },
+    "2": {
+     "agree": 0.715,
+     "margin": 0.5
+    },
+    "3": {
+     "agree": 0.714,
+     "margin": 0.517
+    },
+    "5": {
+     "agree": 0.714,
+     "margin": 0.506
     },
     "10": {
      "agree": 0.707,
@@ -296,6 +493,18 @@
      "agree": 0.772,
      "margin": 0.554
     },
+    "2": {
+     "agree": 0.775,
+     "margin": 0.613
+    },
+    "3": {
+     "agree": 0.783,
+     "margin": 0.582
+    },
+    "5": {
+     "agree": 0.797,
+     "margin": 0.578
+    },
     "10": {
      "agree": 0.799,
      "margin": 0.577
@@ -305,6 +514,18 @@
     "1": {
      "agree": 0.766,
      "margin": 0.621
+    },
+    "2": {
+     "agree": 0.808,
+     "margin": 0.626
+    },
+    "3": {
+     "agree": 0.814,
+     "margin": 0.629
+    },
+    "5": {
+     "agree": 0.817,
+     "margin": 0.641
     },
     "10": {
      "agree": 0.814,
@@ -316,6 +537,18 @@
      "agree": 0.814,
      "margin": 0.588
     },
+    "2": {
+     "agree": 0.827,
+     "margin": 0.623
+    },
+    "3": {
+     "agree": 0.835,
+     "margin": 0.615
+    },
+    "5": {
+     "agree": 0.85,
+     "margin": 0.582
+    },
     "10": {
      "agree": 0.842,
      "margin": 0.605
@@ -325,6 +558,18 @@
     "1": {
      "agree": 0.738,
      "margin": 0.616
+    },
+    "2": {
+     "agree": 0.764,
+     "margin": 0.639
+    },
+    "3": {
+     "agree": 0.778,
+     "margin": 0.616
+    },
+    "5": {
+     "agree": 0.754,
+     "margin": 0.626
     },
     "10": {
      "agree": 0.762,
@@ -336,6 +581,18 @@
      "agree": 0.629,
      "margin": 0.454
     },
+    "2": {
+     "agree": 0.649,
+     "margin": 0.47
+    },
+    "3": {
+     "agree": 0.634,
+     "margin": 0.464
+    },
+    "5": {
+     "agree": 0.642,
+     "margin": 0.472
+    },
     "10": {
      "agree": 0.645,
      "margin": 0.458
@@ -346,6 +603,18 @@
      "agree": 0.829,
      "margin": 0.654
     },
+    "2": {
+     "agree": 0.863,
+     "margin": 0.665
+    },
+    "3": {
+     "agree": 0.866,
+     "margin": 0.661
+    },
+    "5": {
+     "agree": 0.871,
+     "margin": 0.667
+    },
     "10": {
      "agree": 0.877,
      "margin": 0.667
@@ -355,6 +624,18 @@
     "1": {
      "agree": 0.678,
      "margin": 0.554
+    },
+    "2": {
+     "agree": 0.687,
+     "margin": 0.573
+    },
+    "3": {
+     "agree": 0.689,
+     "margin": 0.56
+    },
+    "5": {
+     "agree": 0.685,
+     "margin": 0.576
     },
     "10": {
      "agree": 0.694,

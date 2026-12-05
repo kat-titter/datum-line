@@ -428,12 +428,25 @@ def e21_section():
         for task, models in e21[form].items():
             for model, r in models.items():
                 if model.startswith('control'):
-                    lines.append(f"| {form} | {task} | {model} | {r['auc']:.4f} | | | | | | | | | |")
+                    lines.append(f"| {form} | {task} | {model}, {r['draws_per_lab']} per lab | {r['auc']:.4f} ({r['ci95'][0]:.4f} to {r['ci95'][1]:.4f}), "
+                                 f"{r['labs_above_one_half']} labs above 0.5 | | | | | | | | | |")
                 else:
                     a = r['auc']
                     lines.append(f"| {form} | {task} | {model} | {a['as measured']:.4f} | {a['own controls']:.4f} | {a[FRAME]:.4f} | "
                                  f"{lift(r['lift_over_as_measured'])} | {lift(r['lift_over_own_controls'])} | {r['labs_at_0.99_or_more_in_every_arm']} |")
-    lines += ['', f"Learning curve, name the compound: m training labs out of the other {e21['n_labs'] - 1}, {S['draws_per_m']} sets per held-out lab and m.", '',
+    overlap = lambda a, b: a['ci95'][0] <= b['ci95'][1] and b['ci95'][0] <= a['ci95'][1]
+    ends, level = [], True
+    for form in forms:
+        for model, r in e21[form]['name the compound'].items():
+            curve = r.get('by_training_labs')
+            if curve:
+                points = [p['lift_over_as_measured'] for p in curve.values()]
+                level = level and all(overlap(p, points[-1]) for p in points)
+                ends.append(f"{model}, {form}: {points[0]['mean']:+.3f} with one training lab, {points[-1]['mean']:+.3f} with {len(points)}")
+    lines += ['', ('The lift does not grow with the number of training labs: its interval at every m overlaps the interval with all of them. '
+                   if level else 'The lift changes with the number of training labs. ')
+                  + f"Lift over as measured, {'; '.join(ends)}. The curve shows how much data the model has, not a dose-response of the frame.",
+              '', f"Learning curve, name the compound: m training labs out of the other {e21['n_labs'] - 1}, {S['draws_per_m']} sets per held-out lab and m.", '',
               "| compounds | model | training labs | plates | as measured | own controls | field's frame | lift over as measured (95%) | labs higher | reads | lift over own controls (95%) | labs higher | reads |",
               '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for form in forms:

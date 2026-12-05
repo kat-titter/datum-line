@@ -32,8 +32,9 @@ Lift                Delta AUC: the field's frame minus as measured, and minus ow
                     the same held-out lab, wells and training labs; a lab's value is its mean
                     over draws. Interval: bootstrap over the eleven held-out labs as clusters,
                     BOOT resamples, 2.5th to 97.5th percentile. Pairs are redrawn PAIR_SEEDS times.
-Control             Training labels shuffled (name the compound) and the held-out wells' labels
-                    shuffled (same or different): both should land at 0.5.
+Control             Training labels shuffled (name the compound, logistic regression, SHUFFLES times
+                    per held-out lab) and the held-out wells' labels shuffled (same or different):
+                    both should land at 0.5. The interval is over held-out labs, as for the lift.
 Left out            The batches whose positive controls failed (e10), as in e12.
 Cost axis           Labs and plates. figures/worth.py holds deal sizes, no public price per plate,
                     so there is no dollar axis here.
@@ -61,6 +62,7 @@ import e20_alignment_by_labs as e20
 SEED = 0
 DRAWS = 6             # sets of m training labs per held-out lab
 PAIR_SEEDS = 3
+SHUFFLES = 20         # of the training labels, per held-out lab and form
 PAIR_WELLS = (1500, 4000)     # wells of the held-out lab, wells of the other labs: six million pairs a seed
 BOOT = 10000
 STRONGEST = 'AMG900'
@@ -150,12 +152,6 @@ def lift_for(lab, w, labs, draws, with_regression=True):
                     if with_regression:
                         keep(form, 'name the compound', 'logistic regression', m, draw, arm,
                              macro_auc(y_test, regression_scores(x_train, y_train, x_test, classes), classes), train)
-                if m == len(others):                 # the controls, once, with every other lab
-                    rng = np.random.default_rng([SEED, i, 99])
-                    shuffled = rng.permutation(y_train)
-                    score = regression_scores if with_regression else lambda a, b, c, d: centroid_scores(a, b, w['lab'][train], c, d)
-                    keep(form, 'name the compound', 'control: training labels shuffled', m, 0, 'raw',
-                         macro_auc(y_test, score(w['raw'][train], shuffled, w['raw'][test], classes), classes), train)
         elsewhere = ~held & in_form
         for seed in range(PAIR_SEEDS):
             rng = np.random.default_rng([SEED, i, 100 + seed])
@@ -169,13 +165,33 @@ def lift_for(lab, w, labs, draws, with_regression=True):
     return pd.DataFrame(rows)
 
 
+def shuffled_labels(lab, w, labs, shuffles=None):
+    """The control for naming the compound: logistic regression trained on every other lab with the
+    compounds' names shuffled among the training wells, as measured. One row per shuffle and form."""
+    held, i, rows = w['lab'] == lab, labs.index(lab), []
+    for form in FORMS:
+        in_form = np.ones(len(held), bool) if form == FORMS[0] else w['compound'] != STRONGEST
+        classes = np.unique(w['compound'][in_form])
+        train, test = ~held & in_form, held & in_form
+        for shuffle in range(SHUFFLES if shuffles is None else shuffles):
+            names = np.random.default_rng([SEED, i, 99, shuffle]).permutation(w['compound'][train])
+            scores = regression_scores(w['raw'][train], names, w['raw'][test], classes)
+            rows.append({'held_out': lab, 'form': form, 'task': 'name the compound', 'model': 'control: training labels shuffled',
+                         'm': len(labs) - 1, 'draw': shuffle, 'arm': 'raw', 'auc': macro_auc(w['compound'][test], scores, classes),
+                         'test_wells': int(test.sum()), 'train_wells': int(train.sum()), 'train_plates': int(pd.unique(w['plate'][train]).size)})
+    return pd.DataFrame(rows)
+
+
 def unit(lab, labs, folder, draws):
-    """Runs in a worker: the held-out lab's wells are read from its file, the scores written beside it."""
-    done = folder / f'{lab}-scores.csv'
-    if not done.exists():
-        lift_for(lab, dict(np.load(folder / f'{lab}-wells.npz')), labs, draws).to_csv(folder / f'{lab}.tmp', index=False)
-        (folder / f'{lab}.tmp').replace(done)
-    return pd.read_csv(done)
+    """Runs in a worker: the held-out lab's wells are read from its file, its scores and its control written beside it."""
+    parts = []
+    for name, rows_for in ((f'{lab}-scores.csv', lambda w: lift_for(lab, w, labs, draws)),
+                           (f'{lab}-shuffled{SHUFFLES}.csv', lambda w: shuffled_labels(lab, w, labs))):
+        if not (folder / name).exists():
+            rows_for(dict(np.load(folder / f'{lab}-wells.npz'))).to_csv(folder / f'{lab}.tmp', index=False)
+            (folder / f'{lab}.tmp').replace(folder / name)
+        parts.append(pd.read_csv(folder / name))
+    return pd.concat(parts, ignore_index=True)
 
 
 # ---------------------------------------------------------------- the table
@@ -189,8 +205,11 @@ def summarise(t, rng):
     for (form, task, model), g in per_lab.groupby(['form', 'task', 'model']):
         wide = g.pivot_table(index=['m', 'held_out'], columns='arm', values='auc')
         entry = out.setdefault(form, {}).setdefault(task, {})[model] = {}
-        if model.startswith('control'):
-            entry['auc'] = round(float(wide.loc[top, 'raw'].mean()), 4)
+        if model.startswith('control'):             # against one half, with the same interval over held-out labs as the lift
+            b = bootstrap(wide.loc[top, 'raw'] - 0.5, rng)
+            entry.update({'auc': round(0.5 + b['mean'], 4), 'ci95': [round(0.5 + v, 4) for v in b['ci95']], 'labs_above_one_half': b['labs_higher'],
+                          'draws_per_lab': int(g[g.m == top].draws.iloc[0]),
+                          'by_held_out_lab': {l: round(float(v), 4) for l, v in wide.loc[top, 'raw'].items()}})
             continue
 
         def at(m):
@@ -238,6 +257,7 @@ def main():
     wells = dict(np.load(folder / f'{labs[0]}-wells.npz'))
     out = {'settings': {'k': a.k, 'shrink': a.shrink, 'seed': SEED, 'draws_per_m': a.draws, 'pair_seeds': PAIR_SEEDS,
                         'pairs_per_seed': PAIR_WELLS[0] * PAIR_WELLS[1], 'bootstrap_resamples': BOOT, 'compounds': pooled,
+                        'label_shuffles_per_lab': SHUFFLES, 'label_shuffle_seed': '[seed, index of the held-out lab, 99, shuffle]',
                         'batches_left_out_for_failed_positive_controls': len(failed)},
            'n_labs': len(labs), 'n_wells': int(len(wells['lab'])), 'n_plates': int(pd.unique(wells['plate']).size),
            'wells_by_lab': {l: int((wells['lab'] == l).sum()) for l in labs},
