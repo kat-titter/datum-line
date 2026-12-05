@@ -34,18 +34,53 @@ def load():
 
 
 def load_poscon(cache='cache/poscon'):
-    """DMSO and positive-control wells of every cached compound plate (see e8_pull_wells.py)."""
+    """DMSO and positive-control wells of every cached compound plate (see e8_pull_wells.py).
+
+    The wells fill one float32 array, a plate at a time. A concat of the per-plate tables
+    needs about 18 GB: one lab's profiles are stored as doubles with fewer columns, so every
+    column is upcast and padded before the unusable ones can be dropped. The filled array is
+    kept beside the cache, named by the plate files it was built from, so the next run reads it.
+    """
+    import hashlib
     from pathlib import Path
+    import pyarrow.parquet as pq
+    keys = ['Metadata_Source', 'Metadata_Batch', 'Metadata_Plate', 'Metadata_JCP2022']
     files = sorted(Path(cache).glob('*/*.parquet'))
-    d = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
-    for c in ('Metadata_Source', 'Metadata_Batch', 'Metadata_Plate', 'Metadata_JCP2022'):
-        d[c] = d[c].astype(str)
-    X = e1.feature_matrix(d)
-    # a few CellProfiler features overflow on some plates; a non-finite or absurd value would
-    # dominate every cosine, so those columns are dropped for everyone, label-free
-    v = X.to_numpy()
-    X = X.loc[:, np.isfinite(v).all(axis=0) & (np.abs(v).max(axis=0) < 1e6)]
-    return d[['Metadata_Source', 'Metadata_Batch', 'Metadata_Plate', 'Metadata_JCP2022']].reset_index(drop=True), X.reset_index(drop=True)
+    built_from = '\n'.join(f'{f.parent.name}/{f.name} {f.stat().st_size}' for f in files)
+    kept = Path(f'{cache}-matrix') / hashlib.sha1(built_from.encode()).hexdigest()[:12]
+    if (kept / 'wells.npy').exists():
+        meta = pd.read_parquet(kept / 'meta.parquet')
+        return meta[keys], pd.DataFrame(np.load(kept / 'wells.npy'), columns=meta.attrs['features'], copy=False)
+    # a footer of 4,767 columns takes about 15 MB once parsed: only its names and row count are kept
+    names, n_rows = zip(*((m.schema.names, m.num_rows) for m in map(pq.read_metadata, files)))
+    everywhere = set(names[0]).intersection(*names[1:])            # a column one lab lacks would be null there
+    feats = [c for c in names[0] if c in everywhere and not c.startswith('Metadata_')]
+    X = np.empty((sum(n_rows), len(feats)), 'float32')
+    meta, at = [], 0
+    for f in files:
+        d = pq.ParquetFile(f).read(columns=keys + feats)
+        X[at:at + d.num_rows] = np.stack([d.column(c).to_numpy() for c in feats], axis=1)
+        meta.append(d.select(keys).to_pandas().astype(str))
+        at += d.num_rows
+    # what e1.feature_matrix keeps (no null, not constant), then: a few CellProfiler features
+    # overflow on some plates; a non-finite or absurd value would dominate every cosine, so
+    # those columns are dropped for everyone, label-free
+    step = range(0, len(X), 8192)
+    finite = np.all([np.isfinite(X[a:a + 8192]).all(axis=0) for a in step], axis=0)
+    with np.errstate(invalid='ignore'):
+        low, high = X.min(axis=0), X.max(axis=0)
+        keep = np.flatnonzero(finite & (high > low) & (np.maximum(np.abs(low), np.abs(high)) < 1e6))
+    for a in step:                                  # packed in place: a second copy would not fit beside the first
+        X[a:a + 8192, :len(keep)] = X[a:a + 8192, keep]
+    X = pd.DataFrame(X[:, :len(keep)], columns=[feats[i] for i in keep], copy=False)
+    meta = pd.concat(meta, ignore_index=True)
+    kept.mkdir(parents=True, exist_ok=True)
+    meta.attrs['features'] = list(X.columns)
+    meta.to_parquet(kept / 'meta.parquet')
+    with open(kept / 'wells.tmp', 'wb') as tmp:     # the array is the marker, written last and whole
+        np.save(tmp, X.to_numpy())
+    (kept / 'wells.tmp').replace(kept / 'wells.npy')
+    return meta, X
 
 
 def batch_date(name):
