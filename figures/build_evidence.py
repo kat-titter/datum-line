@@ -73,7 +73,7 @@ def assemble(deck, talk):
         deck = parts.put_template(deck.replace(f'<template id="held-{tid}">', f'<template id="{tid}">', 1), tid, build())
     if talk:      # slide 02's views are named in coherence.FOUNDER_STEPS; the talk has the first three
         deck, _ = parts.set_meta(deck, 'Founder', {'tag': coherence.FOUNDER_STEPS['tag'][:3]})
-    return deck
+    return appendix.headlines(deck)      # last: the boards' headlines, after every wording pass
 
 
 # 26 Oct, later: twelve appendix slides in all, the index A0 and eleven boards; A7 (STR) joins the archive, since slide 08's DNA

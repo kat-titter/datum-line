@@ -17,9 +17,9 @@ Datum Line places a lab's control wells on a map of every lab running the same l
 ## 2. How to read the deck
 
 - **Scroll**, or use **↑ ↓ / Space / Page Up / Page Down**. **Home / End** jump to either end.
-- Slides **02** to **05** step through states: **click** (or press **→**). Four on 02, three on 04, two on 03 and 05.
+- Slides **02** to **06** step through states: **click** (or press **→**). Three on 02, two on 03, 04, 05 and 06.
 - Animations play as each slide scrolls into view.
-- Slides 01–10 are the talk: the title; who is asking, the question asked at every bench, and how each lab answers it today, alone (search, ask, guess); one lab or eleven, and why now (more public cell data meets AI's thirst for pooled data, and a model trained on the pool learns the lab first); eleven labs, eleven normals, on a nested scale from cell to lab; controls alone flag the batches that go wrong; the product, the data every lab checks against; why it compounds as labs join, and how it starts; the market and its path; who else, and why not them; what the money buys; and where it goes, with the ask. Each talk slide's foot line says where its key numbers come from (a results file, a board or a numbered reference); press **D** for the full figure legends. The **appendix** is one index page: a row for each question a judge is likely to ask, linking to the board, document or results file that answers it. All 25 boards are in the [archive](https://kat-titter.github.io/datum-line/archive.html) under their codes, each at its own address (`archive.html#A7`), and a talk slide that points to a board says so ("archive A6"). The archive also keeps two views the talk no longer shows: slide 02's eleven cells and slide 04's check on one new batch (`archive.html#04b`).
+- Slides 01–10 are the talk: the title; who is asking, the question asked at every bench, and how each lab answers it today, alone (search, ask, guess); one lab or eleven, and why now (more public cell data meets AI's thirst for pooled data, and a model trained on the pool learns the lab first); eleven labs, eleven normals, on a nested scale from cell to lab; controls alone flag the batches that go wrong; the product, the data every lab checks against; what aligning on controls alone does to the same drug's answer, and why it compounds as labs join; the market and its path; who else, and why not them; what the money buys; and where it goes, with the ask. Each talk slide's foot line says where its key numbers come from (a results file, a board or a numbered reference); press **D** for the full figure legends. The **appendix** is one index page: a row for each question a judge is likely to ask, linking to the board, document or results file that answers it. All 25 boards are in the [archive](https://kat-titter.github.io/datum-line/archive.html) under their codes, each at its own address (`archive.html#A7`), and a talk slide that points to a board says so ("archive A6"). The archive also keeps two views the talk no longer shows: slide 02's eleven cells and slide 04's check on one new batch (`archive.html#04b`).
 
 ## 3. The evidence
 
@@ -106,6 +106,7 @@ Designed companions to the deck, same type and colour, each a web page with a PD
 | Competitive and collaborative landscape | [`docs/landscape.html`](docs/landscape.html) | [`docs/landscape.pdf`](docs/landscape.pdf) |
 | Brand and design style | [`docs/brand.html`](docs/brand.html) | [`docs/brand.pdf`](docs/brand.pdf) |
 | Funder brief | [`docs/funders.html`](docs/funders.html) | not printed |
+| Which data should a model team buy? | [`docs/data-fit.html`](docs/data-fit.html) | not printed |
 
 ## 7. Files
 

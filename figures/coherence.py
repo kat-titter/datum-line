@@ -352,6 +352,11 @@ TRIM = {                               # fewer words on slides that are not writ
             ('Plates of one lab drift apart with time.<br>Still rising after 13 weeks.', 'Plates of one lab drift apart within two weeks.<br>The jump past 13 weeks is lab 2&#8217;s autumn move (A13).'),
             ('Plates of one lab drift apart within two weeks.<br>The jump past 13 weeks is lab 2&#8217;s autumn move (A13).',
              f'Two plates from one batch differ by {DRIFT["same batch"]["median"]}; two weeks apart, {DRIFT["1 to 14 days"]["median"]}.<br>The jump past 13 weeks is lab 2&#8217;s autumn move (A13).'),
+            # the comparison as its ratio, not two raw medians (each has a wide middle half, drawn on the chart, where the values stay)
+            (f'Two plates from one batch differ by {DRIFT["same batch"]["median"]}; two weeks apart, {DRIFT["1 to 14 days"]["median"]}.<br>',
+             f'Two weeks apart, plates differ {DRIFT["1 to 14 days"]["ratio_to_same_batch"]:.1f}&#215; as much as in one batch.<br>'),
+            (f'Two weeks apart, two plates differ {DRIFT["1 to 14 days"]["ratio_to_same_batch"]:.1f}&#215; as much as inside one batch.<br>',
+             f'Two weeks apart, plates differ {DRIFT["1 to 14 days"]["ratio_to_same_batch"]:.1f}&#215; as much as in one batch.<br>'),      # a first wording that wrapped to three lines
             ('font-size: 42px; font-weight: 600;', 'font-size: 44px; font-weight: 600;'),
             ('font-size: 18px; line-height: 1.4; color: #666e72; flex-grow: 1;', 'font-size: 19px; line-height: 1.45; color: #666e72; flex-grow: 1;'),
             ('with the interquartile range. results/e1b-drift.</div>', 'with the interquartile range.</div>'),
@@ -883,7 +888,7 @@ def headlines(deck):
         'A9': 'The same drug looks less alike in another lab.',
         'A10': 'One brightfield image already names the lab.',
         'A11': f'The check flags rarely: {word[out] if out < 10 else out} of {n} batches.',
-        'A12': 'Stain brightness rose; the cell count did not.',
+        'A12': 'Stain brightness rose; cell count did not.',
         'A13': 'By its own count lab 2 was fine; beside other labs, it had moved.',
         'A14': 'On the map, labs agree a little more on the same drug.',
         'A15': 'Labs earn access by uploading; AI teams pay the most, by API.',

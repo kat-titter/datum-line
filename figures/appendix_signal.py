@@ -144,9 +144,11 @@ def a9():
     rows = [(f'RSL3, {SD["dose_um"]:g} &#181;M', K['own_lab']['RSL3'], K['other_labs']['RSL3'], INK),
             (f'{n_drugs} known drugs, 5 &#181;M, median', K['own_lab']['controls_median'], K['other_labs']['controls_median'], INK2),
             ('DMSO vs DMSO', K['own_lab']['dmso_noise'], K['other_labs']['dmso_noise'], MUTE)]
-    table = (f'<div style="display:grid; grid-template-columns:1fr 78px 92px; column-gap:10px; row-gap:5px; align-items:baseline;">'
-             + '<span></span>' + head('same lab') + head('other labs')
-             + ''.join(f'<span style="{SANS} font-size:15px; line-height:1.25; color:{INK};">{name}</span>{cell(f"{a:.2f}", col, 600)}{cell(f"{b:.2f}", col)}'
+    # the comparison itself, as a percent, beside the two values it comes from: how much less alike the same drug looks in another lab
+    less = lambda a, b: f'&#8722;{-percent_change(a, b)}%' if a > 0.05 else '&#8211;'      # DMSO against DMSO has nothing to lose
+    table = (f'<div style="display:grid; grid-template-columns:1fr 78px 92px 92px; column-gap:10px; row-gap:5px; align-items:baseline;">'
+             + '<span></span>' + head('same lab') + head('other labs') + head('change')
+             + ''.join(f'<span style="{SANS} font-size:15px; line-height:1.25; color:{INK};">{name}</span>{cell(f"{a:.2f}", col)}{cell(f"{b:.2f}", col)}{cell(less(a, b), col, 600)}'
                        for name, a, b, col in rows) + '</div>')
     box = lambda title, inner, delay, colour=MUTE, grow=1: (f'<div class="r" style="animation-delay:{delay:.2f}s; flex:none; {CARD} padding:8px 18px; display:flex; '
                                                     f'flex-direction:column; justify-content:center; gap:6px; min-height:0;">{label(title, colour)}{inner}</div>')
@@ -155,7 +157,6 @@ def a9():
   {top_line('A9', 'if asked whether it changes the answer', 'results/e16, e8, e10')}
   <div style="display:flex; gap:40px; align-items:baseline;">
     <h2 style="{H2} width:560px;">Same drug.<br><span style="color:{PINK};">Different answer.</span></h2>
-    <p style="{LEDE}">Darker = more alike.</p>
   </div>
   {formula}
   <div style="display:grid; grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr); gap:16px; flex-grow:1; min-height:0;">
@@ -282,14 +283,14 @@ def a14():
 
     def strip(key):
         """raw -> usual fix -> the map, the last in green."""
-        cells = [(E[key]['raw'], 'raw', MUTE), (E[key]['own'], 'usual fix', MUTE), (E[key]['field'], 'on the map', GREEN)]
+        # each way is its gain over the raw score, in percent: three raw scores side by side ask the reader to subtract, and each
+        # carries its own uncertainty; the scores themselves are in the line under the strip (half)
+        cells = [(E[key]['own'], 'usual fix', MUTE), (E[key]['field'], 'on the map', GREEN)]
         out = []
         for k, (v, name, colour) in enumerate(cells):
-            if k:
-                out.append(f'<span style="{SANS} font-size:26px; color:{MUTE}; padding-bottom:22px;">&#8594;</span>')      # AA (FAINT was 2.8:1)
             out.append(f'<div style="display:flex; flex-direction:column; gap:2px;"><span style="{SANS} font-size:40px; font-weight:700; letter-spacing:-0.03em; '
-                       f'line-height:1; color:{colour};">{v:.2f}</span><span style="{MONO} font-size:13px; color:{colour if k == 2 else MUTE};">{name}</span></div>')
-        return f'<div style="display:flex; align-items:flex-end; gap:14px;">{"".join(out)}</div>'
+                       f'line-height:1; color:{colour};">+{percent_change(E[key]["raw"], v)}%</span><span style="{MONO} font-size:13px; color:{colour if k == 1 else MUTE};">{name}</span></div>')
+        return f'<div style="display:flex; align-items:flex-end; gap:34px;">{"".join(out)}</div>'
 
     def waffle(better):
         cells = ''.join(f'<i style="display:block; width:14px; height:14px; border-radius:3px; background:{GREEN if k < better else GRID};"></i>' for k in range(n))
@@ -299,10 +300,15 @@ def a14():
         better = count(E[key]['field_better_than_own_in'])
         return (f'<div style="flex:1; display:flex; flex-direction:column; gap:14px;">'
                 f'<span style="{SANS} font-size:22px; font-weight:600; letter-spacing:-0.01em; color:{INK};">{question}</span>'
-                f'{strip(key)}<span style="{MONO} font-size:13px; color:{MUTE};">{scale}</span>'
+                f'{strip(key)}<span style="{MONO} font-size:13px; color:{MUTE};">over raw &#183; scores {E[key]["raw"]:.2f} raw, {E[key]["own"]:.2f} usual fix, {E[key]["field"]:.2f} map &#183; {scale}</span>'
                 f'{waffle(better)}'
-                f'<span style="display:flex; flex-direction:column; gap:2px;"><span style="{SANS} font-size:16px; color:{INK};"><b style="color:{GREEN};">{better} of {n} batches</b> higher on the map than with the usual fix</span>'
-                f'<span style="{MONO} font-size:13px; color:{MUTE};">than raw: {E[key]["field_better_in"]}</span></span></div>')
+                f'<span style="display:flex; flex-direction:column; gap:2px;"><span style="{SANS} font-size:16px; color:{INK};"><b style="color:{GREEN};">{ratio(E[key]["field_better_than_own_in"], "batches")}</b> higher on the map than with the usual fix</span>'
+                f'<span style="{MONO} font-size:13px; color:{MUTE};">than raw: {ratio(E[key]["field_better_in"])}</span></span></div>')
+
+    def change(m):
+        """Usual fix against the map, as a percent with the two scores behind it; 'unchanged' when they round to the same percent."""
+        pct = percent_change(m['own'], m['field'])
+        return f'{"+" if pct > 0 else "&#8722;"}{abs(pct)}% ({m["own"]:.2f} to {m["field"]:.2f})' if pct else f'unchanged ({m["field"]:.2f})'
 
     grid = [json.load(open(f)) for f in sorted(glob.glob('results/e12-field-normalization-*.json'))] + [e12]
     holds = lambda key: sum(count(v['every_batch'][key]['field_better_than_own_in']) > n / 2 for v in grid)
@@ -320,9 +326,9 @@ def a14():
   </div>
   <div class="r" style="animation-delay:0.2s; flex-grow:1; {FIGURE} padding:22px 28px; display:flex; align-items:center;">{figure}</div>
   <div style="display:flex; gap:16px; align-items:stretch;">
-    {card('Nothing lost', f'Right drug recognised: {E["matched"]["own"]:.2f} &#8594; {E["matched"]["field"]:.2f}<br>Matches its own past: {E["agree_own"]["own"]:.2f} &#8594; {E["agree_own"]["field"]:.2f}', 0.4, colour=GREEN)}
-    {card('Holds', f'Labs agree more: {holds("agree_field")} of {len(grid)} ways of checking<br>Drugs stay apart: {holds("margin")} of {len(grid)}', 0.5, colour=GREEN)}
-    {card('Not fixed yet &#183; drug strength', f'Varies batch to batch &#183; lower is better<br>raw {100 * cv["raw"]:.0f}% &#8594; usual fix {100 * cv["own"]:.0f}% &#8594; map {100 * cv["field"]:.0f}%: steadier than the usual fix, not yet as steady as raw', 0.6, colour=INK)}
+    {card('Nothing lost', f'Right drug recognised: {change(E["matched"])}<br>Matches its own past: {change(E["agree_own"])}', 0.4, colour=GREEN)}
+    {card('Holds', f'Labs agree more: {holds("agree_field")}/{len(grid)} ways of checking<br>Drugs stay apart: {holds("margin")}/{len(grid)}', 0.5, colour=GREEN)}
+    {card('Not fixed yet &#183; drug strength', f'Varies batch to batch &#183; lower is better<br>against raw: &#215;{cv["own"] / cv["raw"]:.1f} with the usual fix, &#215;{cv["field"] / cv["raw"]:.1f} on the map: steadier than the usual fix, not yet as steady as raw', 0.6, colour=INK)}
   </div>
   <div class="note" style="{NOTE}">usual fix: each batch set against its own &#8220;normal&#8221;, its untreated wells &#183; map: against every other lab&#8217;s &#183; {e12["n_plates"]:,} plates &#183; JUMP [7]</div>
 </div>"""
