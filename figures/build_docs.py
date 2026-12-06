@@ -25,6 +25,17 @@ pos = json.load(open(f'{R}/e2-plate-position-1053600681.json'))
 dr = json.load(open(f'{R}/e1b-drift-source_2.json'))
 e8 = json.load(open(f'{R}/e8-redteam.json'))['all_features']
 e12 = json.load(open(f'{R}/e12-field-normalization.json'))
+# 5 Dec 2026, the bridge (deck 06a, 06b): the lab named from aligned controls (e20) and a model's lift on a lab it never saw (e21)
+FRAME_K, SQUARES_K = "field's frame", "control: field's frame, squares added"
+E20 = {k: v['balanced_accuracy'] for k, v in json.load(open(f'{R}/e20-alignment-by-labs.json'))['named']['balanced_accuracy'].items()}
+E20_CHANCE = json.load(open(f'{R}/e20-alignment-by-labs.json'))['named']['chance']
+E21 = json.load(open(f'{R}/e21-auc-lift.json')); E21_LR = E21['all compounds']['name the compound']['logistic regression']
+LIFT = E21_LR['lift_over_as_measured']
+BRIDGE = (f'Aligned this way, labs look alike: a classifier names the lab from held-out DMSO wells {E20[FRAME_K] * 100:.1f}% of the time, against '
+          f'{E20["as measured"] * 100:.1f}% as measured and {E20_CHANCE * 100:.1f}% chance; given each component&#8217;s square too it reaches '
+          f'{E20[SQUARES_K] * 100:.1f}%, so the centre aligns and the spread does not (results/e20). A model trained on ten labs names the '
+          f'compound in the eleventh {LIFT["mean"] * 100:.1f} AUC points better aligned ({LIFT["ci95"][0] * 100:.1f} to {LIFT["ci95"][1] * 100:.1f}, 95%), '
+          f'higher in {LIFT["labs_higher"]} labs (results/e21).')
 e13 = json.load(open(f'{R}/e13-baseline-density.json'))
 GRID = [json.load(open(f)) for f in sorted(__import__('glob').glob(f'{R}/e12-field-normalization-*.json'))]
 LB = json.load(open(f'{R}/e14-leaderboard.json'))
@@ -302,7 +313,7 @@ w = swap(w, '<p><b>Why correction is not the answer.</b>',
          f'with every other lab rises from {BETWEEN["raw"]:.2f} to {BETWEEN["field"]:.2f}, in {BETWEEN["field_better_in"]} batches; the margin over the wrong compound '
          f'rises in {MARGIN["field_better_in"]}, so the map does not make every compound look alike. Normalised to the batch&#8217;s own controls, the usual practice, agreement is '
          f'{BETWEEN[USUAL]:.2f}, and the frame is above that in {BETWEEN["field_better_than_own_in"]} batches. The gain is between labs: agreement with a lab&#8217;s own first batch is unchanged ({SELF["raw"]:.2f}, {SELF["field"]:.2f}) and the '
-         f'spread of effect size between batches of a lab is {CV["raw"]:.2f} as measured, {CV["own"]:.2f} on own controls and {CV["field"]:.2f} in the frame (results/e12).</p>\n'
+         f'spread of effect size between batches of a lab is {CV["raw"]:.2f} as measured, {CV["own"]:.2f} on own controls and {CV["field"]:.2f} in the frame (results/e12). {BRIDGE}</p>\n'
          f'<p><b>Density.</b> Two references built from one lab each sit {REF_1["mean"]:.1f} within-plate spreads apart; from {REF_LABS} labs each, {REF_N["mean"]:.1f}, '
          f'close to one over root n. A lab&#8217;s own baseline settles by eight plates ({PLATES_1["mean"]:.2f} to {PLATES_8["mean"]:.2f}). The reference is what '
          f'tightens with every lab that joins (results/e13).</p>\n'
@@ -548,7 +559,7 @@ v = product_vision(v0)
 def data_fit(head):
     """docs/data-fit.html: the second use of the map, for a model team choosing data. A method note, not a result: every figure is
     an illustration computed here from the stated formula, and no model has been trained. It ranks nothing: the answer is per
-    model and task, and "buy neither" and "unresolved" are answers. The only measured numbers are the map's own (results/e12).
+    model and task, and "buy neither" and "unresolved" are answers. The only measured numbers are the map's own (results/e12, e20, e21).
     Written whole, in the documents' masthead and style (the roadmap's head)."""
     import math
     BASE, ARM = 0.70, 10                                    # the examples' baseline AUC and the spend on each assay, $k
@@ -664,7 +675,10 @@ def data_fit(head):
                   f'Aligned on DMSO control wells alone, a lab&#8217;s known drugs agree {percent_change(a12["raw"], a12["field"])}% more with every other lab&#8217;s '
                   f'({a12["raw"]:.3f} as measured, {a12["field"]:.3f} on the map; 1 = the same answer), higher in {ratio(a12["field_better_in"], "batches")}; the margin over the wrong compound '
                   f'grows {percent_change(m12["raw"], m12["field"])}% ({m12["raw"]:.3f} to {m12["field"]:.3f}), in {ratio(m12["field_better_in"])}. A modest gain, on {e12["n_plates"]:,} public plates from {e12["n_labs"]} labs (results/e12).'],
-                 ['lift for a model', '<span class="pend">not measured</span>', 'No model has been trained on the map&#8217;s data for this comparison.'],
+                 ['lift for a model, between labs', 'measured',
+                  f'A model trained on ten labs names the compound in the eleventh {LIFT["mean"] * 100:.1f} AUC points better on the map ({E21_LR["auc"]["as measured"]:.3f} to '
+                  f'{E21_LR["auc"][FRAME_K]:.3f}; 95% interval {LIFT["ci95"][0] * 100:.1f} to {LIFT["ci95"][1] * 100:.1f}), higher in {LIFT["labs_higher"]} labs; '
+                  f'{E21_LR["labs_at_0.99_or_more_in_every_arm"]} labs were already near the ceiling. Known positive controls, one assay (results/e21).'],
                  ['between assays', '<span class="pend">not measured</span>',
                   'It needs the same cells read by two assays. That is the first cross-assay pilot, a milestone of the <a href="../#09">deck&#8217;s plan</a>.']])
         + '<h2>Assumptions and limits</h2>\n<ul class="lim">\n'
