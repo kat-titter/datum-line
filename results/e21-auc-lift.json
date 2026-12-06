@@ -1,0 +1,2022 @@
+{
+ "settings": {
+  "k": 200,
+  "shrink": 0.2,
+  "seed": 0,
+  "draws_per_m": 6,
+  "pair_seeds": 3,
+  "pairs_per_seed": 6000000,
+  "bootstrap_resamples": 10000,
+  "compounds": [
+   "AMG900",
+   "FK-866",
+   "LY2109761",
+   "NVS-PAK1-1",
+   "TC-S-7004",
+   "dexamethasone",
+   "quinidine"
+  ],
+  "label_shuffles_per_lab": 20,
+  "label_shuffle_seed": "[seed, index of the held-out lab, 99, shuffle]",
+  "batches_left_out_for_failed_positive_controls": 4
+ },
+ "n_labs": 11,
+ "n_wells": 57470,
+ "n_plates": 1764,
+ "wells_by_lab": {
+  "source_1": 2848,
+  "source_10": 5734,
+  "source_11": 4599,
+  "source_15": 4065,
+  "source_2": 5828,
+  "source_3": 4815,
+  "source_5": 5516,
+  "source_6": 5857,
+  "source_7": 3240,
+  "source_8": 5464,
+  "source_9": 9504
+ },
+ "wells_by_compound": {
+  "AMG900": 8446,
+  "FK-866": 8430,
+  "LY2109761": 6861,
+  "NVS-PAK1-1": 8440,
+  "TC-S-7004": 8420,
+  "dexamethasone": 8435,
+  "quinidine": 8438
+ },
+ "compounds_a_lab_never_ran": {
+  "source_9": [
+   "LY2109761"
+  ]
+ },
+ "chance": 0.5,
+ "all compounds": {
+  "name the compound": {
+   "control: training labels shuffled": {
+    "auc": 0.4969,
+    "ci95": [
+     0.4912,
+     0.5022
+    ],
+    "labs_above_one_half": "5 of 11",
+    "draws_per_lab": 20,
+    "by_held_out_lab": {
+     "source_1": 0.5006,
+     "source_10": 0.496,
+     "source_11": 0.4948,
+     "source_15": 0.4826,
+     "source_2": 0.5025,
+     "source_3": 0.5128,
+     "source_5": 0.501,
+     "source_6": 0.4907,
+     "source_7": 0.4979,
+     "source_8": 0.4794,
+     "source_9": 0.5078
+    }
+   },
+   "logistic regression": {
+    "auc": {
+     "as measured": 0.9592,
+     "own controls": 0.9625,
+     "field's frame": 0.9742
+    },
+    "lift_over_as_measured": {
+     "mean": 0.015,
+     "ci95": [
+      0.0042,
+      0.0277
+     ],
+     "labs_higher": "11 of 11"
+    },
+    "lift_over_own_controls": {
+     "mean": 0.0118,
+     "ci95": [
+      0.0021,
+      0.0238
+     ],
+     "labs_higher": "10 of 11"
+    },
+    "own_controls_over_as_measured": {
+     "mean": 0.0033,
+     "ci95": [
+      -0.0019,
+      0.0093
+     ],
+     "labs_higher": "5 of 11"
+    },
+    "train_plates": 1604,
+    "labs_at_0.99_or_more_in_every_arm": "6 of 11",
+    "by_held_out_lab": {
+     "source_1": {
+      "as measured": 0.93,
+      "own controls": 0.9278,
+      "field's frame": 0.9421
+     },
+     "source_10": {
+      "as measured": 0.9916,
+      "own controls": 0.9903,
+      "field's frame": 0.9932
+     },
+     "source_11": {
+      "as measured": 0.9072,
+      "own controls": 0.9288,
+      "field's frame": 0.9193
+     },
+     "source_15": {
+      "as measured": 0.9324,
+      "own controls": 0.922,
+      "field's frame": 0.9732
+     },
+     "source_2": {
+      "as measured": 0.9964,
+      "own controls": 0.9971,
+      "field's frame": 0.9977
+     },
+     "source_3": {
+      "as measured": 0.9942,
+      "own controls": 0.9921,
+      "field's frame": 0.996
+     },
+     "source_5": {
+      "as measured": 0.998,
+      "own controls": 0.9962,
+      "field's frame": 0.9981
+     },
+     "source_6": {
+      "as measured": 0.9982,
+      "own controls": 0.9981,
+      "field's frame": 0.9989
+     },
+     "source_7": {
+      "as measured": 0.8602,
+      "own controls": 0.8778,
+      "field's frame": 0.9222
+     },
+     "source_8": {
+      "as measured": 0.9996,
+      "own controls": 0.9997,
+      "field's frame": 0.9997
+     },
+     "source_9": {
+      "as measured": 0.9436,
+      "own controls": 0.9572,
+      "field's frame": 0.9763
+     }
+    },
+    "by_training_labs": {
+     "1": {
+      "auc": {
+       "as measured": 0.87,
+       "own controls": 0.8621,
+       "field's frame": 0.893
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0229,
+       "ci95": [
+        0.0134,
+        0.0365
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0309,
+       "ci95": [
+        0.0185,
+        0.0414
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": -0.008,
+       "ci95": [
+        -0.0203,
+        0.006
+       ],
+       "labs_higher": "3 of 11"
+      },
+      "train_plates": 175,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "2": {
+      "auc": {
+       "as measured": 0.9133,
+       "own controls": 0.9086,
+       "field's frame": 0.9367
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0234,
+       "ci95": [
+        0.0123,
+        0.0368
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0281,
+       "ci95": [
+        0.0169,
+        0.0405
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": -0.0047,
+       "ci95": [
+        -0.0164,
+        0.0076
+       ],
+       "labs_higher": "3 of 11"
+      },
+      "train_plates": 304,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "3": {
+      "auc": {
+       "as measured": 0.9254,
+       "own controls": 0.9297,
+       "field's frame": 0.9533
+      },
+      "lift_over_as_measured": {
+       "mean": 0.028,
+       "ci95": [
+        0.0131,
+        0.045
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0236,
+       "ci95": [
+        0.0102,
+        0.0394
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0044,
+       "ci95": [
+        -0.0013,
+        0.0098
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 484,
+      "labs_at_0.99_or_more_in_every_arm": "2 of 11"
+     },
+     "4": {
+      "auc": {
+       "as measured": 0.9393,
+       "own controls": 0.9477,
+       "field's frame": 0.9629
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0236,
+       "ci95": [
+        0.0076,
+        0.0437
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0152,
+       "ci95": [
+        0.0051,
+        0.0262
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0084,
+       "ci95": [
+        -0.0008,
+        0.0207
+       ],
+       "labs_higher": "7 of 11"
+      },
+      "train_plates": 639,
+      "labs_at_0.99_or_more_in_every_arm": "2 of 11"
+     },
+     "5": {
+      "auc": {
+       "as measured": 0.9459,
+       "own controls": 0.9493,
+       "field's frame": 0.9661
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0202,
+       "ci95": [
+        0.008,
+        0.0347
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0168,
+       "ci95": [
+        0.0052,
+        0.0303
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0034,
+       "ci95": [
+        -0.0029,
+        0.0098
+       ],
+       "labs_higher": "7 of 11"
+      },
+      "train_plates": 793,
+      "labs_at_0.99_or_more_in_every_arm": "2 of 11"
+     },
+     "6": {
+      "auc": {
+       "as measured": 0.947,
+       "own controls": 0.9518,
+       "field's frame": 0.9672
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0202,
+       "ci95": [
+        0.007,
+        0.0366
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0155,
+       "ci95": [
+        0.005,
+        0.0277
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0047,
+       "ci95": [
+        -0.0034,
+        0.0132
+       ],
+       "labs_higher": "7 of 11"
+      },
+      "train_plates": 944,
+      "labs_at_0.99_or_more_in_every_arm": "4 of 11"
+     },
+     "7": {
+      "auc": {
+       "as measured": 0.9501,
+       "own controls": 0.9544,
+       "field's frame": 0.9691
+      },
+      "lift_over_as_measured": {
+       "mean": 0.019,
+       "ci95": [
+        0.0056,
+        0.0351
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0148,
+       "ci95": [
+        0.0025,
+        0.0293
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0042,
+       "ci95": [
+        -0.0018,
+        0.0118
+       ],
+       "labs_higher": "6 of 11"
+      },
+      "train_plates": 1127,
+      "labs_at_0.99_or_more_in_every_arm": "4 of 11"
+     },
+     "8": {
+      "auc": {
+       "as measured": 0.9555,
+       "own controls": 0.9599,
+       "field's frame": 0.9738
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0182,
+       "ci95": [
+        0.0047,
+        0.035
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0138,
+       "ci95": [
+        0.0025,
+        0.0275
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0044,
+       "ci95": [
+        -0.0011,
+        0.0111
+       ],
+       "labs_higher": "6 of 11"
+      },
+      "train_plates": 1293,
+      "labs_at_0.99_or_more_in_every_arm": "4 of 11"
+     },
+     "9": {
+      "auc": {
+       "as measured": 0.9585,
+       "own controls": 0.9615,
+       "field's frame": 0.974
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0154,
+       "ci95": [
+        0.0044,
+        0.0291
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0125,
+       "ci95": [
+        0.002,
+        0.0247
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.003,
+       "ci95": [
+        -0.0016,
+        0.0082
+       ],
+       "labs_higher": "5 of 11"
+      },
+      "train_plates": 1436,
+      "labs_at_0.99_or_more_in_every_arm": "5 of 11"
+     },
+     "10": {
+      "auc": {
+       "as measured": 0.9592,
+       "own controls": 0.9625,
+       "field's frame": 0.9742
+      },
+      "lift_over_as_measured": {
+       "mean": 0.015,
+       "ci95": [
+        0.0047,
+        0.0278
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0118,
+       "ci95": [
+        0.002,
+        0.0237
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0033,
+       "ci95": [
+        -0.0019,
+        0.0091
+       ],
+       "labs_higher": "5 of 11"
+      },
+      "train_plates": 1604,
+      "labs_at_0.99_or_more_in_every_arm": "6 of 11"
+     }
+    }
+   },
+   "nearest centroid": {
+    "auc": {
+     "as measured": 0.8693,
+     "own controls": 0.8784,
+     "field's frame": 0.8904
+    },
+    "lift_over_as_measured": {
+     "mean": 0.021,
+     "ci95": [
+      0.0149,
+      0.0281
+     ],
+     "labs_higher": "11 of 11"
+    },
+    "lift_over_own_controls": {
+     "mean": 0.0119,
+     "ci95": [
+      0.0067,
+      0.0178
+     ],
+     "labs_higher": "10 of 11"
+    },
+    "own_controls_over_as_measured": {
+     "mean": 0.0091,
+     "ci95": [
+      0.0038,
+      0.0149
+     ],
+     "labs_higher": "8 of 11"
+    },
+    "train_plates": 1604,
+    "labs_at_0.99_or_more_in_every_arm": "0 of 11",
+    "by_held_out_lab": {
+     "source_1": {
+      "as measured": 0.7977,
+      "own controls": 0.7948,
+      "field's frame": 0.8086
+     },
+     "source_10": {
+      "as measured": 0.8711,
+      "own controls": 0.8734,
+      "field's frame": 0.8971
+     },
+     "source_11": {
+      "as measured": 0.8316,
+      "own controls": 0.8455,
+      "field's frame": 0.8513
+     },
+     "source_15": {
+      "as measured": 0.8319,
+      "own controls": 0.8474,
+      "field's frame": 0.8603
+     },
+     "source_2": {
+      "as measured": 0.8859,
+      "own controls": 0.8995,
+      "field's frame": 0.9011
+     },
+     "source_3": {
+      "as measured": 0.9093,
+      "own controls": 0.9076,
+      "field's frame": 0.918
+     },
+     "source_5": {
+      "as measured": 0.8848,
+      "own controls": 0.9149,
+      "field's frame": 0.9146
+     },
+     "source_6": {
+      "as measured": 0.8584,
+      "own controls": 0.8662,
+      "field's frame": 0.8696
+     },
+     "source_7": {
+      "as measured": 0.8812,
+      "own controls": 0.8963,
+      "field's frame": 0.9283
+     },
+     "source_8": {
+      "as measured": 0.9267,
+      "own controls": 0.9347,
+      "field's frame": 0.9513
+     },
+     "source_9": {
+      "as measured": 0.8842,
+      "own controls": 0.8827,
+      "field's frame": 0.8938
+     }
+    },
+    "by_training_labs": {
+     "1": {
+      "auc": {
+       "as measured": 0.8485,
+       "own controls": 0.8566,
+       "field's frame": 0.8673
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0188,
+       "ci95": [
+        0.0144,
+        0.0235
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0107,
+       "ci95": [
+        0.0068,
+        0.0148
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0081,
+       "ci95": [
+        0.0038,
+        0.0129
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "train_plates": 175,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "2": {
+      "auc": {
+       "as measured": 0.8559,
+       "own controls": 0.8663,
+       "field's frame": 0.8801
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0242,
+       "ci95": [
+        0.017,
+        0.0317
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0138,
+       "ci95": [
+        0.0073,
+        0.0201
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0104,
+       "ci95": [
+        0.0056,
+        0.0152
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "train_plates": 304,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "3": {
+      "auc": {
+       "as measured": 0.8634,
+       "own controls": 0.8726,
+       "field's frame": 0.8849
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0215,
+       "ci95": [
+        0.0158,
+        0.0272
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0123,
+       "ci95": [
+        0.0069,
+        0.0182
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0092,
+       "ci95": [
+        0.0041,
+        0.0149
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "train_plates": 484,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "4": {
+      "auc": {
+       "as measured": 0.8667,
+       "own controls": 0.8757,
+       "field's frame": 0.8877
+      },
+      "lift_over_as_measured": {
+       "mean": 0.021,
+       "ci95": [
+        0.0159,
+        0.0264
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.012,
+       "ci95": [
+        0.0076,
+        0.0167
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.009,
+       "ci95": [
+        0.0044,
+        0.0144
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "train_plates": 639,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "5": {
+      "auc": {
+       "as measured": 0.8684,
+       "own controls": 0.8777,
+       "field's frame": 0.8894
+      },
+      "lift_over_as_measured": {
+       "mean": 0.021,
+       "ci95": [
+        0.0152,
+        0.0276
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0117,
+       "ci95": [
+        0.0071,
+        0.0167
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0093,
+       "ci95": [
+        0.0041,
+        0.015
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 793,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "6": {
+      "auc": {
+       "as measured": 0.8692,
+       "own controls": 0.8785,
+       "field's frame": 0.8898
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0206,
+       "ci95": [
+        0.0151,
+        0.0265
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0113,
+       "ci95": [
+        0.0062,
+        0.0165
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0093,
+       "ci95": [
+        0.0047,
+        0.0147
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 944,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "7": {
+      "auc": {
+       "as measured": 0.8686,
+       "own controls": 0.8782,
+       "field's frame": 0.8899
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0213,
+       "ci95": [
+        0.0157,
+        0.028
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0118,
+       "ci95": [
+        0.0065,
+        0.0174
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0095,
+       "ci95": [
+        0.0043,
+        0.0153
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "train_plates": 1127,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "8": {
+      "auc": {
+       "as measured": 0.8692,
+       "own controls": 0.8784,
+       "field's frame": 0.8902
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0211,
+       "ci95": [
+        0.0147,
+        0.0284
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0119,
+       "ci95": [
+        0.0069,
+        0.0177
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0092,
+       "ci95": [
+        0.0039,
+        0.0151
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 1293,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "9": {
+      "auc": {
+       "as measured": 0.8687,
+       "own controls": 0.8779,
+       "field's frame": 0.8899
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0212,
+       "ci95": [
+        0.015,
+        0.0283
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.012,
+       "ci95": [
+        0.0067,
+        0.0179
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0092,
+       "ci95": [
+        0.004,
+        0.015
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 1436,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "10": {
+      "auc": {
+       "as measured": 0.8693,
+       "own controls": 0.8784,
+       "field's frame": 0.8904
+      },
+      "lift_over_as_measured": {
+       "mean": 0.021,
+       "ci95": [
+        0.0148,
+        0.0282
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0119,
+       "ci95": [
+        0.0068,
+        0.0176
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0091,
+       "ci95": [
+        0.0037,
+        0.0148
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 1604,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     }
+    }
+   }
+  },
+  "same or different": {
+   "control: held-out labels shuffled": {
+    "auc": 0.5043,
+    "ci95": [
+     0.4997,
+     0.511
+    ],
+    "labs_above_one_half": "7 of 11",
+    "draws_per_lab": 3,
+    "by_held_out_lab": {
+     "source_1": 0.4996,
+     "source_10": 0.5045,
+     "source_11": 0.5014,
+     "source_15": 0.5026,
+     "source_2": 0.506,
+     "source_3": 0.4953,
+     "source_5": 0.4972,
+     "source_6": 0.5046,
+     "source_7": 0.4978,
+     "source_8": 0.5034,
+     "source_9": 0.5346
+    }
+   },
+   "cosine of two wells": {
+    "auc": {
+     "as measured": 0.7989,
+     "own controls": 0.817,
+     "field's frame": 0.8266
+    },
+    "lift_over_as_measured": {
+     "mean": 0.0277,
+     "ci95": [
+      0.0211,
+      0.0356
+     ],
+     "labs_higher": "11 of 11"
+    },
+    "lift_over_own_controls": {
+     "mean": 0.0097,
+     "ci95": [
+      0.0045,
+      0.0168
+     ],
+     "labs_higher": "10 of 11"
+    },
+    "own_controls_over_as_measured": {
+     "mean": 0.0181,
+     "ci95": [
+      0.0132,
+      0.0236
+     ],
+     "labs_higher": "11 of 11"
+    },
+    "train_plates": 1604,
+    "labs_at_0.99_or_more_in_every_arm": "0 of 11",
+    "by_held_out_lab": {
+     "source_1": {
+      "as measured": 0.7594,
+      "own controls": 0.7624,
+      "field's frame": 0.7693
+     },
+     "source_10": {
+      "as measured": 0.7997,
+      "own controls": 0.8183,
+      "field's frame": 0.8346
+     },
+     "source_11": {
+      "as measured": 0.7874,
+      "own controls": 0.8036,
+      "field's frame": 0.8093
+     },
+     "source_15": {
+      "as measured": 0.7793,
+      "own controls": 0.7901,
+      "field's frame": 0.8009
+     },
+     "source_2": {
+      "as measured": 0.8135,
+      "own controls": 0.8417,
+      "field's frame": 0.8421
+     },
+     "source_3": {
+      "as measured": 0.8343,
+      "own controls": 0.8478,
+      "field's frame": 0.8547
+     },
+     "source_5": {
+      "as measured": 0.8201,
+      "own controls": 0.8429,
+      "field's frame": 0.8463
+     },
+     "source_6": {
+      "as measured": 0.8152,
+      "own controls": 0.833,
+      "field's frame": 0.8319
+     },
+     "source_7": {
+      "as measured": 0.7738,
+      "own controls": 0.789,
+      "field's frame": 0.8288
+     },
+     "source_8": {
+      "as measured": 0.8195,
+      "own controls": 0.858,
+      "field's frame": 0.8644
+     },
+     "source_9": {
+      "as measured": 0.7859,
+      "own controls": 0.8,
+      "field's frame": 0.8107
+     }
+    }
+   }
+  }
+ },
+ "without AMG900": {
+  "name the compound": {
+   "control: training labels shuffled": {
+    "auc": 0.5103,
+    "ci95": [
+     0.5004,
+     0.5204
+    ],
+    "labs_above_one_half": "8 of 11",
+    "draws_per_lab": 20,
+    "by_held_out_lab": {
+     "source_1": 0.5105,
+     "source_10": 0.5052,
+     "source_11": 0.5212,
+     "source_15": 0.4814,
+     "source_2": 0.4895,
+     "source_3": 0.5321,
+     "source_5": 0.5155,
+     "source_6": 0.5363,
+     "source_7": 0.4956,
+     "source_8": 0.5024,
+     "source_9": 0.5239
+    }
+   },
+   "logistic regression": {
+    "auc": {
+     "as measured": 0.9479,
+     "own controls": 0.9527,
+     "field's frame": 0.9675
+    },
+    "lift_over_as_measured": {
+     "mean": 0.0196,
+     "ci95": [
+      0.0057,
+      0.0357
+     ],
+     "labs_higher": "11 of 11"
+    },
+    "lift_over_own_controls": {
+     "mean": 0.0148,
+     "ci95": [
+      0.0029,
+      0.0283
+     ],
+     "labs_higher": "9 of 11"
+    },
+    "own_controls_over_as_measured": {
+     "mean": 0.0048,
+     "ci95": [
+      -0.0015,
+      0.0125
+     ],
+     "labs_higher": "6 of 11"
+    },
+    "train_plates": 1604,
+    "labs_at_0.99_or_more_in_every_arm": "4 of 11",
+    "by_held_out_lab": {
+     "source_1": {
+      "as measured": 0.9199,
+      "own controls": 0.9119,
+      "field's frame": 0.9358
+     },
+     "source_10": {
+      "as measured": 0.9893,
+      "own controls": 0.9864,
+      "field's frame": 0.9904
+     },
+     "source_11": {
+      "as measured": 0.8765,
+      "own controls": 0.9022,
+      "field's frame": 0.8866
+     },
+     "source_15": {
+      "as measured": 0.9111,
+      "own controls": 0.924,
+      "field's frame": 0.971
+     },
+     "source_2": {
+      "as measured": 0.9967,
+      "own controls": 0.9972,
+      "field's frame": 0.998
+     },
+     "source_3": {
+      "as measured": 0.9925,
+      "own controls": 0.9891,
+      "field's frame": 0.9949
+     },
+     "source_5": {
+      "as measured": 0.9971,
+      "own controls": 0.9943,
+      "field's frame": 0.9977
+     },
+     "source_6": {
+      "as measured": 0.9976,
+      "own controls": 0.9972,
+      "field's frame": 0.9985
+     },
+     "source_7": {
+      "as measured": 0.8433,
+      "own controls": 0.8442,
+      "field's frame": 0.901
+     },
+     "source_8": {
+      "as measured": 0.9994,
+      "own controls": 0.9996,
+      "field's frame": 0.9996
+     },
+     "source_9": {
+      "as measured": 0.904,
+      "own controls": 0.9341,
+      "field's frame": 0.9692
+     }
+    },
+    "by_training_labs": {
+     "1": {
+      "auc": {
+       "as measured": 0.8612,
+       "own controls": 0.8537,
+       "field's frame": 0.8931
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0319,
+       "ci95": [
+        0.0205,
+        0.044
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0394,
+       "ci95": [
+        0.0244,
+        0.0555
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": -0.0075,
+       "ci95": [
+        -0.0223,
+        0.0066
+       ],
+       "labs_higher": "5 of 11"
+      },
+      "train_plates": 175,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "2": {
+      "auc": {
+       "as measured": 0.8908,
+       "own controls": 0.8899,
+       "field's frame": 0.9215
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0307,
+       "ci95": [
+        0.016,
+        0.0469
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0316,
+       "ci95": [
+        0.0189,
+        0.0448
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": -0.0009,
+       "ci95": [
+        -0.0121,
+        0.0111
+       ],
+       "labs_higher": "5 of 11"
+      },
+      "train_plates": 304,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "3": {
+      "auc": {
+       "as measured": 0.9069,
+       "own controls": 0.9173,
+       "field's frame": 0.9415
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0345,
+       "ci95": [
+        0.0168,
+        0.0538
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0242,
+       "ci95": [
+        0.0114,
+        0.0385
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0103,
+       "ci95": [
+        0.001,
+        0.02
+       ],
+       "labs_higher": "7 of 11"
+      },
+      "train_plates": 484,
+      "labs_at_0.99_or_more_in_every_arm": "1 of 11"
+     },
+     "4": {
+      "auc": {
+       "as measured": 0.9236,
+       "own controls": 0.9323,
+       "field's frame": 0.9521
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0284,
+       "ci95": [
+        0.0103,
+        0.0491
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0198,
+       "ci95": [
+        0.0084,
+        0.0319
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0087,
+       "ci95": [
+        -0.0017,
+        0.0199
+       ],
+       "labs_higher": "7 of 11"
+      },
+      "train_plates": 639,
+      "labs_at_0.99_or_more_in_every_arm": "1 of 11"
+     },
+     "5": {
+      "auc": {
+       "as measured": 0.9298,
+       "own controls": 0.9364,
+       "field's frame": 0.9581
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0283,
+       "ci95": [
+        0.0108,
+        0.0477
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0217,
+       "ci95": [
+        0.0077,
+        0.0375
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0066,
+       "ci95": [
+        -0.0011,
+        0.0143
+       ],
+       "labs_higher": "7 of 11"
+      },
+      "train_plates": 793,
+      "labs_at_0.99_or_more_in_every_arm": "2 of 11"
+     },
+     "6": {
+      "auc": {
+       "as measured": 0.9338,
+       "own controls": 0.9417,
+       "field's frame": 0.9597
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0259,
+       "ci95": [
+        0.0091,
+        0.0445
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.018,
+       "ci95": [
+        0.0057,
+        0.0308
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0079,
+       "ci95": [
+        -0.0009,
+        0.0168
+       ],
+       "labs_higher": "7 of 11"
+      },
+      "train_plates": 944,
+      "labs_at_0.99_or_more_in_every_arm": "4 of 11"
+     },
+     "7": {
+      "auc": {
+       "as measured": 0.9377,
+       "own controls": 0.9451,
+       "field's frame": 0.9617
+      },
+      "lift_over_as_measured": {
+       "mean": 0.024,
+       "ci95": [
+        0.0072,
+        0.0438
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0166,
+       "ci95": [
+        0.0036,
+        0.0305
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0074,
+       "ci95": [
+        0.0001,
+        0.0157
+       ],
+       "labs_higher": "6 of 11"
+      },
+      "train_plates": 1127,
+      "labs_at_0.99_or_more_in_every_arm": "4 of 11"
+     },
+     "8": {
+      "auc": {
+       "as measured": 0.9428,
+       "own controls": 0.9495,
+       "field's frame": 0.9676
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0248,
+       "ci95": [
+        0.0066,
+        0.0468
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0181,
+       "ci95": [
+        0.0042,
+        0.0343
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0067,
+       "ci95": [
+        -0.0001,
+        0.0141
+       ],
+       "labs_higher": "6 of 11"
+      },
+      "train_plates": 1293,
+      "labs_at_0.99_or_more_in_every_arm": "4 of 11"
+     },
+     "9": {
+      "auc": {
+       "as measured": 0.9464,
+       "own controls": 0.9507,
+       "field's frame": 0.9674
+      },
+      "lift_over_as_measured": {
+       "mean": 0.021,
+       "ci95": [
+        0.006,
+        0.0375
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0167,
+       "ci95": [
+        0.0036,
+        0.0321
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0043,
+       "ci95": [
+        -0.001,
+        0.0105
+       ],
+       "labs_higher": "6 of 11"
+      },
+      "train_plates": 1436,
+      "labs_at_0.99_or_more_in_every_arm": "4 of 11"
+     },
+     "10": {
+      "auc": {
+       "as measured": 0.9479,
+       "own controls": 0.9527,
+       "field's frame": 0.9675
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0196,
+       "ci95": [
+        0.0061,
+        0.0358
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0148,
+       "ci95": [
+        0.0028,
+        0.0283
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0048,
+       "ci95": [
+        -0.0016,
+        0.0123
+       ],
+       "labs_higher": "6 of 11"
+      },
+      "train_plates": 1604,
+      "labs_at_0.99_or_more_in_every_arm": "4 of 11"
+     }
+    }
+   },
+   "nearest centroid": {
+    "auc": {
+     "as measured": 0.8342,
+     "own controls": 0.845,
+     "field's frame": 0.8597
+    },
+    "lift_over_as_measured": {
+     "mean": 0.0255,
+     "ci95": [
+      0.0169,
+      0.0349
+     ],
+     "labs_higher": "11 of 11"
+    },
+    "lift_over_own_controls": {
+     "mean": 0.0147,
+     "ci95": [
+      0.0085,
+      0.0217
+     ],
+     "labs_higher": "11 of 11"
+    },
+    "own_controls_over_as_measured": {
+     "mean": 0.0107,
+     "ci95": [
+      0.0034,
+      0.0184
+     ],
+     "labs_higher": "8 of 11"
+    },
+    "train_plates": 1604,
+    "labs_at_0.99_or_more_in_every_arm": "0 of 11",
+    "by_held_out_lab": {
+     "source_1": {
+      "as measured": 0.7692,
+      "own controls": 0.7629,
+      "field's frame": 0.78
+     },
+     "source_10": {
+      "as measured": 0.8248,
+      "own controls": 0.8266,
+      "field's frame": 0.8572
+     },
+     "source_11": {
+      "as measured": 0.8006,
+      "own controls": 0.8181,
+      "field's frame": 0.8271
+     },
+     "source_15": {
+      "as measured": 0.7836,
+      "own controls": 0.8047,
+      "field's frame": 0.8179
+     },
+     "source_2": {
+      "as measured": 0.8435,
+      "own controls": 0.8608,
+      "field's frame": 0.8631
+     },
+     "source_3": {
+      "as measured": 0.8821,
+      "own controls": 0.8781,
+      "field's frame": 0.8923
+     },
+     "source_5": {
+      "as measured": 0.8478,
+      "own controls": 0.885,
+      "field's frame": 0.8853
+     },
+     "source_6": {
+      "as measured": 0.8345,
+      "own controls": 0.8402,
+      "field's frame": 0.8442
+     },
+     "source_7": {
+      "as measured": 0.8426,
+      "own controls": 0.8635,
+      "field's frame": 0.9021
+     },
+     "source_8": {
+      "as measured": 0.8997,
+      "own controls": 0.9104,
+      "field's frame": 0.9322
+     },
+     "source_9": {
+      "as measured": 0.8483,
+      "own controls": 0.8447,
+      "field's frame": 0.8555
+     }
+    },
+    "by_training_labs": {
+     "1": {
+      "auc": {
+       "as measured": 0.8115,
+       "own controls": 0.8193,
+       "field's frame": 0.8316
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0201,
+       "ci95": [
+        0.0137,
+        0.0264
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0123,
+       "ci95": [
+        0.0077,
+        0.0175
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0077,
+       "ci95": [
+        0.0019,
+        0.0139
+       ],
+       "labs_higher": "9 of 11"
+      },
+      "train_plates": 175,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "2": {
+      "auc": {
+       "as measured": 0.8218,
+       "own controls": 0.8307,
+       "field's frame": 0.8473
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0255,
+       "ci95": [
+        0.0166,
+        0.035
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0166,
+       "ci95": [
+        0.0093,
+        0.024
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0089,
+       "ci95": [
+        0.0024,
+        0.0154
+       ],
+       "labs_higher": "7 of 11"
+      },
+      "train_plates": 304,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "3": {
+      "auc": {
+       "as measured": 0.8285,
+       "own controls": 0.8379,
+       "field's frame": 0.8528
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0243,
+       "ci95": [
+        0.0167,
+        0.0321
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0149,
+       "ci95": [
+        0.0086,
+        0.0216
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0093,
+       "ci95": [
+        0.0025,
+        0.0171
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 484,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "4": {
+      "auc": {
+       "as measured": 0.8316,
+       "own controls": 0.8418,
+       "field's frame": 0.8565
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0249,
+       "ci95": [
+        0.0177,
+        0.0322
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0148,
+       "ci95": [
+        0.0094,
+        0.0205
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0101,
+       "ci95": [
+        0.0036,
+        0.0173
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 639,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "5": {
+      "auc": {
+       "as measured": 0.834,
+       "own controls": 0.8446,
+       "field's frame": 0.8589
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0249,
+       "ci95": [
+        0.0168,
+        0.0336
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0143,
+       "ci95": [
+        0.0088,
+        0.0205
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0106,
+       "ci95": [
+        0.0036,
+        0.0181
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 793,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "6": {
+      "auc": {
+       "as measured": 0.8346,
+       "own controls": 0.8454,
+       "field's frame": 0.8592
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0247,
+       "ci95": [
+        0.0171,
+        0.0327
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0139,
+       "ci95": [
+        0.0077,
+        0.0205
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0108,
+       "ci95": [
+        0.0043,
+        0.0177
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 944,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "7": {
+      "auc": {
+       "as measured": 0.8337,
+       "own controls": 0.8449,
+       "field's frame": 0.8593
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0256,
+       "ci95": [
+        0.0177,
+        0.0347
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0144,
+       "ci95": [
+        0.0081,
+        0.0214
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0112,
+       "ci95": [
+        0.0039,
+        0.019
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 1127,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "8": {
+      "auc": {
+       "as measured": 0.8343,
+       "own controls": 0.8449,
+       "field's frame": 0.8596
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0253,
+       "ci95": [
+        0.0164,
+        0.0351
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0146,
+       "ci95": [
+        0.0084,
+        0.0215
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0106,
+       "ci95": [
+        0.0035,
+        0.0185
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 1293,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "9": {
+      "auc": {
+       "as measured": 0.8336,
+       "own controls": 0.8443,
+       "field's frame": 0.8591
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0255,
+       "ci95": [
+        0.0171,
+        0.0345
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0148,
+       "ci95": [
+        0.0083,
+        0.022
+       ],
+       "labs_higher": "10 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0107,
+       "ci95": [
+        0.0035,
+        0.0185
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 1436,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     },
+     "10": {
+      "auc": {
+       "as measured": 0.8342,
+       "own controls": 0.845,
+       "field's frame": 0.8597
+      },
+      "lift_over_as_measured": {
+       "mean": 0.0255,
+       "ci95": [
+        0.0169,
+        0.0351
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "lift_over_own_controls": {
+       "mean": 0.0147,
+       "ci95": [
+        0.0084,
+        0.0218
+       ],
+       "labs_higher": "11 of 11"
+      },
+      "own_controls_over_as_measured": {
+       "mean": 0.0107,
+       "ci95": [
+        0.0035,
+        0.0183
+       ],
+       "labs_higher": "8 of 11"
+      },
+      "train_plates": 1604,
+      "labs_at_0.99_or_more_in_every_arm": "0 of 11"
+     }
+    }
+   }
+  },
+  "same or different": {
+   "control: held-out labels shuffled": {
+    "auc": 0.5025,
+    "ci95": [
+     0.4983,
+     0.5089
+    ],
+    "labs_above_one_half": "6 of 11",
+    "draws_per_lab": 3,
+    "by_held_out_lab": {
+     "source_1": 0.499,
+     "source_10": 0.4969,
+     "source_11": 0.501,
+     "source_15": 0.4968,
+     "source_2": 0.4955,
+     "source_3": 0.5036,
+     "source_5": 0.5049,
+     "source_6": 0.504,
+     "source_7": 0.5002,
+     "source_8": 0.4959,
+     "source_9": 0.5301
+    }
+   },
+   "cosine of two wells": {
+    "auc": {
+     "as measured": 0.7644,
+     "own controls": 0.7752,
+     "field's frame": 0.788
+    },
+    "lift_over_as_measured": {
+     "mean": 0.0237,
+     "ci95": [
+      0.016,
+      0.0325
+     ],
+     "labs_higher": "11 of 11"
+    },
+    "lift_over_own_controls": {
+     "mean": 0.0129,
+     "ci95": [
+      0.0078,
+      0.0203
+     ],
+     "labs_higher": "11 of 11"
+    },
+    "own_controls_over_as_measured": {
+     "mean": 0.0108,
+     "ci95": [
+      0.0056,
+      0.0168
+     ],
+     "labs_higher": "10 of 11"
+    },
+    "train_plates": 1604,
+    "labs_at_0.99_or_more_in_every_arm": "0 of 11",
+    "by_held_out_lab": {
+     "source_1": {
+      "as measured": 0.7368,
+      "own controls": 0.7335,
+      "field's frame": 0.7418
+     },
+     "source_10": {
+      "as measured": 0.7573,
+      "own controls": 0.7736,
+      "field's frame": 0.791
+     },
+     "source_11": {
+      "as measured": 0.7291,
+      "own controls": 0.7427,
+      "field's frame": 0.7468
+     },
+     "source_15": {
+      "as measured": 0.7439,
+      "own controls": 0.748,
+      "field's frame": 0.759
+     },
+     "source_2": {
+      "as measured": 0.7747,
+      "own controls": 0.7963,
+      "field's frame": 0.8018
+     },
+     "source_3": {
+      "as measured": 0.8102,
+      "own controls": 0.8161,
+      "field's frame": 0.8255
+     },
+     "source_5": {
+      "as measured": 0.7932,
+      "own controls": 0.8058,
+      "field's frame": 0.8165
+     },
+     "source_6": {
+      "as measured": 0.7874,
+      "own controls": 0.7938,
+      "field's frame": 0.7999
+     },
+     "source_7": {
+      "as measured": 0.7332,
+      "own controls": 0.7373,
+      "field's frame": 0.7823
+     },
+     "source_8": {
+      "as measured": 0.7773,
+      "own controls": 0.81,
+      "field's frame": 0.8263
+     },
+     "source_9": {
+      "as measured": 0.7647,
+      "own controls": 0.77,
+      "field's frame": 0.7775
+     }
+    }
+   }
+  }
+ }
+}

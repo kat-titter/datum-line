@@ -94,6 +94,25 @@ def results(name, folder='results'):
     return json.load(open(f'{folder}/{name}'))
 
 
+def bridge_numbers():
+    """The bridge's numbers (deck 06a, 06b; docs), read once from results/e20 and e21: the lab named from held-out DMSO wells, by
+    what the classifier was given (balanced accuracy), with chance and the wells it read; a model's lift on a lab it never saw
+    (logistic regression, nearest centroid, two wells same or different), per held-out lab, and the shuffled control; the curve."""
+    e20, e21 = results('e20-alignment-by-labs.json'), results('e21-auc-lift.json')
+    named = e20['named']; acc = {k: v['balanced_accuracy'] for k, v in named['balanced_accuracy'].items()}
+    nm = e21['all compounds']['name the compound']; lr = nm['logistic regression']
+    return {'named': {'as measured': acc['as measured'], 'aligned': acc["field's frame"], 'own controls': acc['own controls'],
+                      'plate mean removed': acc["plate's DMSO mean removed"], 'squares added': acc["control: field's frame, squares added"],
+                      'shuffled': acc['control: training labels shuffled'], 'chance': named['chance'],
+                      'wells': named['n_wells'], 'plates': named['n_plates'], 'folds': named['folds']},
+            'auc': {'as measured': lr['auc']['as measured'], 'own controls': lr['auc']['own controls'], 'aligned': lr['auc']["field's frame"]},
+            'lift': lr['lift_over_as_measured'], 'lift_over_own': lr['lift_over_own_controls'], 'own_over_measured': lr['own_controls_over_as_measured'],
+            'per_lab': {l: v["field's frame"] - v['as measured'] for l, v in lr['by_held_out_lab'].items()},
+            'near_ceiling': lr['labs_at_0.99_or_more_in_every_arm'], 'centroid': nm['nearest centroid']['lift_over_as_measured'],
+            'pairs': e21['all compounds']['same or different']['cosine of two wells']['lift_over_as_measured'],
+            'shuffled_auc': nm['control: training labels shuffled']['auc'], 'n_labs': e21['n_labs'], 'curve': e20['curve']}
+
+
 def lab_name(source):
     return 'lab ' + source.split('_')[1]
 
@@ -273,7 +292,7 @@ def wall():
                            f'aria-label="{lab_name(src).capitalize()}&#8217;s DMSO cells"></div>')
     yours = (f'<div class="open"><span class="empty">+ your lab</span>'
              f'<div class="fill" style="background-image:url({uri("your-lab")});" role="img" aria-label="Your lab&#8217;s cells, filling the open tile"></div>'
-             f'<i class="ring" aria-hidden="true"></i><span class="yours">your lab</span></div>')
+             f'<i class="ring" aria-hidden="true"></i><span class="yours" data-stage="label">your lab</span></div>')
     return (f'<div class="wall">{"".join(tile(k, s) for k, s in enumerate(fields[:3]))}{yours}'
             f'{"".join(tile(k + 3, s) for k, s in enumerate(fields[3:]))}</div>')
 
