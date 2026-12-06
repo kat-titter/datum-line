@@ -11,5 +11,5 @@ def build(talk=False):
     if talk:
         dots = '<i></i><i></i><i></i><i></i></div>'
         assert t.count(dots) == 1, 'slide 02: four view dots expected'
-        t = drop_view(t, 3).replace(dots, dots[8:], 1)
+        t = drop_view(t, 3).replace(dots, dots.replace('<i></i>', '', 1), 1)      # three dots for three views
     return inline_assets(t)
