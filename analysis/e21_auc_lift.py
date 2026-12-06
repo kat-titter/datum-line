@@ -40,8 +40,9 @@ Cost axis           Labs and plates. figures/worth.py holds deal sizes, no publi
                     so there is no dollar axis here.
 
 Usage:  python analysis/e21_auc_lift.py [--draws 6] [--jobs 4]
-        One held-out lab is one unit, kept in cache/e21/ as it finishes: a rerun starts at the
-        first missing lab. About forty minutes from an empty cache on a 16 GB laptop.
+        One held-out lab is one unit, kept in cache/e21/ under a name made from the settings and
+        the inputs (the compounds, the failed batches): a rerun starts at the first missing lab,
+        and a change in an input starts again. About forty minutes from an empty cache on a 16 GB laptop.
 Needs:  cache/poscon/, results/e10-certificate-predicts-answer.json
 Writes: results/e21-auc-lift.json, results/e21-points.csv
 """
@@ -57,7 +58,7 @@ from sklearn.metrics import roc_auc_score
 import e1_lab_classifier as e1
 import e10_certificate_predicts_answer as e10
 import e12_field_normalization as e12
-import e20_alignment_by_labs as e20
+import field as fd
 
 SEED = 0
 DRAWS = 6             # sets of m training labs per held-out lab
@@ -66,7 +67,7 @@ SHUFFLES = 20         # of the training labels, per held-out lab and form
 PAIR_WELLS = (1500, 4000)     # wells of the held-out lab, wells of the other labs: six million pairs a seed
 BOOT = 10000
 STRONGEST = 'AMG900'
-ARMS = e20.ARMS
+ARMS = e12.ARMS
 FORMS = ('all compounds', f'without {STRONGEST}')
 UNITS = Path('cache/e21')
 
@@ -116,51 +117,59 @@ def wells_in_frame(meta, X, lab, pooled, failed, k, shrink):
     batch_ok = np.array([(s, b) not in failed for s, b in zip(meta.Metadata_Source, meta.Metadata_Batch)])
     rng = np.random.default_rng([SEED, sorted(set(meta.Metadata_Source)).index(lab)])
     Z, P, W, C_field = e12.frame(meta, X, lab, k, rng)
-    rows, arms = e12.wells_against_controls(meta, Z, P, W, C_field, shrink, control=e20.dmso_of(meta) & batch_ok,
+    rows, arms = e12.wells_against_controls(meta, Z, P, W, C_field, shrink, control=e10.dmso_of(meta) & batch_ok,
                                             wells=np.isin(name, pooled) & batch_ok)
     return {'compound': name[rows].astype(str), 'lab': meta.Metadata_Source.to_numpy()[rows].astype(str),
             'plate': meta.Metadata_Plate.to_numpy()[rows].astype(str),
             **{m: arms[m].astype('float32') for m in ARMS}}
 
 
-def lift_for(lab, w, labs, draws, with_regression=True):
+def wells_of(w, form):
+    """The wells a form keeps, and the compounds among them."""
+    keep = np.ones(len(w['lab']), bool) if form == FORMS[0] else w['compound'] != STRONGEST
+    return keep, np.unique(w['compound'][keep])
+
+
+def score(lab, w, form, task, model, m, draw, arm, auc, test, train):
+    """One row of a unit: a score, and the wells and plates behind it."""
+    return {'held_out': lab, 'form': form, 'task': task, 'model': model, 'm': m, 'draw': draw, 'arm': arm, 'auc': auc,
+            'test_wells': int(test.sum()), 'train_wells': int(train.sum()), 'train_plates': int(pd.unique(w['plate'][train]).size)}
+
+
+def lift_for(lab, w, labs, draws):
     """One unit: every task, form, model, m and draw for one held-out lab. One row per score."""
     held, others = w['lab'] == lab, [l for l in labs if l != lab]
     i = labs.index(lab)
     rows = []
-
-    def keep(form, task, model, m, draw, arm, auc, train):
-        rows.append({'held_out': lab, 'form': form, 'task': task, 'model': model, 'm': m, 'draw': draw, 'arm': arm, 'auc': auc,
-                     'test_wells': int((held & in_form).sum()), 'train_wells': int(train.sum()),
-                     'train_plates': int(pd.unique(w['plate'][train]).size)})
-
     for form in FORMS:
-        in_form = np.ones(len(held), bool) if form == FORMS[0] else w['compound'] != STRONGEST
-        classes = np.unique(w['compound'][in_form])
+        in_form, classes = wells_of(w, form)
         test = held & in_form
         y_test = w['compound'][test]
+
+        def keep(task, model, m, draw, arm, auc, train):
+            rows.append(score(lab, w, form, task, model, m, draw, arm, auc, test, train))
+
         for m in range(1, len(others) + 1):
-            for draw, train_labs in enumerate(e20.subsets(others, m, draws, np.random.default_rng([SEED, i, m]))):
+            for draw, train_labs in enumerate(fd.subsets(others, m, draws, np.random.default_rng([SEED, i, m]))):
                 train = np.isin(w['lab'], train_labs) & in_form
                 y_train = w['compound'][train]
                 if set(classes) - set(y_train):
                     continue                         # these labs never ran one of the compounds
                 for arm in ARMS:
                     x_train, x_test = w[arm][train], w[arm][test]
-                    keep(form, 'name the compound', 'nearest centroid', m, draw, arm,
+                    keep('name the compound', 'nearest centroid', m, draw, arm,
                          macro_auc(y_test, centroid_scores(x_train, y_train, w['lab'][train], x_test, classes), classes), train)
-                    if with_regression:
-                        keep(form, 'name the compound', 'logistic regression', m, draw, arm,
-                             macro_auc(y_test, regression_scores(x_train, y_train, x_test, classes), classes), train)
+                    keep('name the compound', 'logistic regression', m, draw, arm,
+                         macro_auc(y_test, regression_scores(x_train, y_train, x_test, classes), classes), train)
         elsewhere = ~held & in_form
         for seed in range(PAIR_SEEDS):
             rng = np.random.default_rng([SEED, i, 100 + seed])
             a = rng.choice(np.flatnonzero(test), min(PAIR_WELLS[0], int(test.sum())), replace=False)
             b = rng.choice(np.flatnonzero(elsewhere), min(PAIR_WELLS[1], int(elsewhere.sum())), replace=False)
             for arm in ARMS:
-                keep(form, 'same or different', 'cosine of two wells', len(others), seed, arm,
+                keep('same or different', 'cosine of two wells', len(others), seed, arm,
                      pair_auc(w[arm][a], w['compound'][a], w[arm][b], w['compound'][b]), elsewhere)
-            keep(form, 'same or different', 'control: held-out labels shuffled', len(others), seed, 'raw',
+            keep('same or different', 'control: held-out labels shuffled', len(others), seed, 'raw',
                  pair_auc(w['raw'][a], rng.permutation(w['compound'][a]), w['raw'][b], w['compound'][b]), elsewhere)
     return pd.DataFrame(rows)
 
@@ -170,15 +179,12 @@ def shuffled_labels(lab, w, labs, shuffles=None):
     compounds' names shuffled among the training wells, as measured. One row per shuffle and form."""
     held, i, rows = w['lab'] == lab, labs.index(lab), []
     for form in FORMS:
-        in_form = np.ones(len(held), bool) if form == FORMS[0] else w['compound'] != STRONGEST
-        classes = np.unique(w['compound'][in_form])
+        in_form, classes = wells_of(w, form)
         train, test = ~held & in_form, held & in_form
         for shuffle in range(SHUFFLES if shuffles is None else shuffles):
             names = np.random.default_rng([SEED, i, 99, shuffle]).permutation(w['compound'][train])
-            scores = regression_scores(w['raw'][train], names, w['raw'][test], classes)
-            rows.append({'held_out': lab, 'form': form, 'task': 'name the compound', 'model': 'control: training labels shuffled',
-                         'm': len(labs) - 1, 'draw': shuffle, 'arm': 'raw', 'auc': macro_auc(w['compound'][test], scores, classes),
-                         'test_wells': int(test.sum()), 'train_wells': int(train.sum()), 'train_plates': int(pd.unique(w['plate'][train]).size)})
+            auc = macro_auc(w['compound'][test], regression_scores(w['raw'][train], names, w['raw'][test], classes), classes)
+            rows.append(score(lab, w, form, 'name the compound', 'control: training labels shuffled', len(labs) - 1, shuffle, 'raw', auc, test, train))
     return pd.DataFrame(rows)
 
 
@@ -238,7 +244,8 @@ def main():
     e10_out = json.load(open('results/e10-certificate-predicts-answer.json'))
     pooled = e10_out['compounds_pooled']
     failed = {(f['lab'], f['batch']) for f in e10_out['batches_whose_positive_controls_failed']}
-    folder = UNITS / f'k{a.k}-shrink{a.shrink}-draws{a.draws}-seed{SEED}'
+    built_from = fd.stamp(pooled, sorted(failed), PAIR_SEEDS, PAIR_WELLS, STRONGEST)
+    folder = UNITS / f'k{a.k}-shrink{a.shrink}-draws{a.draws}-seed{SEED}-{built_from}'
     folder.mkdir(parents=True, exist_ok=True)
     labs = sorted(p.name for p in Path('cache/poscon').iterdir() if p.is_dir())
     if not all((folder / f'{lab}-wells.npz').exists() for lab in labs):

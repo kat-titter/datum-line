@@ -53,6 +53,10 @@ def unit(v):
     return v / n if n else v
 
 
+def dmso_of(meta):
+    return (meta.Metadata_JCP2022 == DMSO).to_numpy()
+
+
 def load():
     meta, X = fd.load_poscon()
     return meta, X.to_numpy(), list(X.columns)

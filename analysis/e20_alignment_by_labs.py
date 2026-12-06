@@ -29,7 +29,7 @@ other labs'. Two things e12 does not show are asked here, in e12's frame and wit
                 other labs, on the compounds labs agree on (e10). Agreement, and margin: agreement
                 with the right compound minus the wrong ones. Only DMSO wells teach the move.
     Draws       DRAWS sets of m labs per judged lab, fixed seed (every set when fewer exist): one
-                frame takes 20 to 40 s, so three sets is what two to three hours buy. A draw of the
+                frame takes 10 to 40 s with the machine's load, so three sets keep the run near an hour. A draw of the
                 whole field is one of its sets for each judged lab, chosen independently; its number
                 is the mean over every batch, as e12 reports. Mean and 10th to 90th percentile over
                 FIELD_DRAWS such draws (e13's form). The band is the spread from which labs are in
@@ -43,15 +43,17 @@ other labs'. Two things e12 does not show are asked here, in e12's frame and wit
                 rise with m that only reflects more wells would show here too; the batches whose positive controls
                 failed are left out, as in e12
 
-Usage:  python analysis/e20_alignment_by_labs.py [--draws 3] [--only named|curve]
-        One judged lab at one m is one unit, kept in cache/e20/ as it finishes: a rerun starts at
-        the first missing one. m runs in the order 10, 1, 2, 5, then the rest, and the results file
-        is rewritten after each m with what is in so far (curve_status says which m are still out). About three hours from an empty cache on a 16 GB laptop, almost all of it (b).
+Usage:  python analysis/e20_alignment_by_labs.py [--draws 3]
+        Part (a) is one unit and one judged lab at one m is one unit, kept in cache/e20/ under a
+        name made from the settings and the inputs (the compounds, the failed batches, the batches
+        replayed): a rerun starts at the first missing unit, and a change in an input starts again.
+        m runs in the order 10, 1, 2, 5, then the rest, and the results file is rewritten after each
+        m with what is in so far (curve_status says which m are still out). From an empty cache the
+        run of 5 Dec 2026 took 3 minutes for (a) and 61 for (b), 352 frames, on a 16 GB laptop.
 Needs:  cache/poscon/, results/e9-replay.json, results/e10-certificate-predicts-answer.json
 Writes: results/e20-alignment-by-labs.json, results/e20-points.csv
 """
 import argparse
-import itertools
 import json
 from pathlib import Path
 
@@ -63,18 +65,14 @@ import e1_lab_classifier as e1
 import e10_certificate_predicts_answer as e10
 import e12_field_normalization as e12
 import e13_baseline_density as e13
+import field as fd
 
 SEED = 0
 DRAWS = 3             # sets of m reference labs per judged lab
 FIELD_DRAWS = 400     # draws of the whole field: one of its sets for each judged lab
 DISSOLVED_AT = (1, 2, 4, 8)   # the control needs a mean at a few m, not a band at each
 WRONG_DRAWS = 20      # shuffles of which batch's DMSO wells teach which batch's move
-ARMS = {'raw': 'as measured', 'own': 'own controls', 'field': "field's frame"}
 UNITS = Path('cache/e20')
-
-
-def dmso_of(meta):
-    return (meta.Metadata_JCP2022 == e10.DMSO).to_numpy()
 
 
 # ---------------------------------------------------------------- (a) can the lab still be named?
@@ -82,13 +80,13 @@ def dmso_of(meta):
 def named(meta, X, k, shrink, seed=SEED):
     """Balanced accuracy of e1's classifier on the held-back half of every plate's DMSO wells, arm by arm."""
     rng = np.random.default_rng(seed)
-    dmso = dmso_of(meta)
+    dmso = e10.dmso_of(meta)
     teaches = dmso & (rng.random(len(meta)) < 0.5)
     Z, P, W, C_field = e12.frame(meta, X, None, k, rng)
     rows, arms = e12.wells_against_controls(meta, Z, P, W, C_field, shrink, control=teaches, wells=dmso & ~teaches)
     del Z
     y, plate = meta.Metadata_Source.to_numpy()[rows], meta.Metadata_Plate.to_numpy()[rows]
-    inputs = {'as measured': P[rows], "plate's DMSO mean removed": arms['raw'], **{ARMS[m]: arms[m] for m in ('own', 'field')},
+    inputs = {'as measured': P[rows], "plate's DMSO mean removed": arms['raw'], **{e12.ARMS[m]: arms[m] for m in ('own', 'field')},
               "control: field's frame, squares added": np.hstack([arms['field'], arms['field'] ** 2]),
               'control: every feature, as e1 reads them': X[rows]}
 
@@ -108,14 +106,6 @@ def named(meta, X, k, shrink, seed=SEED):
 
 # ---------------------------------------------------------------- (b) the curve over reference labs
 
-def subsets(labs, m, draws, rng):
-    """Up to `draws` different sets of m labs: every set when there are that few, else random ones."""
-    every = list(itertools.combinations(labs, m))
-    if len(every) <= draws:
-        return every
-    return [every[i] for i in sorted(rng.choice(len(every), draws, replace=False))]
-
-
 def batch_scores(E, lab, failed, batches, pooled):
     """Per batch of the judged lab, over the pooled compounds: agreement with the field and margin over the wrong compound."""
     t = pd.DataFrame([{'batch': b, **agree} for b, c, _, agree in e12.against_field(E, lab, failed)
@@ -126,7 +116,7 @@ def batch_scores(E, lab, failed, batches, pooled):
 
 def wrong_controls(meta, P, C_field, shrink, raw, rng):
     """Every effect moved by the DMSO wells of a batch from another lab: the move, with its labels shuffled."""
-    dmso = dmso_of(meta)
+    dmso = e10.dmso_of(meta)
     half = e12.sqrtm(C_field)
     idx = {key: rows[dmso[rows]] for key, rows in meta.groupby(['Metadata_Source', 'Metadata_Batch']).indices.items()}
     keys = [key for key, rows in idx.items() if len(rows) >= e12.MIN_DMSO]
@@ -141,7 +131,7 @@ def wrong_controls(meta, P, C_field, shrink, raw, rng):
 def judged_lab(meta, X, lab, labs, replay, pooled, failed, k, shrink, draws, ms=None):
     """Every draw of every m (or of the m named) for one judged lab, one row per batch."""
     batches = {b['batch'] for b in replay[lab]['batches']}
-    source, dmso = meta.Metadata_Source.to_numpy(), dmso_of(meta)
+    source, dmso = meta.Metadata_Source.to_numpy(), e10.dmso_of(meta)
     others = [l for l in labs if l != lab]
     field_wells = np.flatnonzero(dmso & (source != lab))
     rows = []
@@ -152,13 +142,13 @@ def judged_lab(meta, X, lab, labs, replay, pooled, failed, k, shrink, draws, ms=
                      'agree': agree[b], 'margin': margin[b]} for b in agree.index)
 
     for m in ms or range(1, len(others) + 1):
-        for draw, ref_labs in enumerate(subsets(others, m, draws, np.random.default_rng([SEED, labs.index(lab), m]))):
+        for draw, ref_labs in enumerate(fd.subsets(others, m, draws, np.random.default_rng([SEED, labs.index(lab), m]))):
             rng = np.random.default_rng([SEED, labs.index(lab), m, draw])
             reference = dmso & np.isin(source, ref_labs)
             Z, P, W, C_field = e12.frame(meta, X, lab, k, rng, reference)
             eff = e12.effects_in(meta, Z, P, W, C_field, shrink)
             del Z
-            for method in ARMS:
+            for method in e12.ARMS:
                 keep(eff[method], method, m, draw, ' '.join(ref_labs))
             if m == len(others):
                 for i, E in enumerate(wrong_controls(meta, P, C_field, shrink, eff['raw'], rng)):
@@ -172,13 +162,16 @@ def judged_lab(meta, X, lab, labs, replay, pooled, failed, k, shrink, draws, ms=
     return pd.DataFrame(rows)
 
 
-def field_wide(t, rng=None):
-    """One number per draw of the whole field: the mean over every batch, each judged lab giving one of its draws."""
+def per_draw_mean(t):
+    """One number per draw, for draws every judged lab has (the controls, and the one set of all labs): the mean over every batch."""
+    return t.groupby('draw').filter(lambda g: g.lab.nunique() == t.lab.nunique()).groupby('draw')[['agree', 'margin']].mean()
+
+
+def field_draws(t, rng):
+    """FIELD_DRAWS draws of the whole field, each judged lab giving one of its sets, chosen independently: the mean over every batch."""
     per = t.groupby(['lab', 'draw'])[['agree', 'margin']].agg(['sum', 'size'])
-    labs = [per.loc[l] for l in per.index.get_level_values('lab').unique()]
-    if all(len(g) == 1 for g in labs) or rng is None:           # nothing to choose between, or draws that go together
-        return t.groupby('draw').filter(lambda g: g.lab.nunique() == t.lab.nunique()).groupby('draw')[['agree', 'margin']].mean()
-    picks = [g.to_numpy()[rng.integers(len(g), size=FIELD_DRAWS)] for g in labs]     # per lab: sum, n, sum, n
+    picks = [g.to_numpy()[rng.integers(len(g), size=FIELD_DRAWS)]                    # per lab: sum, n, sum, n
+             for g in (per.loc[l] for l in per.index.get_level_values('lab').unique())]
     total = np.sum(picks, axis=0)
     return pd.DataFrame({'agree': total[:, 0] / total[:, 1], 'margin': total[:, 2] / total[:, 3]})
 
@@ -187,18 +180,19 @@ def summarise(t):
     """The curve, its flat lines and its controls, from one row per (judged lab, m, draw, arm, batch)."""
     top = int(t.m.max())
     arm = {a: g for a, g in t.groupby('arm')}
-    flat = {ARMS[a]: {v: round(float(arm[a][arm[a].m == top][v].mean()), 3) for v in ('agree', 'margin')} for a in ('raw', 'own')}
+    flat = {e12.ARMS[a]: {v: round(float(arm[a][arm[a].m == top][v].mean()), 3) for v in ('agree', 'margin')} for a in ('raw', 'own')}
     by_m = {}
     for m in sorted(t.m.unique()):
         by_m[int(m)] = point = {}
         for name, a in (("field's frame", 'field'), ('as measured, same space', 'raw'), ('own controls, same space', 'own'),
                         ('control: labs dissolved', 'labs dissolved')):
             if a in arm and (arm[a].m == m).any():
-                d = field_wide(arm[a][arm[a].m == m], np.random.default_rng([SEED, int(m)]))
+                one_set = a == 'labs dissolved' or m == top
+                d = per_draw_mean(arm[a][arm[a].m == m]) if one_set else field_draws(arm[a][arm[a].m == m], np.random.default_rng([SEED, int(m)]))
                 point[name] = {v: e13.spread_of(d[v]) for v in ('agree', 'margin')}
     field = arm['field']
     first, last = (field[field.m == m].groupby(['lab', 'batch'])[['agree', 'margin']].mean() for m in (int(t.m.min()), top))
-    wrong = field_wide(arm['wrong controls'])
+    wrong = per_draw_mean(arm['wrong controls'])
     labs = {l: {int(m): {v: round(float(h[v].mean()), 3) for v in ('agree', 'margin')} for m, h in g.groupby('m')}
             for l, g in field.groupby('lab')}
     return {'n_labs': int(t.lab.nunique()), 'n_batches': int(len(last)), 'reference_labs': [int(m) for m in sorted(t.m.unique())],
@@ -215,52 +209,51 @@ def main():
     ap.add_argument('--k', type=int, default=200)
     ap.add_argument('--shrink', type=float, default=0.2)
     ap.add_argument('--draws', type=int, default=DRAWS)
-    ap.add_argument('--only', choices=('named', 'curve'), help='run one half; the other is read from the last results file')
     a = ap.parse_args()
     replay = json.load(open('results/e9-replay.json'))['labs']
     e10_out = json.load(open('results/e10-certificate-predicts-answer.json'))
     pooled = e10_out['compounds_pooled']
     failed = {(f['lab'], f['batch']) for f in e10_out['batches_whose_positive_controls_failed']}
     target = Path('results/e20-alignment-by-labs.json')
-    out = json.load(open(target)) if a.only and target.exists() else {}
     meta, X, _ = e10.load()
     labs = sorted(set(meta.Metadata_Source) & set(replay))
-    out['settings'] = {'k': a.k, 'shrink': a.shrink, 'seed': SEED, 'draws_per_m': a.draws, 'compounds': pooled,
-                       'batches_left_out_for_failed_positive_controls': len(failed),
-                       'n_wells': int(len(meta)), 'n_plates': int(meta.Metadata_Plate.nunique())}
-    out.setdefault('curve_status', 'pending: not run yet')
+    built_from = fd.stamp(pooled, sorted(failed), {l: [b['batch'] for b in replay[l]['batches']] for l in labs}, WRONG_DRAWS, DISSOLVED_AT)
+    units = UNITS / f'k{a.k}-shrink{a.shrink}-draws{a.draws}-seed{SEED}-{built_from}'
+    units.mkdir(parents=True, exist_ok=True)
+    out = {'settings': {'k': a.k, 'shrink': a.shrink, 'seed': SEED, 'draws_per_m': a.draws, 'compounds': pooled,
+                        'batches_left_out_for_failed_positive_controls': len(failed),
+                        'n_wells': int(len(meta)), 'n_plates': int(meta.Metadata_Plate.nunique())}}
 
     def write():
         json.dump(out, open(target.with_suffix('.tmp'), 'w'), indent=1)
         target.with_suffix('.tmp').replace(target)
 
-    if a.only != 'curve':
-        out['named'] = named(meta, X, a.k, a.shrink)
-        print(json.dumps(out['named'], indent=1), flush=True)
-        write()
-    if a.only != 'named':
-        units = UNITS / f'k{a.k}-shrink{a.shrink}-draws{a.draws}-seed{SEED}'
-        units.mkdir(parents=True, exist_ok=True)
-        top = len(labs) - 1
-        order = [m for m in (top, 1, 2, 5) if m <= top] + [m for m in range(3, top) if m != 5]
-        for i, m in enumerate(order):
-            for lab in labs:
-                done = units / f'{lab}-m{m}.csv'
-                if not done.exists():
-                    judged_lab(meta, X, lab, labs, replay, pooled, failed, a.k, a.shrink, a.draws, ms=[m]).to_csv(units / f'{lab}-m{m}.tmp', index=False)
-                    (units / f'{lab}-m{m}.tmp').replace(done)
-            if i == 0:
-                continue                    # a curve needs two points
-            t = pd.concat([pd.read_csv(units / f'{lab}-m{n}.csv') for n in order[:i + 1] for lab in labs], ignore_index=True)
-            out['curve'] = summarise(t)
-            left = sorted(order[i + 1:])
-            out['curve_status'] = f"partial: m = {', '.join(map(str, left))} still running" if left else 'complete'
-            (t.groupby(['lab', 'm', 'draw', 'reference', 'arm'], as_index=False)
-              .agg(n_batches=('batch', 'size'), agree=('agree', 'mean'), margin=('margin', 'mean'))
-              .round({'agree': 4, 'margin': 4}).to_csv('results/e20-points.csv', index=False))
-            write()
-            print(json.dumps({k: v for k, v in out['curve'].items() if k != 'field_frame_by_judged_lab'}, indent=1), flush=True)
+    if not (units / 'named.json').exists():
+        json.dump(named(meta, X, a.k, a.shrink), open(units / 'named.tmp', 'w'), indent=1)
+        (units / 'named.tmp').replace(units / 'named.json')
+    out['named'] = json.load(open(units / 'named.json'))
+    out['curve_status'] = 'pending: not run yet'
     write()
+    top = len(labs) - 1
+    order = [m for m in (top, 1, 2, 5) if m <= top] + [m for m in range(3, top) if m != 5]
+    for i, m in enumerate(order):
+        for lab in labs:
+            done = units / f'{lab}-m{m}.csv'
+            if not done.exists():
+                judged_lab(meta, X, lab, labs, replay, pooled, failed, a.k, a.shrink, a.draws, ms=[m]).to_csv(units / f'{lab}-m{m}.tmp', index=False)
+                (units / f'{lab}-m{m}.tmp').replace(done)
+        if i == 0:
+            continue                        # a curve needs two points
+        t = pd.concat([pd.read_csv(units / f'{lab}-m{n}.csv') for n in order[:i + 1] for lab in labs], ignore_index=True)
+        out['curve'] = summarise(t)
+        left = sorted(order[i + 1:])
+        out['curve_status'] = f"partial: m = {', '.join(map(str, left))} still running" if left else 'complete'
+        (t.groupby(['lab', 'm', 'draw', 'reference', 'arm'], as_index=False)
+          .agg(n_batches=('batch', 'size'), agree=('agree', 'mean'), margin=('margin', 'mean'))
+          .round({'agree': 4, 'margin': 4}).to_csv('results/e20-points.csv', index=False))
+        write()
+    print(json.dumps({k: v for k, v in out['curve'].items() if k != 'field_frame_by_judged_lab'}, indent=1))
+
 
 if __name__ == '__main__':
     main()

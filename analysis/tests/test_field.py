@@ -55,7 +55,10 @@ class PosconLoader(unittest.TestCase):
                     (cache / lab).mkdir(exist_ok=True)
                     d.to_parquet(cache / lab / f'{plate}.parquet')
                     frames.append(d)
+            stale = Path(f'{cache}-matrix') / 'built-from-other-files'
+            stale.mkdir(parents=True)
             meta, X = fd.load_poscon(cache)
+            self.assertFalse(stale.exists())                  # an array kept for other inputs is cleared
             whole = pd.concat(frames, ignore_index=True)      # the table as a concat builds it
             self.assertEqual(list(X.columns), ['Cells_a', 'Cells_b'])
             self.assertEqual(X.to_numpy().dtype, np.float32)

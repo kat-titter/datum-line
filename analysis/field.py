@@ -4,7 +4,11 @@ The rule that matters, stated once: the lab being judged never sets its own scal
 Features are z-scored on the wells of every OTHER lab, clipped, and distances are
 expressed in units of the field's mean within-plate spread.
 """
+import hashlib
+import itertools
+import json
 import re
+import shutil
 
 import numpy as np
 import pandas as pd
@@ -12,6 +16,8 @@ import pandas as pd
 import e1_lab_classifier as e1
 
 CLIP = 5.0
+ABSURD = 1e6        # a feature that reaches this on any well is dropped for everyone
+COLUMN_RULE = f'float32; in every plate file; finite; not constant; below {ABSURD:g} in size'     # what load_poscon keeps
 COUNT = 'Nuclei_Number_Object_Number'   # mean object index per image: (n + 1) / 2 for n nuclei
 _DATE = re.compile(r'(20\d{2})[_-]?(\d{2})[_-]?(\d{2})')
 _SHORT_DATE = re.compile(r'^p(\d{2})(\d{2})(\d{2})')
@@ -33,21 +39,33 @@ def load():
     return d, X
 
 
+def stamp(*inputs):
+    """A short name for what a kept file was built from: when an input changes the name does, so nothing stale is read."""
+    return hashlib.sha1(json.dumps(inputs, sort_keys=True, default=sorted).encode()).hexdigest()[:12]
+
+
+def subsets(labs, m, draws, rng):
+    """Up to `draws` different sets of m labs: every set when there are that few, else random ones."""
+    every = list(itertools.combinations(labs, m))
+    if len(every) <= draws:
+        return every
+    return [every[i] for i in sorted(rng.choice(len(every), draws, replace=False))]
+
+
 def load_poscon(cache='cache/poscon'):
     """DMSO and positive-control wells of every cached compound plate (see e8_pull_wells.py).
 
     The wells fill one float32 array, a plate at a time. A concat of the per-plate tables
     needs about 18 GB: one lab's profiles are stored as doubles with fewer columns, so every
     column is upcast and padded before the unusable ones can be dropped. The filled array is
-    kept beside the cache, named by the plate files it was built from, so the next run reads it.
+    kept beside the cache, named by the plate files and the column rule it was built from, so
+    the next run reads it and a change in either builds a new one.
     """
-    import hashlib
     from pathlib import Path
     import pyarrow.parquet as pq
     keys = ['Metadata_Source', 'Metadata_Batch', 'Metadata_Plate', 'Metadata_JCP2022']
     files = sorted(Path(cache).glob('*/*.parquet'))
-    built_from = '\n'.join(f'{f.parent.name}/{f.name} {f.stat().st_size}' for f in files)
-    kept = Path(f'{cache}-matrix') / hashlib.sha1(built_from.encode()).hexdigest()[:12]
+    kept = Path(f'{cache}-matrix') / stamp(COLUMN_RULE, [f'{f.parent.name}/{f.name} {f.stat().st_size}' for f in files])
     if (kept / 'wells.npy').exists():
         meta = pd.read_parquet(kept / 'meta.parquet')
         return meta[keys], pd.DataFrame(np.load(kept / 'wells.npy'), columns=meta.attrs['features'], copy=False)
@@ -69,12 +87,15 @@ def load_poscon(cache='cache/poscon'):
     finite = np.all([np.isfinite(X[a:a + 8192]).all(axis=0) for a in step], axis=0)
     with np.errstate(invalid='ignore'):
         low, high = X.min(axis=0), X.max(axis=0)
-        keep = np.flatnonzero(finite & (high > low) & (np.maximum(np.abs(low), np.abs(high)) < 1e6))
+        keep = np.flatnonzero(finite & (high > low) & (np.maximum(np.abs(low), np.abs(high)) < ABSURD))
     for a in step:                                  # packed in place: a second copy would not fit beside the first
         X[a:a + 8192, :len(keep)] = X[a:a + 8192, keep]
     X = pd.DataFrame(X[:, :len(keep)], columns=[feats[i] for i in keep], copy=False)
     meta = pd.concat(meta, ignore_index=True)
     kept.mkdir(parents=True, exist_ok=True)
+    for old in kept.parent.iterdir():               # an array from other plate files or another rule is of no use now
+        if old != kept:
+            shutil.rmtree(old)
     meta.attrs['features'] = list(X.columns)
     meta.to_parquet(kept / 'meta.parquet')
     with open(kept / 'wells.tmp', 'wb') as tmp:     # the array is the marker, written last and whole

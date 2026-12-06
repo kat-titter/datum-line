@@ -2,6 +2,7 @@
 
     PYTHONPATH=analysis python -m unittest discover analysis/tests
 """
+import json
 import unittest
 
 import numpy as np
@@ -11,6 +12,8 @@ import e10_certificate_predicts_answer as e10
 import e12_field_normalization as e12
 import e20_alignment_by_labs as e20
 import e21_auc_lift as e21
+import field as fd
+import lift_figures
 
 K, SHRINK = 8, 0.2
 COMPOUNDS = list(e10.POSCON)
@@ -39,7 +42,7 @@ class Frame(unittest.TestCase):
         meta, X = toy_field()
         Z, P, W, C = e12.frame(meta, X, 'source_1', K, np.random.default_rng(0))
         eff = e12.effects_in(meta, Z, P, W, C, SHRINK)
-        dmso = e20.dmso_of(meta)
+        dmso = e10.dmso_of(meta)
         rows, arms = e12.wells_against_controls(meta, Z, P, W, C, SHRINK, control=dmso, wells=~dmso)
         m = meta.iloc[rows]
         for method in ('raw', 'own', 'field'):
@@ -51,7 +54,7 @@ class Frame(unittest.TestCase):
 
     def test_the_reference_wells_alone_set_the_space(self):
         meta, X = toy_field()
-        dmso, lab = e20.dmso_of(meta), meta.Metadata_Source.to_numpy()
+        dmso, lab = e10.dmso_of(meta), meta.Metadata_Source.to_numpy()
         reference = dmso & np.isin(lab, ['source_2', 'source_3'])
         before = e12.frame(meta, X, 'source_1', K, np.random.default_rng(0), reference)
         moved = X.copy()
@@ -65,18 +68,18 @@ class Alignment(unittest.TestCase):
     def test_sets_of_reference_labs(self):
         labs = [f'source_{i}' for i in range(2, 12)]
         rng = np.random.default_rng(0)
-        self.assertEqual(len(e20.subsets(labs, 1, 6, rng)), 6)
-        self.assertEqual(len(e20.subsets(labs, 10, 6, rng)), 1)
-        some = e20.subsets(labs, 4, 6, rng)
+        self.assertEqual(len(fd.subsets(labs, 1, 6, rng)), 6)
+        self.assertEqual(len(fd.subsets(labs, 10, 6, rng)), 1)
+        some = fd.subsets(labs, 4, 6, rng)
         self.assertEqual(len(set(some)), 6)
         self.assertTrue(all(len(set(s)) == 4 and set(s) <= set(labs) for s in some))
-        self.assertEqual(len(e20.subsets(labs[:3], 2, 6, rng)), 3)     # every set when there are that few
+        self.assertEqual(len(fd.subsets(labs[:3], 2, 6, rng)), 3)     # every set when there are that few
 
     def test_the_move_takes_the_lab_out_of_its_dmso_wells(self):
         meta, X = toy_field()
         acc = e20.named(meta, X, K, SHRINK)
         self.assertEqual(acc['n_labs'], 5)
-        self.assertEqual(acc['n_wells'] + acc['n_wells_that_teach_the_move'], int(e20.dmso_of(meta).sum()))
+        self.assertEqual(acc['n_wells'] + acc['n_wells_that_teach_the_move'], int(e10.dmso_of(meta).sum()))
         score = {k: v['balanced_accuracy'] for k, v in acc['balanced_accuracy'].items()}
         self.assertGreater(score['as measured'], 0.95)
         self.assertLess(score["field's frame"], 0.45)                  # chance is 0.2
@@ -153,6 +156,28 @@ class Lift(unittest.TestCase):
         self.assertTrue(shuffled['ci95'][0] <= shuffled['auc'] <= shuffled['ci95'][1])
         self.assertAlmostEqual(easy['same or different']['control: held-out labels shuffled']['auc'], 0.5, delta=0.05)
         self.assertEqual(sorted(easy['name the compound']['nearest centroid']['by_training_labs']), [1, 2, 3, 4])
+
+
+
+class Figures(unittest.TestCase):
+    def test_both_figures_draw_from_results_and_parse(self):
+        import xml.etree.ElementTree as ET
+        meta, X = toy_field()
+        labs = sorted(set(meta.Metadata_Source))
+        pooled = [e10.POSCON[c] for c in COMPOUNDS]
+        replay = {l: {'batches': [{'batch': 'batch0'}, {'batch': 'batch1'}]} for l in labs}
+        settings = {'draws_per_m': 2, 'compounds': pooled}
+        curve = pd.concat([e20.judged_lab(meta, X, l, labs, replay, pooled, set(), K, SHRINK, draws=2) for l in labs])
+        e20_results = {'settings': settings, 'named': e20.named(meta, X, K, SHRINK), 'curve': e20.summarise(curve)}
+        wells = {l: e21.wells_in_frame(meta, X, l, pooled, set(), K, SHRINK) for l in labs}
+        scores = pd.concat([e21.lift_for(l, wells[l], labs, draws=2) for l in labs])
+        e21_results = {'settings': settings, 'n_labs': len(labs), 'n_wells': len(wells[labs[0]]['lab']), **e21.summarise(scores, np.random.default_rng(0))}
+        e20_results, e21_results = (json.loads(json.dumps(r)) for r in (e20_results, e21_results))     # as the figures read them, from files
+        for svg in (lift_figures.e20_figure(e20_results), lift_figures.e21_figure(e21_results, e21.FORMS[0], 'logistic regression')):
+            root = ET.fromstring(svg)
+            self.assertTrue(root.tag.endswith('svg'))
+            self.assertGreater(len(root.findall('.//{http://www.w3.org/2000/svg}polyline')), 3)     # the curves are drawn
+            self.assertNotIn('nan', svg)
 
 
 if __name__ == '__main__':
