@@ -101,7 +101,7 @@ def load_poscon(cache='cache/poscon'):
     meta = pd.concat(meta, ignore_index=True)
     kept.mkdir(parents=True, exist_ok=True)
     for old in kept.parent.iterdir():               # an array from other plate files or another rule is of no use now
-        if old != kept:
+        if old.is_dir() and old != kept:            # only array folders: a stray file (.DS_Store) is left alone
             shutil.rmtree(old)
     meta.attrs['features'] = list(X.columns)
     meta.to_parquet(kept / 'meta.parquet')
