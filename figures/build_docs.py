@@ -798,11 +798,6 @@ def undated(text):
     return text
 
 
-# write only once every replacement has succeeded, so a failed run leaves the documents untouched
-for path, page in (('docs/whitepaper.html', w), ('docs/brand.html', b),
-                   ('docs/landscape.html', l), ('docs/roadmap.html', r), ('docs/product-vision.html', v)):
-    open(path, 'w').write(undated(dmso_words(page)).replace('\\~', '~'))      # 26 Oct: a Markdown escape showed as "\\~$3M"
-open('docs/data-fit.html', 'w').write(dmso_words(fit))      # new on 5 Dec 2026: it never carried an event date, so undated() has nothing to find
 def hand_written_figures(path='docs/convergent-research-fro.html'):
     """The Convergent submission is written by hand, as a dated snapshot; each budget row and the headline result must still equal
     the sources the generated pages use, so a change to PRESEED or to e1 fails the build here instead of drifting. A row is matched
@@ -823,4 +818,13 @@ def hand_written_figures(path='docs/convergent-research-fro.html'):
 
 
 hand_written_figures()
+
+
+# write only once every replacement has succeeded, so a failed run leaves the documents untouched
+for path, page in (('docs/whitepaper.html', w), ('docs/brand.html', b),
+                   ('docs/landscape.html', l), ('docs/roadmap.html', r), ('docs/product-vision.html', v)):
+    open(path, 'w').write(undated(dmso_words(page)).replace('\\~', '~'))      # 26 Oct: a Markdown escape showed as "\\~$3M"
+open('docs/data-fit.html', 'w').write(dmso_words(fit))      # new on 5 Dec 2026: it never carried an event date, so undated() has nothing to find
+
+
 print('documents rebuilt:', ACC, CHANCE, WELLS, CENTRED, SCALED, PERM, BATCH, SCOPE)
