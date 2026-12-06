@@ -173,7 +173,7 @@ b = open(f'{SRC}/brand.src.html.txt').read()
 b = b.replace('96.2% &#183; CHANCE 14.3% &#183; n = 12,046', f'{ACC} &#183; CHANCE {CHANCE} &#183; n = {WELLS}').replace('96.2% · CHANCE 14.3% · n = 12,046', f'{ACC} · CHANCE {CHANCE} · n = {WELLS}')
 b = b.replace('96% of untreated wells name their own lab; chance is 14%', f'{ACC} of untreated wells name their own lab; chance is {pc(full["chance"])}')
 b = swap(b, 'Dark slides (05, 06) use ink', 'Dark slides (04, 05, 06, 07) use ink')
-# 17 Nov 2026 (Kat: "explain what datum line is, what name means"): the name, in Essence. Wiktionary "datum": Latin, a thing given;
+# What Datum Line is and what its name means: the name, in Essence. Wiktionary "datum": Latin, a thing given;
 # singular of data; in surveying, the point, line or surface positions are measured from (mean sea level), read 17 Nov 2026
 b = swap(b, 'one idea per surface.</p>', 'one idea per surface.</p>\n'
          '<p><strong>The name says the same thing.</strong> A datum line is the line a surveyor measures from: mean sea level on a map. '
@@ -198,7 +198,7 @@ _out = (f'<tr><th>Per-line checks and site licences, per year</th><th>{_m(_low[0
         f'<tr><th>Dataset memberships on purchased data, per year</th><th>{_m(_low[1])}</th><th>{_m(_base[1])}</th><th>{_m(_high[1])}</th></tr>'
         f'<tr><th>Benchmark membership, per year</th><th>{_m(_low[2])}</th><th>{_m(_base[2])}</th><th>{_m(_high[2])}</th></tr>'
         f'<tr><th>Serviceable, per year, at full adoption</th><th>{_m(sum(_low))}</th><th>{_m(sum(_base))}</th><th>{_m(sum(_high))}</th></tr>')
-_cost = ''.join(f'<tr><td>{n.replace(" (me)", "")}</td><td>{w}</td><td>${k}k</td></tr>' for n, w, k in PRESEED)   # the doc is not in Kat's voice
+_cost = ''.join(f'<tr><td>{n.replace(" (me)", "")}</td><td>{w}</td><td>${k}k</td></tr>' for n, w, k in PRESEED)   # the doc is not in the first person
 l = swap(l, '<h2>Risks and answers</h2>', f"""<h2>The market, bottom up</h2>
 <p>No public count exists of organisations running high-content imaging on cell lines, so the model below starts from assumptions and says so. What the public record gives: the high-content screening market is reported at about US$1.8B in 2025 by one analyst and US$3.4B in 2024 by another, with instruments the largest segment [L1, L2]; the JUMP consortium that produced the public map was ten pharmaceutical companies, the Broad Institute and Ksilink, with six supporting technology companies [L3]; and a 2024 systematic review traces a decade of Cell Painting adoption across academia and industry without a count of sites [L4]. At a few hundred thousand dollars per system and a five-to-seven-year life, the instrument revenue alone implies an installed base in the thousands of systems. The first row below is therefore conservative: it counts organisations that screen continuously on cell lines, not every core that owns an instrument. Labs come in two kinds: some run a few lines deep (a primary line and a co-culture, say), some run panels of hundreds to thousands of genotypes wide. A price per line fits the first; a site licence fits the second; both are rows. Cores and academic labs are free in this model; they are the map, not the revenue.</p>
 <div class="tw"><table><thead><tr><th>Assumption</th><th>Low</th><th>Base</th><th>High</th></tr></thead><tbody>{_rows}{_out}</tbody></table></div>
@@ -218,14 +218,14 @@ r = open(f'{SRC}/roadmap.src.html.txt').read()
 r = swap(r, 'brightfield near 14% chance', f'brightfield near {pc(full["chance"])} chance')
 r = swap(r, 'the quarter comes from the measured drift plateau', 'the quarter is a starting cadence, and the drift measured so far argues for more often')
 r = swap(r, 'not the 96%', f'not the {ACC}')
-# the vision looks for its own executive director; Kat would build the science, not run it (17 Nov 2026, Kat: "Nonprofit FRO", "An executive director")
+# a nonprofit FRO with an executive director: the vision looks for its own, and the founder builds the science rather than running it
 r = swap(r, 'founder at a below-market salary; four hires', 'an executive director and a scientific lead at below-market salaries; four hires')
 r = swap(r, "You hold science, product and the pitch; the first hire covers what phase 0 needs most and may be worth a cofounder's equity.",
          'An executive director comes before any of them, to run it. You hold the science; the first hire covers what phase 0 needs most.')
 r = swap(r, 'A CEO hire, a sales team, or a wet lab of your own:', 'A sales team or a wet lab of your own:')
 r = swap(r, '<td>First hire as cofounder or employee</td>\n<td>more equity given</td>\n<td>a partner on the riskiest phase</td>\n<td>cofounder, if the fit is there</td>',
          '<td>Who leads it</td>\n<td>an executive director&#8217;s salary</td>\n<td>someone whose job is to run it, while you build the science</td>\n<td>an executive director, and a nonprofit home</td>')
-# 26 Oct 2026 (Kat: "open issues: close them"): the roadmap asks what the deck asks, the pre-seed of A21 (appendix.PRESEED at
+# Open issue closed 26 Oct 2026: the roadmap asks what the deck asks, the pre-seed of A21 (appendix.PRESEED at
 # twice its planned cost, 18 months to a first paid certificate); the $3M round after the kill tests stays as option B
 _sub, _total = preseed_total(); ASK = f'${_total / 1000:.1f}M'
 r = swap(r, 'Once they pass, raise about <strong>$3M on a post-money SAFE</strong> to fund 24 months: four early hires, a three-site proof, and the reference built to break.',
@@ -238,7 +238,7 @@ r = swap(r, 'Recommendation: about $3M on a post-money SAFE, raised right after 
          f'run first on public data; the money buys three partner labs, a paid pilot with a screening lab by month 9, the benchmark playground and a '
          f'model for any cell. The product is a membership to the repository: labs join free by uploading, screening teams and AI teams subscribe; '
          f'biotech companies come in through a free, private backup of their raw images.')
-# 17 Nov 2026 (Kat: "Cut them"): the venture passages leave section 02. A grant to a nonprofit has no valuation or dilution to weigh,
+# 17 Nov 2026: the venture passages leave section 02. A grant to a nonprofit has no valuation or dilution to weigh,
 # so the pre-seed market paragraph, the priced-seed option and the seed and Series A line go (their references below, after section 05)
 _a = r.index('<p>Why that size:'); _b = r.index('</p>', _a) + 4
 r = (r[:_a] + f'<p>Why that size: it is the plan in section 3, line by line, at {MULTIPLIER}&#215;. The only choice is when to ask.</p>' + r[_b:])
@@ -254,7 +254,7 @@ r = swap(r, '<td>A · Small pre-seed</td>\n<td>\\~$1.5M</td>\n<td>now</td>\n<td>
          f'<td>18 months to the first paying members</td>\n<td>asked before brightfield is tested</td>')
 r = swap(r, '<td><strong>B · Pre-seed after kill tests</strong></td>\n<td><strong>\\~$3M</strong></td>\n<td><strong>month 2–3</strong></td>\n'
             '<td><strong>priced on evidence; covers phases 1–2</strong></td>\n<td><strong>2–3 months of runway from savings or a grant</strong></td>',
-         # 17 Nov 2026 (Kat: "After kill tests"): the recommended row is B, at the deck's size, so the table agrees with the title,
+         # The ask comes after the kill tests: the recommended row is B, at the deck's size, so the table agrees with the title,
          # Fig. 1 and the trade-offs row; the $3M of the first draft leaves the page
          f'<td><strong>B · Ask after the kill tests</strong></td>\n<td><strong>\\~{ASK}</strong></td>\n<td><strong>month 2–3</strong></td>\n<td><strong>judged on evidence; covers phases 1–2</strong></td>\n'
          '<td><strong>2–3 months of runway from savings or a grant</strong></td>')
@@ -275,7 +275,7 @@ r = swap(r, '<td>Assay and imaging scientist</td>\n<td>month 3</td>', '<td>Assay
 r = swap(r, '<td>Data platform engineer</td>\n<td>month 9</td>', '<td>Data platform engineer</td>\n<td>with the five-year FRO</td>')
 r = swap(r, '<td>Partnerships lead</td>\n<td>month 12 (fractional first)</td>', '<td>Partnerships lead</td>\n<td>with the five-year FRO (fractional first)</td>')
 r = swap(r, '<td>24 months of runway</td>', '<td>18 months of runway</td>')
-# 17 Nov 2026 (Kat: "Nonprofit FRO"; what follows the first 18 months is "the five-year FRO", no size): the roadmap's company words
+# A nonprofit FRO, not a company; what follows the first 18 months is "the five-year FRO", no size: the roadmap's company words
 r = swap(r, 'could kill the company', 'could end the plan')
 r = swap(r, 'The seed round after that is raised on proof', 'The five-year FRO after that is funded on proof')
 r = swap(r, '<div class="fd f2">seed</div>', '<div class="fd f2">five-year FRO</div>')
@@ -345,7 +345,7 @@ w = swap(w, 'Does drift generalize beyond one institution?', 'Does drift general
 w = swap(w, 'Results files (results/e1, e1b, e8)', 'Results files (results/, produced by the scripts in analysis/)')
 r = swap(r, 'if e8 shows cells differ but answers do not, the pitch narrows to QC', 'e8 and e10 now show that answers move with position, so the pitch is not QC alone')
 
-# ------------------------------------------------------------------ 26 Oct (Kat: "certificate is weak product. product is really subscription/membership to data repo")
+# ------------------------------------------------------------------ the product is a membership to the data repository, not a certificate
 # the white paper and roadmap sell a membership to the repository; the per-batch check is what members use. A vendor's
 # certificate of analysis is someone else's product and keeps its name.
 w = swap(w, '3 &#183; Certificate distance', '3 &#183; Distance to the field')
@@ -386,7 +386,7 @@ r = (r[:_a] + '<h2><span class="num">05</span>Membership and revenue</h2>\n'
          ('Cell banks and vendors', 'a membership for each line they sell: every lot checked against the field before it ships', 'the lot and every lab that bought it', 'the channel'),
          ('Later: bad-lot alerts', 'part of membership', 'every screen run on a drifting lot', 'only the network can make it')])
      + '</tbody>\n</table></div>\n' + r[_b:])
-# 17 Nov 2026 (Kat: "Cut them"): references 1 to 4 (Carta, Waveup) were cited only by the venture passages; the three that remain are renumbered
+# 17 Nov 2026: references 1 to 4 (Carta, Waveup) were cited only by the venture passages, which are cut; the three that remain are renumbered
 r = swap(r, '; market medians are cited where used.', '.')
 r = swap(r, 'Reference 4 is a secondary summary of Carta data; the others are primary.', 'All are primary.')
 _a = r.index('<li>Carta. State of Pre-Seed'); _b = r.index('<li>ATCC. FTA Sample Collection Kit', _a)
@@ -509,8 +509,8 @@ l = pooled_efforts(l)
 
 # ------------------------------------------------------------------ product vision: a membership to the repository
 def product_vision(v0):
-    """The product vision, written whole around membership to the repository (26 Oct, Kat: "product is really
-    subscription/membership to data repo"): labs join free by sharing and keep a share, screening teams pay first,
+    """The product vision, written whole around membership to the repository, which is the product:
+    labs join free by sharing and keep a share, screening teams pay first,
     AI teams pay the most by API, and the check on every batch is a member feature.
 
     Keeps the original head, the habit loop and the magic moments; every number is read from results/, is a

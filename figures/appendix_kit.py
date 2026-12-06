@@ -23,7 +23,7 @@ def top_line(code, asked, tag=''):
 
 
 def card(title, body, delay, grow=1, colour=PINK, center=False):
-    # center (17 Nov night, Kat: "centering helps negative space look less weird"): a short card's words sit in the middle of its height
+    # center: a short card's words sit in the middle of its height, so the empty space above and below them is even
     return (f'<div class="r" style="animation-delay:{delay:.2f}s; flex:{grow}; {CARD} padding:12px 18px; display:flex; flex-direction:column; gap:5px;{" justify-content:center;" if center else ""}">'
             f'{label(title, colour)}<span style="{SANS} font-size:16px; line-height:1.4; color:{INK};">{body}</span></div>')
 
@@ -47,7 +47,7 @@ def plate_map(x, y, title, sub, labelled, lookalike, P=13, colour=GREEN, ground=
 
 
 def who_uses(rows, size=15):
-    """17 Nov 2026 (Kat: "more detail on applications for biosecurity, reproducibility in science"): who uses a check, and how.
+    """The applications in detail, for biosecurity and for reproducibility in science: who uses a check, and how.
     One row per user: who in ink, what they do with it beside it."""
     return (f'<div style="display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:14px; row-gap:3px; align-items:baseline;">'
             + ''.join(f'<span style="{SANS} font-size:{size}px; font-weight:600; line-height:1.3; color:{INK}; white-space:nowrap;">{who}</span>'
