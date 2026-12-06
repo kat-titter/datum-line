@@ -1,14 +1,16 @@
-"""Write the public documents from results/*.json: whitepaper, brand, landscape, roadmap and
-product vision. The documents as first published are kept in figures/assets/docs-original;
-this reads those and writes docs/, so it can be run again after any analysis changes.
-Every number is read from results/*.json. Run from the repository root.
+"""Write the public documents from results/*.json: whitepaper, brand, landscape, roadmap,
+product vision and data fit. The documents as first published are kept in figures/assets/docs-original;
+this reads those and writes docs/, so it can be run again after any analysis changes. Data fit has no
+first-published original: data_fit() writes it whole.
+Every analysis number is read from results/*.json; figures quoted from outside sources (the landscape's
+pooled-data efforts) are typed with the date their pages were read. Run from the repository root.
 
 Usage:  python figures/build_docs.py
 """
 import json
 import re
 
-from parts import dmso_words  # one wording for the control wells
+from parts import dmso_words, ratio, percent_change, text, bridge_numbers  # one wording for the control wells; one form for a count and for a change; SVG text
 from appendix import MARKET, PRESEED, MULTIPLIER, market, preseed_total   # the proposed prices and the plan, one source with the deck
 
 R = 'results'
@@ -24,6 +26,16 @@ pos = json.load(open(f'{R}/e2-plate-position-1053600681.json'))
 dr = json.load(open(f'{R}/e1b-drift-source_2.json'))
 e8 = json.load(open(f'{R}/e8-redteam.json'))['all_features']
 e12 = json.load(open(f'{R}/e12-field-normalization.json'))
+# 5 Dec 2026, the bridge (deck 06a, 06b): the lab named from aligned controls (e20) and a model's lift on a lab it never saw (e21)
+B = bridge_numbers(); LIFT = B['lift']; TEN, ELEVEN = (['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'][k]
+                                                 for k in (B['n_labs'] - 1, B['n_labs']))
+# the lift said once, for the white paper and the data-fit page
+LIFT_LINE = (f'A model trained on {TEN} labs names the compound in the {ELEVEN}th {LIFT["mean"] * 100:.1f} AUC points better aligned '
+             f'({B["auc"]["as measured"]:.3f} to {B["auc"]["aligned"]:.3f}; 95% interval {LIFT["ci95"][0] * 100:.1f} to {LIFT["ci95"][1] * 100:.1f}), '
+             f'higher in {LIFT["labs_higher"]} labs')
+BRIDGE = (f'Aligned this way, labs look alike: a classifier names the lab from held-out DMSO wells {B["named"]["aligned"] * 100:.1f}% of the time, against '
+          f'{B["named"]["as measured"] * 100:.1f}% as measured and {B["named"]["chance"] * 100:.1f}% chance; given each component&#8217;s square too it reaches '
+          f'{B["named"]["squares added"] * 100:.1f}%, so the centre aligns and the spread does not (results/e20). {LIFT_LINE} (results/e21).')
 e13 = json.load(open(f'{R}/e13-baseline-density.json'))
 GRID = [json.load(open(f)) for f in sorted(__import__('glob').glob(f'{R}/e12-field-normalization-*.json'))]
 LB = json.load(open(f'{R}/e14-leaderboard.json'))
@@ -151,7 +163,8 @@ w = block(w, 'set by the drift plateau', '<b>Membership.</b> The product is a me
           'and keeps a share of every membership for as long as its data is used. Screening teams pay first, '
           f'{price_range("price per line per quarter, $k")} per cell line per quarter, for a check on every batch; AI teams pay the most, by use, for aligned raw images from every lab '
           f'through an API; companies that buy cell data pay {price_range("price per dataset membership, $k")} per dataset placed on the map. Prices are proposals until the first '
-          'partner labs and members set them. <b>What is shared:</b> untreated control-well images only; no compounds, targets or results. A company that also '
+          'partner labs and members set them. <b>What is shared:</b> untreated control-well images only; no compounds, targets or results. A company whose images cannot leave can run the check in-house '
+          'instead: only summaries of its control wells leave, and the raw images stay (proposed). A company that also '
           'backs up its raw images with us, free, keeps them encrypted with its own key: the kind of backup one cyber insurer asks for, which nobody else can read (proposed).')
 w = w.replace('Brightfield near 14% chance', f'Brightfield near {pc(full["chance"])} chance')
 
@@ -301,7 +314,7 @@ w = swap(w, '<p><b>Why correction is not the answer.</b>',
          f'with every other lab rises from {BETWEEN["raw"]:.2f} to {BETWEEN["field"]:.2f}, in {BETWEEN["field_better_in"]} batches; the margin over the wrong compound '
          f'rises in {MARGIN["field_better_in"]}, so the map does not make every compound look alike. Normalised to the batch&#8217;s own controls, the usual practice, agreement is '
          f'{BETWEEN[USUAL]:.2f}, and the frame is above that in {BETWEEN["field_better_than_own_in"]} batches. The gain is between labs: agreement with a lab&#8217;s own first batch is unchanged ({SELF["raw"]:.2f}, {SELF["field"]:.2f}) and the '
-         f'spread of effect size between batches of a lab is {CV["raw"]:.2f} as measured, {CV["own"]:.2f} on own controls and {CV["field"]:.2f} in the frame (results/e12).</p>\n'
+         f'spread of effect size between batches of a lab is {CV["raw"]:.2f} as measured, {CV["own"]:.2f} on own controls and {CV["field"]:.2f} in the frame (results/e12). {BRIDGE}</p>\n'
          f'<p><b>Density.</b> Two references built from one lab each sit {REF_1["mean"]:.1f} within-plate spreads apart; from {REF_LABS} labs each, {REF_N["mean"]:.1f}, '
          f'close to one over root n. A lab&#8217;s own baseline settles by eight plates ({PLATES_1["mean"]:.2f} to {PLATES_8["mean"]:.2f}). The reference is what '
          f'tightens with every lab that joins (results/e13).</p>\n'
@@ -403,12 +416,96 @@ l = swap(l, 'the cheapest possible input to a certificate', 'the cheapest possib
 l = swap(l, '; that is the coordinate a certificate needs.', '; that is the coordinate the check needs.')
 l = swap(l, 'customers and data partners. Their models get better inputs when the plates feeding them are certified.',
          'members and data partners. Their models get better inputs when the plates feeding them are aligned across labs, read by API.')
-l = swap(l, 'offer the consortium the certificate as its natural next step', 'offer the consortium the repository as its natural next step: new plates from its members, checked against the map it built')
+l = swap(l, 'offer the consortium the certificate as its natural next step', 'offer the repository to the efforts that followed it: new plates checked against the map JUMP built')   # JUMP finished (JUMP FAQ, read 6 Dec 2026)
 l = swap(l, 'Certificate is<br>more precise', 'The check is<br>more precise')
 l = swap(l, 'and sell the per-lab, per-quarter certificate.', 'and sell membership: the check on every batch and the aligned images.')
 l = swap(l, 'first certificates are for lines JUMP already covers (U2OS)', 'first members work on lines JUMP already covers (U2OS)')
-l = swap(l, '<td>only untreated control images leave the lab; no compounds, no results</td>', '<td>only untreated control images are shared; no compounds, no results</td>')
+l = swap(l, '<td>only untreated control images leave the lab; no compounds, no results</td>', '<td>only untreated control images are shared; no compounds, no results; or, proposed, the check runs in-house and only control-well summaries leave</td>')
 l = swap(l, '<td>target customers</td>', '<td>first paying members</td>')
+
+# ------------------------------------------------------------------ landscape: pooled-data efforts, checked 6 Dec 2026
+# Each effort gets the question it answers and what it does not cover, from its own pages read that day. Public page:
+# no effort is named as a partner or a channel here; that reading lives in the private judge Q&A.
+_POOLED_REFS = [   # (key, entry); numbered after the page's existing sources, in order of first citation
+    ('jump_faq', 'JUMP-Cell Painting Consortium: frequently asked questions. <a href="https://jump-cellpainting.broadinstitute.org/more-info">jump-cellpainting.broadinstitute.org/more-info</a>'),
+    ('oasis', 'OASIS Consortium (HESI and the Broad Institute): about us. <a href="https://oasisconsortium.org/about-us/">oasisconsortium.org/about-us</a>'),
+    ('oasis_cpd', 'OASIS Consortium: OASIS compounds. <a href="https://oasisconsortium.org/oasis-compounds/">oasisconsortium.org/oasis-compounds</a>'),
+    ('vista', 'VISTA Consortium (Broad Institute): home and partners. <a href="https://vista-consortium.broadinstitute.org/partners">vista-consortium.broadinstitute.org/partners</a>'),
+    ('euos', 'Wolff C, et al. Morphological profiling data resource enables prediction of chemical compound properties. <i>iScience</i> 28(5):112445, 2025. '
+             '<a href="https://doi.org/10.1016/j.isci.2025.112445">doi:10.1016/j.isci.2025.112445</a>; EU-OPENSCREEN release: '
+             '<a href="https://www.eu-openscreen.eu/resources/eu-openscreen-news/ansicht/eu-openscreen-consortium-releases-first-open-source-cell-painting-dataset.html">first open-source Cell Painting dataset</a>'),
+    ('aisb', 'Apheris: AI Structural Biology (AISB) Network. <a href="https://www.apheris.com/networks/aisb">apheris.com/networks/aisb</a>'),
+    ('admet', 'Apheris: Apheris launches ADMET Network, 25 Feb 2026. <a href="https://www.apheris.com/resources/apheris-launches-admet-network">apheris.com/resources/apheris-launches-admet-network</a>'),
+    ('abdev', 'Apheris: Antibody Developability Consortium, with Ginkgo Datapoints. <a href="https://www.apheris.com/networks/antibody-developability-consortium">apheris.com/networks/antibody-developability-consortium</a>'),
+    ('vcn', 'Apheris: Virtual Cell Network. <a href="https://www.apheris.com/networks/virtual-cell-network">apheris.com/networks/virtual-cell-network</a>'),
+    ('tunelab', 'Eli Lilly and Company: Lilly launches TuneLab platform, 9 Sep 2025. <a href="https://investor.lilly.com/news-releases/news-release-details/lilly-launches-tunelab-platform-give-biotechnology-companies">investor.lilly.com</a>'),
+    ('openadmet', 'UCSF: a gift to help scientists predict how drugs behave in the body (OpenADMET), Sep 2026. <a href="https://www.ucsf.edu/news/2026/09/432621/gift-help-scientists-predict-how-drugs-behave-body">ucsf.edu</a>; '
+                  '<a href="https://openadmet.org/">openadmet.org</a>'),
+    ('polaris', 'Polaris: Datasets 101 and certified datasets. <a href="https://polaris-hub.vercel.app/datasets-101">polaris-hub.vercel.app/datasets-101</a>; <a href="https://polarishub.io/">polarishub.io</a>'),
+    ('ligand', 'IHI: LIGAND-AI project factsheet. <a href="https://www.ihi.europa.eu/projects-results/project-factsheets/ligand-ai">ihi.europa.eu</a>; SGC launch release, 20 Jan 2026: '
+               '<a href="https://www.thesgc.org/news/ihi-project-ligand-ai-launches-advance-artificial-intelligence-ai-driven-drug-discovery">thesgc.org</a>'),
+]
+def pooled_efforts(l):
+    """Add the pooled-data section, its sources and the movers that follow JUMP; returns the landscape."""
+    sources = l[l.index('<h2>Sources</h2>'):]
+    old_list = sources[sources.index('<ol>'):sources.index('</ol>')]
+    first_new_ref = old_list.count('<li') + 1
+    last_dated_ref = old_list.count('<li') - old_list.count('<li id="L')   # the market reports L1 to L4 came later and keep no date here
+    ref = {k: first_new_ref + i for i, (k, _) in enumerate(_POOLED_REFS)}
+    cite = lambda *keys: ''.join(f'[{ref[k]}]' for k in keys)
+    efforts = [   # (effort, the question it answers, does not cover)
+        (f'OASIS: HESI and the Broad, since July 2023 {cite("oasis", "oasis_cpd")}',
+         'Can Cell Painting, transcriptomics and proteomics together predict liver safety? About 1,500 shared compounds, sold pre-plated.',
+         'a check on one lab&#8217;s own batches; it is a study with a fixed compound list'),
+        (f'VISTA: the Broad and Toronto, with Ono and GSK {cite("vista")}',
+         'Which approved drugs correct the cell phenotypes of rare-disease variants, tested in pooled image screens?',
+         'other labs&#8217; controls; its images come from one platform'),
+        (f'EU-OPENSCREEN Cell Painting, four sites {cite("euos")}',
+         'What do known bioactive compounds do to two common cell lines, imaged at four sites under one optimised protocol? Over 100,000 compounds were planned for 2025.',
+         'labs outside its sites, and an ongoing check after the dataset is published'),
+        (f'Apheris networks {cite("aisb", "admet", "abdev", "vcn")}',
+         'Can companies train one better model on data none of them can share? Structure (nine pharma companies; five fine-tuned OpenFold3 with only model parameters leaving each), '
+         'ADMET (from Feb 2026) and antibody developability (with Ginkgo Datapoints, members named Sep 2026); a virtual-cell network is listed.',
+         'no stated check that members&#8217; assays agree before training; the antibody consortium makes all of its data with one provider, to one set of protocols'),
+        (f'Lilly TuneLab {cite("tunelab")}',
+         'Can a biotech use models trained on Lilly&#8217;s drug disposition and safety data without exposing its own? Partners contribute training data in return.',
+         'cell images; no stated check of how a partner&#8217;s data compare with Lilly&#8217;s'),
+        (f'OpenADMET {cite("openadmet")}',
+         'Can open data, open models and blind challenges make ADMET prediction hold up in live projects? $15M from the OpenAI Foundation, Sep 2026, after an ARPA-H start.',
+         'cell images, or drift between the labs that use the models'),
+        (f'Polaris {cite("polaris")}',
+         'Is this dataset clean and this benchmark sound? It certifies datasets against curation checks, reviewed in the open.',
+         'whether two labs&#8217; data agree; it checks a dataset, not the labs behind it'),
+        (f'LIGAND-AI: IHI, led by Pfizer and the SGC, Jan 2026 {cite("ligand")}',
+         'Which small molecules bind which human proteins? Over 2,000 proteins screened, over 2 trillion open datapoints, 18 partners, more than &#8364;60M over five years.',
+         'cells or images; it measures binding'),
+    ]
+    section = ('<h2>Pooled data efforts are multiplying; none of these checks a lab against the field</h2>\n'
+               f'<p>Since JUMP finished {cite("jump_faq")}, cell imaging consortia, cross-company model networks and open data projects have multiplied. Each answers a real question. '
+               'None of the pages read for this table, on 6 Dec 2026, describes an ongoing check of one lab&#8217;s control cells against other labs, or a measure of which data fit a given model.</p>\n'
+               '<div class="tw"><table>\n<thead>\n<tr><th>Effort</th><th>The question it answers</th><th>Does not cover</th></tr>\n</thead>\n<tbody>\n'
+               + ''.join(f'<tr><td><strong>{e}</strong></td><td>{q}</td><td>{n}</td></tr>\n' for e, q, n in efforts)
+               + '</tbody>\n</table></div>\n<ul>\n'
+               '<li><strong>What they prove:</strong> companies will pool, under rules that keep raw data at home.</li>\n'
+               '<li><strong>What they don&#8217;t do:</strong> say whether a lab&#8217;s control cells sit where everyone else&#8217;s do, or which data fit a given model.</li>\n'
+               '<li><strong>Relationship to Datum:</strong> complements. A pooled model is only as good as the agreement between the labs feeding it. '
+               'Datum Line&#8217;s proposed in-house mode keeps the same rule: only control-well summaries leave a company; the raw images stay.</li>\n</ul>\n')
+    l = swap(l, '<h2>Standards bodies and reference materials</h2>', section + '<h2>Standards bodies and reference materials</h2>')
+    sources_end = l.index('</ol>', l.index('<h2>Sources</h2>'))
+    l = l[:sources_end] + ''.join(f'<li>{e}</li>\n' for _, e in _POOLED_REFS) + l[sources_end:]
+    l = swap(l, '<p>Checked through web search on 22 Sept 2026; vendor claims are the vendors\' own pages.</p>',
+             f'<p>Sources 1 to {last_dated_ref} were checked through web search on 22 Sept 2026; sources {first_new_ref} to {first_new_ref + len(_POOLED_REFS) - 1} were read on their own pages on 6 Dec 2026. '
+             'Vendor claims are the vendors\' own pages.</p>')
+    # JUMP finished; OASIS and VISTA followed it (JUMP FAQ, read 6 Dec 2026)
+    l = swap(l, '<td>public data in use; no agreement</td>', f'<td>consortium finished; data public since Nov 2022 and in use {cite("jump_faq")}; no agreement</td>')
+    l = swap(l, '<td>JUMP or the Broad</td>\n<td>publish controls as an atlas</td>\n<td>welcome: an atlas is not a refreshed, per-lab service; partner and build on it</td>',
+             '<td>OASIS, VISTA or the Broad</td>\n<td>publish reference profiles from a study</td>\n<td>welcome: a study&#8217;s profiles are not a refreshed check on every lab&#8217;s batches; build on them</td>\n</tr>\n<tr>\n'
+             '<td>A cross-company model network, or a data factory</td>\n<td>add quality control inside its network, or make all data at one site</td>\n'
+             '<td>a check inside one network or one site; it cannot place the labs outside it, and the field-wide map stays neutral and open</td>')
+    return l
+
+
+l = pooled_efforts(l)
 
 # ------------------------------------------------------------------ product vision: a membership to the repository
 def product_vision(v0):
@@ -491,6 +588,7 @@ def product_vision(v0):
         '<p>The open-science half of the product, and the reason a lab would share.</p>\n'
         + table(['Promise', 'How', 'Status'], [
             ['<strong>Control wells only</strong>', 'nothing else is shared: no compound, no target, no result; the frame is applied on the lab&#8217;s side', 'today'],
+            ['<strong>An in-house mode</strong>', 'for a company whose images cannot leave: the check runs inside the company, only summaries of its control wells leave, and the raw images stay', 'proposed'],
             ['<strong>A private backup</strong>', 'raw images a company backs up with us are encrypted with its own key; Datum Line cannot read them', 'proposed'],
             ['<strong>Every lab leaves a fingerprint</strong>', f'{ACC} of untreated wells name their own lab on plates the model never saw, so a dataset claimed from one lab and made in another is caught', 'today'],
             ['<strong>Signed and timestamped</strong>', 'every check signed, its fingerprint written to a public log: anyone can verify it, nobody can backdate it; a blockchain is one such log, not a requirement', 'proposed'],
@@ -542,6 +640,156 @@ def product_vision(v0):
 lab_label = lambda source: 'lab ' + source.split('_')[1]
 v = product_vision(v0)
 
+
+# ------------------------------------------------------------------ data fit: which data a model team should buy
+def data_fit(head):
+    """docs/data-fit.html: the second use of the map, for a model team choosing data. A method note, not a result: every figure is
+    an illustration computed here from the stated formula; the one trained model is e21's, a lift between labs on one assay. It ranks nothing: the answer is per
+    model and task, and "buy neither" and "unresolved" are answers. The only measured numbers are the map's own (results/e12, e20, e21).
+    Written whole, in the documents' masthead and style (the roadmap's head)."""
+    import math
+    BASE, ARM = 0.70, 10                                    # the examples' baseline AUC and the spend on each assay, $k
+    value = lambda auc, cost=ARM: (auc - BASE) / cost       # V: lift in AUC per $1,000
+    cases = [('A higher', 0.78, 0.73), ('equal lift', 0.75, 0.75), ('B higher', 0.73, 0.78)]
+    # two simulated learning curves, U(b) = base + gain (1 - exp(-b / scale)), b in $1,000; belonging to no assay
+    CURVE = {'A': (0.12, 12), 'B': (0.18, 38)}
+    U = lambda k, b: BASE + CURVE[k][0] * (1 - math.exp(-b / CURVE[k][1]))
+    slope = lambda k, b: CURVE[k][0] / CURVE[k][1] * math.exp(-b / CURVE[k][1])
+    AT = 20
+    assert (round(U('A', AT), 4), round(U('B', AT), 4)) == (0.7973, 0.7737) and round(slope('B', AT), 5) == 0.00280
+    # two lifts with the same mean and standard error, measured on the same test set: the interval of their difference
+    MEAN, SE, RHO = 0.005, 0.002, 0.5
+    se_diff = math.sqrt(2 * SE ** 2 * (1 - RHO)); half, half_diff = 1.96 * SE, 1.96 * se_diff
+    assert round(half_diff, 5) == 0.00392
+    a12, m12 = e12['every_batch']['agree_field'], e12['every_batch']['margin']
+    table = lambda head_, rows: ('<div class="tw"><table>\n<thead>\n<tr>' + ''.join(f'<th>{h}</th>' for h in head_) + '</tr>\n</thead>\n<tbody>\n'
+                                 + ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r_) + '</tr>\n' for r_ in rows) + '</tbody>\n</table></div>\n')
+    txt = lambda x, y, s, fill='var(--soft)', anchor='start', weight=400, size=15: text(x, y, s, size, fill, anchor, weight)      # the deck's SVG text, in the page's own colours
+
+    def curves():
+        """Fig. 2: held-out AUC against cumulative spend for the two simulated curves; the one comparison, at $20k, in pink."""
+        W, H, x0, y0, w, h = 480, 306, 62, 14, 392, 220
+        X = lambda b: x0 + b / 100 * w
+        Y = lambda u: y0 + h - (u - 0.70) / 0.20 * h
+        g = []
+        for u in (0.70, 0.75, 0.80, 0.85, 0.90):
+            g.append(f'<path d="M {x0} {Y(u):.1f} H {x0 + w}" stroke="var(--rule)" stroke-width="1"/>' + txt(x0 - 8, Y(u) + 5, f'{u:.2f}', 'var(--mute)', 'end'))
+        for b in range(0, 101, 20):
+            g.append(f'<path d="M {X(b):.1f} {y0 + h} v 6" stroke="var(--mute)" stroke-width="1.5"/>' + txt(X(b), y0 + h + 24, f'${b}k', 'var(--mute)', 'middle'))
+        g.append(f'<path d="M {x0} {y0} V {y0 + h} H {x0 + w}" fill="none" stroke="var(--mute)" stroke-width="1.5"/>')
+        g.append(f'<path d="M {X(AT):.1f} {y0} V {y0 + h}" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 4"/>')
+        path = lambda k: 'M ' + ' L '.join(f'{X(b / 2):.1f} {Y(U(k, b / 2)):.1f}' for b in range(0, 201))
+        g.append(f'<path d="{path("B")}" fill="none" stroke="var(--mute)" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round"/>')
+        g.append(f'<path d="{path("A")}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>')
+        g += [f'<circle cx="{X(AT):.1f}" cy="{Y(U(k, AT)):.1f}" r="5" fill="var(--acc)"/>' for k in CURVE]
+        g.append(txt(x0 + w - 6, Y(U('A', 100)) + 20, 'A', 'var(--ink)', 'end', 600) + txt(x0 + w - 6, Y(U('B', 100)) - 9, 'B', 'var(--mute)', 'end', 600))
+        g.append(txt(x0 + w / 2, H - 6, 'cumulative data budget', 'var(--soft)', 'middle'))
+        g.append(f'<g transform="translate(15,{y0 + h / 2:.0f}) rotate(-90)">' + txt(0, 0, 'held-out AUC (higher = better)', 'var(--soft)', 'middle') + '</g>')
+        return (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Two simulated learning curves. At $20k curve A has reached AUC {U("A", AT):.2f} and curve B '
+                f'{U("B", AT):.2f}, but B is rising faster there; B passes A near $40k." style="display:block;width:100%;max-width:600px;height:auto">' + ''.join(g) + '</svg>')
+
+    def intervals():
+        """Fig. 3: two lifts per $1,000 with their 95% intervals, and the interval of their difference, which spans zero."""
+        W, H, x0, w = 480, 178, 160, 288      # the last tick label, centred on its tick, ends inside the drawing
+        X = lambda v_: x0 + (v_ + 0.006) / 0.018 * w
+        rows = [('assay A', MEAN, half, 'var(--mute)'), ('assay B', MEAN, half, 'var(--mute)'), ('difference, B &#8722; A', 0.0, half_diff, 'var(--acc)')]
+        g = [f'<path d="M {X(t_):.1f} 8 V 122" stroke="var(--rule)" stroke-width="1"/>' + txt(X(t_), 142, s, 'var(--mute)', 'middle')
+             for t_, s in ((-0.006, '&#8722;0.006'), (0.006, '+0.006'), (0.012, '+0.012'))]
+        g.append(f'<path d="M {X(0):.1f} 8 V 122" stroke="var(--grn)" stroke-width="1.5" stroke-dasharray="4 4"/>' + txt(X(0), 142, '0', 'var(--mute)', 'middle'))
+        for k, (name, m, hw, c) in enumerate(rows):
+            y = 28 + 38 * k
+            g.append(txt(0, y + 5, name, 'var(--ink)' if k == 2 else 'var(--soft)', weight=600 if k == 2 else 400)
+                     + f'<path d="M {X(m - hw):.1f} {y} H {X(m + hw):.1f} M {X(m - hw):.1f} {y - 6} v 12 M {X(m + hw):.1f} {y - 6} v 12" stroke="{c}" stroke-width="2.5" fill="none"/>'
+                     + f'<circle cx="{X(m):.1f}" cy="{y}" r="5" fill="{c}"/>')
+        g.append(txt(x0 + w / 2, H - 6, '&#916;AUC per $1,000 (higher = more lift)', 'var(--soft)', 'middle'))
+        return (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Two lifts of {MEAN} AUC per $1,000, each with a 95% interval of plus or minus {half:.4f}; '
+                f'the interval of their difference runs from minus {half_diff:.4f} to plus {half_diff:.4f} and spans zero." '
+                f'style="display:block;width:100%;max-width:600px;height:auto">' + ''.join(g) + '</svg>')
+
+    m = lambda s: f'<span class="m">{s}</span>'
+    step = lambda name, what: f'<div class="ph"><b>{name}</b><span class="ln">{what}</span></div>'
+    body = (
+        '<section class="abstract"><p><b>Different models need different data.</b> The data that fits a model is the data that improves a stated prediction most '
+        'for the same spend. That depends on the model and the task, so two teams can test the same two sources and rightly buy different ones, and one honest '
+        'answer is to buy neither. Nothing on this page ranks assays, labs or vendors. Every figure is an illustration, computed from its stated formula; the one measured model lift is the map&#8217;s own, between labs on one assay (section 05).</p></section>\n'
+        '<h2><span class="num">01</span>Same start, same spend, same test</h2>\n'
+        '<p>Two kinds of data about the same cells, for example an imaging assay and a sequencing assay, answer different biological questions. Neither is worth '
+        'more in itself. The comparison is what each adds to one model, and it is fair only when three things are held equal.</p>\n'
+        '<div class="fit3">' + step('Same start', 'the same training data already in hand, and the same prediction task')
+        + step('Same spend', 'the same amount spent on each candidate source of data')
+        + step('Same test', 'the improvement measured on the same independent test set') + '</div>\n'
+        '<p>A count of cells or features does not enter. More rows are worth nothing to a model that learns nothing from them.</p>\n'
+        '<h2><span class="num">02</span>Lift per $1,000 is the unit</h2>\n'
+        '<p>ROC AUC measures how well a model ranks positive examples above negative ones: 0.5 is chance, 1.0 a perfect ranking. The lift is the rise in AUC on '
+        'the held-out test set, and the value of a purchase is that lift per $1,000 spent.</p>\n'
+        f'<div class="eq"><span>{m("V")}&#160;=&#160;({m("AUC")}<sub>new</sub> &#8722; {m("AUC")}<sub>baseline</sub>) / (cost / $1,000)</span></div>\n'
+        '<figure><div class="fighead"><span class="fn">Fig. 1</span> Equal spend, three possible outcomes</div>\n'
+        + table(['Outcome', 'AUC with assay A', 'AUC with assay B', '&#916;AUC per $1,000, A and B'],
+                [[name, f'{a:.2f}', f'{b:.2f}', f'{value(a):.3f} and {value(b):.3f}'] for name, a, b in cases])
+        + f'<figcaption>Illustrative only. Baseline AUC {BASE:.2f}; ${ARM},000 spent on each assay. No model has been trained for these examples.</figcaption></figure>\n'
+        f'<p><b>Worked example.</b> A rise from {BASE:.2f} to {cases[0][1]:.2f} for ${ARM},000 is ({cases[0][1]:.2f} &#8722; {BASE:.2f}) / {ARM} = {value(cases[0][1]):.3f} AUC per $1,000. '
+        'If neither rise is large enough to matter to the team, the answer is to buy neither.</p>\n'
+        '<h2><span class="num">03</span>The best first purchase may not be the best next one</h2>\n'
+        '<p>More data usually returns less with each dollar. One budget is one point on a curve, so compare the whole learning curve. A cheap assay can improve a '
+        'model fast and then level off; a dearer one can keep adding signal after the first has saturated. The reverse is as possible.</p>\n'
+        '<figure><div class="fighead"><span class="fn">Fig. 2</span> Two possible learning curves</div>\n' + curves()
+        + f'<figcaption>Simulated curves, not assigned to any assay. A (solid): U(b) = {BASE:.2f} + {CURVE["A"][0]} (1 &#8722; e<sup>&#8722;b/{CURVE["A"][1]}</sup>); '
+        f'B (dashed): U(b) = {BASE:.2f} + {CURVE["B"][0]} (1 &#8722; e<sup>&#8722;b/{CURVE["B"][1]}</sup>); b in $1,000. Pink marks the comparison at ${AT}k.</figcaption></figure>\n'
+        + table([f'At ${AT}k', 'Curve A', 'Curve B'],
+                [['held-out AUC', f'{U("A", AT):.4f}', f'{U("B", AT):.4f}'],
+                 ['average &#916;AUC per $1,000, so far', f'{(U("A", AT) - BASE) / AT:.5f}', f'{(U("B", AT) - BASE) / AT:.5f}'],
+                 ['marginal &#916;AUC per $1,000, the next dollar', f'{slope("A", AT):.5f}', f'{slope("B", AT):.5f}']])
+        + f'<div class="eq"><span>average&#160;=&#160;[{m("U")}({m("b")}) &#8722; {m("U")}(0)] / {m("b")}</span><span class="gap"></span><span>marginal&#160;=&#160;d{m("U")} / d{m("b")}</span></div>\n'
+        f'<p>At ${AT}k, A has delivered more in total and B has the steeper slope. Between these two curves, B could be the better next purchase. A mix of the two '
+        'needs its own measured curve, because two assays can carry the same information or different information.</p>\n'
+        '<h2><span class="num">04</span>The measured lift decides, and it can say buy neither</h2>\n'
+        '<figure><div class="fighead"><span class="fn">Fig. 3</span> Uncertainty can leave the question open</div>\n' + intervals()
+        + f'<figcaption>Illustration only, not measured results: both lifts {MEAN}, standard error {SE}, paired correlation {RHO}; dot: the mean, bar: its 95% interval. '
+        f'The interval of the difference runs from &#8722;{half_diff:.4f} to +{half_diff:.4f}.</figcaption></figure>\n'
+        '<p>The team agrees the smallest lift worth paying for before the test is run. The test then has four honest answers.</p>\n'
+        + table(['The test shows', 'The answer'],
+                [['one source clears the agreed bar, and the paired interval separates it from the other <a class="ref" href="#r1">[1]</a>', '<strong>buy that source</strong>, for this model and this task'],
+                 ['both clear the bar, and the interval of their difference spans zero', '<strong>unresolved</strong>: say so, and choose on cost or convenience'],
+                 ['neither clears the bar', '<strong>buy neither</strong>'],
+                 ['the question is a mix of the two', '<strong>measure the mix</strong>: it has its own learning curve']])
+        + '<h2><span class="num">05</span>A shared &#8220;normal&#8221; makes the test fair</h2>\n'
+        '<p>The three conditions hold only when the cells behind each source of data are the same cells, behaving the same way. Today every lab&#8217;s control '
+        'cells sit in their own place, so a difference between two sources can be a difference between two labs. Datum Line&#8217;s map is the common ground: each '
+        'lab&#8217;s control wells, placed on one shared &#8220;normal&#8221;.</p>\n'
+        + table(['Comparison', 'Status', 'What is known'],
+                [['between labs, one assay', 'measured',
+                  f'Aligned on DMSO control wells alone, a lab&#8217;s known drugs agree {percent_change(a12["raw"], a12["field"])}% more with every other lab&#8217;s '
+                  f'({a12["raw"]:.3f} as measured, {a12["field"]:.3f} on the map; 1 = the same answer), higher in {ratio(a12["field_better_in"], "batches")}; the margin over the wrong compound '
+                  f'grows {percent_change(m12["raw"], m12["field"])}% ({m12["raw"]:.3f} to {m12["field"]:.3f}), in {ratio(m12["field_better_in"])}. A modest gain, on {e12["n_plates"]:,} public plates from {e12["n_labs"]} labs (results/e12).'],
+                 ['lift for a model, between labs', 'measured',
+                  f'{LIFT_LINE}; {B["near_ceiling"]} labs were already near the ceiling. Known positive controls, one assay (results/e21).'],
+                 ['between assays', '<span class="pend">not measured</span>',
+                  'It needs the same cells read by two assays. That is the first cross-assay pilot, a milestone of the <a href="../#09">deck&#8217;s plan</a>.']])
+        + '<h2>Assumptions and limits</h2>\n<ul class="lim">\n'
+        '<li>Equal budgets count everything: setup, quality control, failed runs, data processing and training.</li>\n'
+        '<li>Every model is tested on the same task, the same ground truth and the same inputs at prediction time.</li>\n'
+        '<li>AUC measures ranking, not calibration; a proper scoring rule such as log loss is reported beside it <a class="ref" href="#r2">[2]</a>.</li>\n'
+        '<li>Replicates are independent batches, not single cells: tests that ignore variation between replicates make false discoveries <a class="ref" href="#r3">[3]</a>.</li>\n'
+        '<li>Costs in the examples are round numbers for illustration, not quotes.</li>\n</ul>\n'
+        '<h2>References</h2>\n<ol class="refs">\n'
+        '<li id="r1">DeLong ER, DeLong DM, Clarke-Pearson DL. Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach. '
+        '<em>Biometrics</em> 44(3):837, 1988. <a href="https://doi.org/10.2307/2531595">doi:10.2307/2531595</a></li>\n'
+        '<li id="r2">Gneiting T, Raftery AE. Strictly proper scoring rules, prediction, and estimation. <em>Journal of the American Statistical Association</em> 102(477):359&#8211;378, 2007. '
+        '<a href="https://doi.org/10.1198/016214506000001437">doi:10.1198/016214506000001437</a></li>\n'
+        '<li id="r3">Squair JW, Gautier M, Kathe C, et al. Confronting false discoveries in single-cell differential expression. <em>Nature Communications</em> 12:5692, 2021. '
+        '<a href="https://doi.org/10.1038/s41467-021-25960-2">doi:10.1038/s41467-021-25960-2</a></li>\n</ol>\n')
+    style = ('<style>.fit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}@media (max-width:640px){.fit3{grid-template-columns:1fr}}'
+             'ul.lim{padding-left:20px;margin:0 0 14px}ul.lim li{margin-bottom:6px}.d-fit figure svg{margin:0 auto}.d-fit .abstract p{color:var(--ink)}.d-fit .pend{white-space:nowrap}</style>')      # the abstract's ground is lighter than the page in dark mode: ink keeps it AA
+    mast = ('<header class="mast"><div class="eyebrow"><span>Datum Line &#183; Data fit</span><span class="acc">AI &#215; Bio</span></div>\n'
+            '<h1>Which data should a model team <span class="acc">buy?</span></h1><p class="sub">Different models need different data. '
+            '<span class="grn">The measured lift decides.</span></p><div class="byline"><a class="back" href="./">&#8592; all documents</a> &#183; Kat Titterton &#183; San Francisco</div></header>\n')
+    assert head.count('<title>Datum Line &#183; Roadmap</title>') == 1
+    return (head.replace('<title>Datum Line &#183; Roadmap</title>', '<title>Datum Line &#183; Data fit</title>') + style
+            + '</head><body><main class="d-fit">' + mast + body + '</main></body></html>\n')
+
+
+fit = data_fit(r[:r.index('</head>')])
+
 def undated(text):
     """No event date on a document: the eyebrow keeps its subject and the byline its author, so a document travels."""
     text, a = re.subn(r'(<span class="acc">AI &#215; Bio) &#183; (?:\d{1,2} Sept|September 2026)(</span>)', r'\1\2', text)
@@ -551,7 +799,8 @@ def undated(text):
 
 
 # write only once every replacement has succeeded, so a failed run leaves the documents untouched
-for path, text in (('docs/whitepaper.html', w), ('docs/brand.html', b),
+for path, page in (('docs/whitepaper.html', w), ('docs/brand.html', b),
                    ('docs/landscape.html', l), ('docs/roadmap.html', r), ('docs/product-vision.html', v)):
-    open(path, 'w').write(undated(dmso_words(text)).replace('\\~', '~'))      # 26 Oct: a Markdown escape showed as "\\~$3M"
+    open(path, 'w').write(undated(dmso_words(page)).replace('\\~', '~'))      # 26 Oct: a Markdown escape showed as "\\~$3M"
+open('docs/data-fit.html', 'w').write(dmso_words(fit))      # new on 5 Dec 2026: it never carried an event date, so undated() has nothing to find
 print('documents rebuilt:', ACC, CHANCE, WELLS, CENTRED, SCALED, PERM, BATCH, SCOPE)

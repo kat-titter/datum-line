@@ -64,7 +64,7 @@ BOARDS = [
 # 17 Nov 2026 (Kat: "pitch should be pitch, appendix link out to supporting science and figures"): the talk prints no boards. Its
 # index is one row per judge question, each linking to the board (archive.html#A7), document or results file that answers it.
 SITE = 'https://kat-titter.github.io/datum-line/'
-DOC_NAMES = {'docs/whitepaper.html': 'white paper', 'docs/roadmap.html': 'roadmap'}
+DOC_NAMES = {'docs/whitepaper.html': 'white paper', 'docs/roadmap.html': 'roadmap', 'docs/data-fit.html': 'data fit'}
 TALK_INDEX = [
     ('Why not batch-correct it away?', ('A3', 'docs/whitepaper.html')),
     ('Does the same drug look the same in another lab?', ('A9', 'A14', 'results/e16-same-perturbation.json', 'results/e12-field-normalization.json')),
@@ -77,16 +77,19 @@ TALK_INDEX = [
     ('What is shared, and who owns it?', ('A18', 'A24')),
     ('Biosecurity: who uses it, and how?', ('A20',)),
     ('Reproducibility: who uses it, and how?', ('A9', 'A14', 'docs/whitepaper.html')),
+    # the map's second use, for a model team choosing data: a method note, with every figure an illustration (build_docs.data_fit)
+    ('Which data should a model team buy?', ('docs/data-fit.html',)),
     ('How does it work?', ('A19', 'A2', '04b')),
     ('What does the money buy? How big?', ('A21', 'A22', 'docs/roadmap.html'))]
 # 17 Nov, later (Kat, on the index: "center, make larger? should link out to each slide (auto-scroll)"): one column of thirteen
 # rows that share the page's height. The question, at 28 px, is a link to the first place that answers it; every place follows at
 # 22 px, the kind said once ("archive A9 A14"). Widths measured in the deck's fonts: the longest question is 636 px, the longest
 # set of links 421 px.
+# Fourteen rows since the data-fit question joined (5 Dec 2026): each row is a fourteenth of the height, about 36 px for a 34 px line.
 TALK_ROW = ('<div class="c" style="flex:1 1 0; min-height:0; display:flex; align-items:center; border-top:1px solid #e4e8e9; animation-delay:{delay:.2f}s;">'
             '<div style="display:flex; align-items:baseline; white-space:nowrap;">'
             '<a class="q" href="{url}" target="_blank" rel="noopener" style="flex:0 0 676px; ' + SANS + ' font-size:28px; font-weight:600; line-height:1.2;">{question}</a>'
-            '<span style="display:flex; align-items:baseline; gap:26px; ' + MONO + ' font-size:22px; line-height:1.2; color:#666e72;">{links}</span></div></div>')
+            '<span data-stage="link" style="display:flex; align-items:baseline; gap:26px; ' + MONO + ' font-size:22px; line-height:1.2; color:#666e72;">{links}</span></div></div>')
 
 
 def talk_target(target):
@@ -123,7 +126,7 @@ def talk_index(t):
     for old, new in (('>25 boards<', '>Supporting science<'),
                      ('<div style="display:flex; gap:28px; align-items:baseline;"><h2', '<div style="display:flex; gap:28px; align-items:center;"><h2'),
                      ('color:#14171a; width:371px; flex-shrink:0;">The rest, ', 'color:#14171a; white-space:nowrap; flex-shrink:0;">The rest, '),
-                     ('font-size:19px; line-height:1.4; color:#666e72; flex-grow:1;">Every number', 'font-size:22px; line-height:1.3; color:#666e72; flex-grow:1;">Every number'),
+                     ('font-size:19px; line-height:1.4; color:#666e72; flex-grow:1;">Every number', 'font-size:22px; line-height:1.3; color:#666e72; flex-grow:1;" data-stage="link">Every number'),
                      ('Every number comes from the code here or a cited source.<br>Unfinished work is marked pending.',      # 26 Oct, half the words
                       f'Every number: the code here or a cited source. All 25 boards: <a href="{SITE}archive.html" target="_blank" rel="noopener">archive</a><br>'
                       f'Documents: <a href="{SITE}docs/" target="_blank" rel="noopener">white paper, product vision, roadmap, landscape</a>')):
@@ -186,6 +189,32 @@ def a3_bars(s):
                 k1 = k0 + tag.end()
                 break
     return s[:k0] + card + s[k1:]
+
+
+CLAUSE = re.compile(r'(?<!&#\d\d\d;)(?<!&#\d\d\d\d;)(?<=[,;:]) ')      # after a comma, semicolon or colon (an entity's own semicolon is not one)
+
+
+def headlines(deck):
+    """Every board's headline sits on one line when the board is wide enough, and otherwise breaks only where the sense does: each
+    clause is kept whole, so the browser can break only after a comma, semicolon or colon. The headline's box is no longer a fixed
+    width; what stood beside it (the lede, a small figure) stays beside a short headline and drops under a long one. The index
+    (t10) and the talk slides write their own breaks. Runs last and undoes its own marks first, so two builds agree."""
+    def board(m):
+        if int(m.group(1)) < 11:
+            return m.group(0)
+        b = m.group(0); h = re.search(r'<h2([^>]*)>(.*?)</h2>', b, flags=re.S)
+        if not h:
+            return b
+        inner = re.sub(r'<span class="cl"[^>]*>(.*?)</span>', r'\1', h.group(2), flags=re.S)
+        if '<' in inner:                       # a headline with its own markup keeps it
+            return b
+        clauses = ' '.join(f'<span class="cl" style="white-space:nowrap;">{c}</span>' for c in CLAUSE.split(inner.strip()))
+        attrs = re.sub(r'width:\s*\d+px;', 'max-width:100%;', h.group(1))
+        row = list(re.finditer(r'<div style="display:\s*flex; gap:\s*40px; align-items:\s*baseline;[^"]*">', b[:h.start()]))
+        assert row, 'a board whose headline row changed shape'
+        r = row[-1]; open_tag = r.group(0) if 'flex-wrap' in r.group(0) else r.group(0)[:-2] + ' flex-wrap:wrap; row-gap:6px;">'
+        return b[:r.start()] + open_tag + b[r.end():h.start()] + f'<h2{attrs}>{clauses}</h2>' + b[h.end():]
+    return re.sub(r'<template id="t(\d+)">.*?</template>', board, deck, flags=re.S)
 
 
 def patch(deck):

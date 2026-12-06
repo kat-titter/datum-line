@@ -22,6 +22,7 @@ PINK, GREEN, INK, INK2, MUTE, FAINT, GRID, PANEL, PAPER = (
     '#be1e74', '#0f8f6c', '#14171a', '#454c50', '#666e72', '#949c9f', '#d3d8da', '#eceeef', '#f6f7f7')
 D_PINK, D_GREEN, D_TEXT, D_SOFT, D_DIM, D_BG = '#ef74ad', '#3fe0a0', '#f6f7f7', '#c9cfd1', '#949c9f', '#14171a'
 PALE_PINK = '#e9a3c6'
+G_TEXT = '#0a7457'      # the green as text on a light card: AA, where GREEN is 4.1:1
 N_TALK = 10
 N_BOARDS = 25          # A1-A25; the old A25 became slide 02's third view on 19 Oct 2026; the new A25 is the shared-data table that left slide 07 on 25 Oct
 # the talk slide each appendix board backs: its top line says so, and the slide's caption cites the board
@@ -76,8 +77,40 @@ def view_motion(n):
     return f'{paused} {{ animation-play-state: paused; }}\n    {running} {{ animation-play-state: running; }}'
 
 
+def ratio(count, noun=''):
+    """A count out of a whole, as the results files write it ('121 of 125'), in the deck's form: the fraction, what it counts, then
+    its percent in brackets: '121/125 batches (97%)'. The fraction shows the size of the sample, the percent reads at once."""
+    a, b = (int(x) for x in count.split(' of '))
+    return f'{a}/{b} {noun + " " if noun else ""}({round(100 * a / b)}%)'
+
+
+def percent_change(before, after):
+    """A comparison as its change, a signed whole percent: the deck says the change, never two raw values side by side (each
+    carries its own uncertainty, and a pair asks the reader to subtract). One home, so a headline and its chart cannot disagree."""
+    return round(100 * (after / before - 1))
+
+
 def results(name, folder='results'):
     return json.load(open(f'{folder}/{name}'))
+
+
+def bridge_numbers():
+    """The bridge's numbers (deck 06a, 06b; docs), read once from results/e20 and e21: the lab named from held-out DMSO wells, by
+    what the classifier was given (balanced accuracy), with chance and the wells it read; a model's lift on a lab it never saw
+    (logistic regression, nearest centroid, two wells same or different), per held-out lab, and the shuffled control; the curve."""
+    e20, e21 = results('e20-alignment-by-labs.json'), results('e21-auc-lift.json')
+    named = e20['named']; acc = {k: v['balanced_accuracy'] for k, v in named['balanced_accuracy'].items()}
+    nm = e21['all compounds']['name the compound']; lr = nm['logistic regression']
+    return {'named': {'as measured': acc['as measured'], 'aligned': acc["field's frame"], 'own controls': acc['own controls'],
+                      'plate mean removed': acc["plate's DMSO mean removed"], 'squares added': acc["control: field's frame, squares added"],
+                      'shuffled': acc['control: training labels shuffled'], 'chance': named['chance'],
+                      'wells': named['n_wells'], 'plates': named['n_plates'], 'folds': named['folds']},
+            'auc': {'as measured': lr['auc']['as measured'], 'own controls': lr['auc']['own controls'], 'aligned': lr['auc']["field's frame"]},
+            'lift': lr['lift_over_as_measured'], 'lift_over_own': lr['lift_over_own_controls'], 'own_over_measured': lr['own_controls_over_as_measured'],
+            'per_lab': {l: v["field's frame"] - v['as measured'] for l, v in lr['by_held_out_lab'].items()},
+            'near_ceiling': lr['labs_at_0.99_or_more_in_every_arm'], 'centroid': nm['nearest centroid']['lift_over_as_measured'],
+            'pairs': e21['all compounds']['same or different']['cosine of two wells']['lift_over_as_measured'],
+            'shuffled_auc': nm['control: training labels shuffled']['auc'], 'n_labs': e21['n_labs'], 'curve': e20['curve']}
 
 
 def lab_name(source):
@@ -259,7 +292,7 @@ def wall():
                            f'aria-label="{lab_name(src).capitalize()}&#8217;s DMSO cells"></div>')
     yours = (f'<div class="open"><span class="empty">+ your lab</span>'
              f'<div class="fill" style="background-image:url({uri("your-lab")});" role="img" aria-label="Your lab&#8217;s cells, filling the open tile"></div>'
-             f'<i class="ring" aria-hidden="true"></i><span class="yours">your lab</span></div>')
+             f'<i class="ring" aria-hidden="true"></i><span class="yours" data-stage="label">your lab</span></div>')
     return (f'<div class="wall">{"".join(tile(k, s) for k, s in enumerate(fields[:3]))}{yours}'
             f'{"".join(tile(k + 3, s) for k, s in enumerate(fields[3:]))}</div>')
 
