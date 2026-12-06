@@ -9,7 +9,7 @@ Usage:  python figures/build_docs.py
 import json
 import re
 
-from parts import dmso_words, ratio, percent_change, text  # one wording for the control wells; one form for a count and for a change; SVG text
+from parts import dmso_words, ratio, percent_change, text, bridge_numbers  # one wording for the control wells; one form for a count and for a change; SVG text
 from appendix import MARKET, PRESEED, MULTIPLIER, market, preseed_total   # the proposed prices and the plan, one source with the deck
 
 R = 'results'
@@ -25,6 +25,16 @@ pos = json.load(open(f'{R}/e2-plate-position-1053600681.json'))
 dr = json.load(open(f'{R}/e1b-drift-source_2.json'))
 e8 = json.load(open(f'{R}/e8-redteam.json'))['all_features']
 e12 = json.load(open(f'{R}/e12-field-normalization.json'))
+# 5 Dec 2026, the bridge (deck 06a, 06b): the lab named from aligned controls (e20) and a model's lift on a lab it never saw (e21)
+B = bridge_numbers(); LIFT = B['lift']; TEN, ELEVEN = (['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'][k]
+                                                 for k in (B['n_labs'] - 1, B['n_labs']))
+# the lift said once, for the white paper and the data-fit page
+LIFT_LINE = (f'A model trained on {TEN} labs names the compound in the {ELEVEN}th {LIFT["mean"] * 100:.1f} AUC points better aligned '
+             f'({B["auc"]["as measured"]:.3f} to {B["auc"]["aligned"]:.3f}; 95% interval {LIFT["ci95"][0] * 100:.1f} to {LIFT["ci95"][1] * 100:.1f}), '
+             f'higher in {LIFT["labs_higher"]} labs')
+BRIDGE = (f'Aligned this way, labs look alike: a classifier names the lab from held-out DMSO wells {B["named"]["aligned"] * 100:.1f}% of the time, against '
+          f'{B["named"]["as measured"] * 100:.1f}% as measured and {B["named"]["chance"] * 100:.1f}% chance; given each component&#8217;s square too it reaches '
+          f'{B["named"]["squares added"] * 100:.1f}%, so the centre aligns and the spread does not (results/e20). {LIFT_LINE} (results/e21).')
 e13 = json.load(open(f'{R}/e13-baseline-density.json'))
 GRID = [json.load(open(f)) for f in sorted(__import__('glob').glob(f'{R}/e12-field-normalization-*.json'))]
 LB = json.load(open(f'{R}/e14-leaderboard.json'))
@@ -302,7 +312,7 @@ w = swap(w, '<p><b>Why correction is not the answer.</b>',
          f'with every other lab rises from {BETWEEN["raw"]:.2f} to {BETWEEN["field"]:.2f}, in {BETWEEN["field_better_in"]} batches; the margin over the wrong compound '
          f'rises in {MARGIN["field_better_in"]}, so the map does not make every compound look alike. Normalised to the batch&#8217;s own controls, the usual practice, agreement is '
          f'{BETWEEN[USUAL]:.2f}, and the frame is above that in {BETWEEN["field_better_than_own_in"]} batches. The gain is between labs: agreement with a lab&#8217;s own first batch is unchanged ({SELF["raw"]:.2f}, {SELF["field"]:.2f}) and the '
-         f'spread of effect size between batches of a lab is {CV["raw"]:.2f} as measured, {CV["own"]:.2f} on own controls and {CV["field"]:.2f} in the frame (results/e12).</p>\n'
+         f'spread of effect size between batches of a lab is {CV["raw"]:.2f} as measured, {CV["own"]:.2f} on own controls and {CV["field"]:.2f} in the frame (results/e12). {BRIDGE}</p>\n'
          f'<p><b>Density.</b> Two references built from one lab each sit {REF_1["mean"]:.1f} within-plate spreads apart; from {REF_LABS} labs each, {REF_N["mean"]:.1f}, '
          f'close to one over root n. A lab&#8217;s own baseline settles by eight plates ({PLATES_1["mean"]:.2f} to {PLATES_8["mean"]:.2f}). The reference is what '
          f'tightens with every lab that joins (results/e13).</p>\n'
@@ -547,8 +557,8 @@ v = product_vision(v0)
 # ------------------------------------------------------------------ data fit: which data a model team should buy
 def data_fit(head):
     """docs/data-fit.html: the second use of the map, for a model team choosing data. A method note, not a result: every figure is
-    an illustration computed here from the stated formula, and no model has been trained. It ranks nothing: the answer is per
-    model and task, and "buy neither" and "unresolved" are answers. The only measured numbers are the map's own (results/e12).
+    an illustration computed here from the stated formula; the one trained model is e21's, a lift between labs on one assay. It ranks nothing: the answer is per
+    model and task, and "buy neither" and "unresolved" are answers. The only measured numbers are the map's own (results/e12, e20, e21).
     Written whole, in the documents' masthead and style (the roadmap's head)."""
     import math
     BASE, ARM = 0.70, 10                                    # the examples' baseline AUC and the spend on each assay, $k
@@ -614,7 +624,7 @@ def data_fit(head):
     body = (
         '<section class="abstract"><p><b>Different models need different data.</b> The data that fits a model is the data that improves a stated prediction most '
         'for the same spend. That depends on the model and the task, so two teams can test the same two sources and rightly buy different ones, and one honest '
-        'answer is to buy neither. Nothing on this page ranks assays, labs or vendors. Every figure is an illustration: no model has been trained.</p></section>\n'
+        'answer is to buy neither. Nothing on this page ranks assays, labs or vendors. Every figure is an illustration, computed from its stated formula; the one measured model lift is the map&#8217;s own, between labs on one assay (section 05).</p></section>\n'
         '<h2><span class="num">01</span>Same start, same spend, same test</h2>\n'
         '<p>Two kinds of data about the same cells, for example an imaging assay and a sequencing assay, answer different biological questions. Neither is worth '
         'more in itself. The comparison is what each adds to one model, and it is fair only when three things are held equal.</p>\n'
@@ -664,7 +674,8 @@ def data_fit(head):
                   f'Aligned on DMSO control wells alone, a lab&#8217;s known drugs agree {percent_change(a12["raw"], a12["field"])}% more with every other lab&#8217;s '
                   f'({a12["raw"]:.3f} as measured, {a12["field"]:.3f} on the map; 1 = the same answer), higher in {ratio(a12["field_better_in"], "batches")}; the margin over the wrong compound '
                   f'grows {percent_change(m12["raw"], m12["field"])}% ({m12["raw"]:.3f} to {m12["field"]:.3f}), in {ratio(m12["field_better_in"])}. A modest gain, on {e12["n_plates"]:,} public plates from {e12["n_labs"]} labs (results/e12).'],
-                 ['lift for a model', '<span class="pend">not measured</span>', 'No model has been trained on the map&#8217;s data for this comparison.'],
+                 ['lift for a model, between labs', 'measured',
+                  f'{LIFT_LINE}; {B["near_ceiling"]} labs were already near the ceiling. Known positive controls, one assay (results/e21).'],
                  ['between assays', '<span class="pend">not measured</span>',
                   'It needs the same cells read by two assays. That is the first cross-assay pilot, a milestone of the <a href="../#09">deck&#8217;s plan</a>.']])
         + '<h2>Assumptions and limits</h2>\n<ul class="lim">\n'

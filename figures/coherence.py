@@ -988,3 +988,4 @@ def apply(deck):
     deck = navigation(deck)
     deck = page(deck)
     return deck, report
+
