@@ -71,7 +71,7 @@ return runs;
 
 # (view, the run's first words), or (view, None) for its word budget
 HELD = {
-    ('02a', 'filed at Axiom Bio'),                    # the founder's record (02a tiles): what each number counts
+    ('02a', 'co-inventor, Axiom Bio'),                # the founder's record (02a tiles): what each number counts
     ('03b', 'why now'), ('03b', 'JUMP Cell Painting'), ('03b', None),      # 03b kept as is: the why-now pair and its sources
     ('05b', 'Pick the data'), ('05b', None),          # the data-fit card stays one card; 05b's member rows
     ('08', 'Datum Line hosts'), ('08', None),         # the product fact beside other tools; the six solid checks
