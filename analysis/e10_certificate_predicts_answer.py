@@ -53,21 +53,29 @@ def unit(v):
     return v / n if n else v
 
 
+def dmso_of(meta):
+    return (meta.Metadata_JCP2022 == DMSO).to_numpy()
+
+
 def load():
     meta, X = fd.load_poscon()
     return meta, X.to_numpy(), list(X.columns)
 
 
-def scale(meta, X, judged):
-    """Mean and standard deviation of the DMSO wells of every lab but the judged one."""
-    ref = (meta.Metadata_Source != judged).to_numpy() & (meta.Metadata_JCP2022 == DMSO).to_numpy()
-    mu, sd = X[ref].mean(axis=0), X[ref].std(axis=0)
+def scale(meta, X, judged, reference=None):
+    """Mean and standard deviation of the reference wells: the DMSO wells of every lab but the judged one, unless a mask names others."""
+    ref = (meta.Metadata_Source != judged).to_numpy() & (meta.Metadata_JCP2022 == DMSO).to_numpy() if reference is None else reference
+    wells = X[ref]
+    mu, sd = wells.mean(axis=0), wells.std(axis=0)
     return mu, sd, sd > 0
 
 
-def scaled(meta, X, judged):
-    mu, sd, ok = scale(meta, X, judged)
-    return np.clip((X[:, ok] - mu[ok]) / sd[ok], -fd.CLIP, fd.CLIP)
+def scaled(meta, X, judged, reference=None):
+    mu, sd, ok = scale(meta, X, judged, reference)
+    Z = X.copy() if ok.all() else X[:, ok]          # one copy, then worked on in place: three whole-table temporaries do not fit in 16 GB
+    Z -= mu[ok]
+    Z /= sd[ok]
+    return np.clip(Z, -fd.CLIP, fd.CLIP, out=Z)
 
 
 def batch_effects(meta, X, judged, Z=None, control=None):

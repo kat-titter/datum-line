@@ -2,7 +2,9 @@
 
     PYTHONPATH=analysis python -m unittest discover analysis/tests
 """
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -30,6 +32,57 @@ def synthetic(shift_last_batch=0.0, n_features=40, seed=0):
                     X.append(x)
     d = pd.DataFrame(rows)
     return d, pd.DataFrame(np.array(X, 'float32'), columns=[f'Cells_Texture_f{i}' for i in range(n_features)])
+
+
+class PosconLoader(unittest.TestCase):
+    def test_one_array_keeps_the_wells_and_columns_a_concat_would(self):
+        rng = np.random.default_rng(0)
+        with tempfile.TemporaryDirectory() as folder:
+            cache = Path(folder) / 'poscon'
+            cache.mkdir()
+            frames = []
+            for lab, dtype, extra in (('source_1', 'float32', True), ('source_2', 'float64', False)):
+                for plate in ('p1', 'p2'):
+                    d = pd.DataFrame(rng.normal(size=(6, 5)), columns=['Cells_a', 'Cells_b', 'Cells_null', 'Cells_huge', 'Cells_inf']).astype(dtype)
+                    d['Cells_constant'] = np.array(0.1, dtype)
+                    d.loc[2, 'Cells_null'] = np.nan
+                    d.loc[1, 'Cells_huge'] = 1e7
+                    d.loc[3, 'Cells_inf'] = np.inf
+                    if extra:
+                        d['Cells_only_one_lab_has'] = 1.0 + rng.normal(size=6).astype(dtype)
+                    d['Metadata_Source'], d['Metadata_Batch'], d['Metadata_Plate'] = lab, 'b1', f'{lab}{plate}'
+                    d['Metadata_JCP2022'] = ['JCP2022_033924'] * 4 + ['JCP2022_037716'] * 2
+                    (cache / lab).mkdir(exist_ok=True)
+                    d.to_parquet(cache / lab / f'{plate}.parquet')
+                    frames.append(d)
+            stale = Path(f'{cache}-matrix') / 'built-from-other-files'
+            stale.mkdir(parents=True)
+            meta, X = fd.load_poscon(cache)
+            self.assertFalse(stale.exists())                  # an array kept for other inputs is cleared
+            whole = pd.concat(frames, ignore_index=True)      # the table as a concat builds it
+            self.assertEqual(list(X.columns), ['Cells_a', 'Cells_b'])
+            self.assertEqual(X.to_numpy().dtype, np.float32)
+            np.testing.assert_array_equal(X.to_numpy(), whole[['Cells_a', 'Cells_b']].to_numpy('float32'))
+            self.assertEqual(list(meta.columns), ['Metadata_Source', 'Metadata_Batch', 'Metadata_Plate', 'Metadata_JCP2022'])
+            self.assertEqual(list(meta.Metadata_Plate), list(whole.Metadata_Plate))
+            built_from = fd.poscon_stamp(cache)
+            again_meta, again = fd.load_poscon(cache)         # the second call reads the kept array
+            self.assertTrue(any(Path(f'{cache}-matrix').glob('*/wells.npy')))
+            np.testing.assert_array_equal(again.to_numpy(), X.to_numpy())
+            self.assertEqual(list(again.columns), list(X.columns))
+            pd.testing.assert_frame_equal(again_meta, meta)
+            frames[0].to_parquet(cache / 'source_1' / 'p3.parquet')
+            self.assertNotEqual(fd.poscon_stamp(cache), built_from)   # a new plate file is a new name for everything built on the wells
+
+    def test_scaling_in_place_matches_the_formula(self):
+        d, X = synthetic()
+        meta = d.assign(Metadata_JCP2022=e10.DMSO)
+        x = X.to_numpy()
+        mu, sd, ok = e10.scale(meta, x, 'source_1')
+        np.testing.assert_array_equal(e10.scaled(meta, x, 'source_1'), np.clip((x[:, ok] - mu[ok]) / sd[ok], -fd.CLIP, fd.CLIP))
+        np.testing.assert_array_equal(x, X.to_numpy())        # the table itself is left as it was
+        only_lab_3 = (meta.Metadata_Source == 'source_3').to_numpy()
+        self.assertAlmostEqual(float(e10.scale(meta, x, 'source_1', only_lab_3)[0].mean()), -6.0, places=1)
 
 
 class BatchOrder(unittest.TestCase):

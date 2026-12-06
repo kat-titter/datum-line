@@ -40,7 +40,7 @@ PYTHONPATH=figures python figures/build_evidence.py && python figures/build_docs
 |---|---|---|
 | `e1_pull_wells.py` | fetch the DMSO wells of every compound plate | `cache/wells/` |
 | `e8_pull_wells.py` | fetch DMSO and positive-control wells of every compound plate | `cache/poscon/` |
-| `field.py` | shared loading and geometry; the judged lab never sets its own scale | |
+| `field.py` | shared loading and geometry; the judged lab never sets its own scale. The positive-control wells fill one array, kept after the first load | `cache/poscon-matrix/` |
 | `e1_lab_classifier.py` | can a classifier name the lab from DMSO wells, on plates it never saw? | `e1.json`, `e1-predictions.csv` |
 | `e1_vote.py` | how does that classifier vote on one plate? | `e1-vote-PLATE.json` |
 | `e1_redteam.py` | does e1 survive held-out batches, one microscope model, one feature family, plate centring? | `e1-redteam.json` |
@@ -61,8 +61,12 @@ PYTHONPATH=figures python figures/build_evidence.py && python figures/build_docs
 | `e17_same_labs_every_input.py` | which input names the lab best, profile or image, on the same labs, plates and wells, so every row has the same chance? | `e17-same-labs-every-input.json` |
 | `e18_median_cell.py` | does one strong positive control (AMG900) change cells the same way in every lab, against each lab's own DMSO? median cell per lab, nuclei and cell body | `e18-median-cell.json`, `figures/assets/median-cell/*.png`, `cache/e18/` |
 | `e19_rank_order.py` | do labs rank the same drugs in the same order by nuclear area, and does a shared frame change that? seven positive controls, every plate, each lab's own released profile; lab against lab, a lab against itself, shuffled labels; one list with each drug from a different lab, as raw pixels, ratio to own DMSO and a shared-frame rescale; the slide's wells, images against profile | `e19-rank-order.json` |
+| `e20_alignment_by_labs.py` | after a move learned on DMSO wells only, can the lab still be named? and does the gain on positive controls grow with the number of labs in the reference, 1 to 10? controls: wrong controls, labs dissolved, shuffled labels | `e20-alignment-by-labs.json`, `e20-points.csv`, `cache/e20/` |
+| `e21_auc_lift.py` | does the field's frame lift a model's score on a lab it never saw? name the compound from one well, and same or different compound for two wells; whole labs held out; delta AUC with a bootstrap over labs; 1 to 10 training labs; again without the strongest control | `e21-auc-lift.json`, `e21-points.csv`, `cache/e21/` |
+| `lift_figures.py` | the two figures of e20 and e21, drawn from their results files | `e20-alignment-by-labs.svg`, `e21-auc-lift.svg` |
 | `summarise_results.py` | one table of every headline number | `SUMMARY.md` |
-| `tests/test_field.py` | batch order, scaling, the replay and the failure rule, on synthetic data | |
+| `tests/test_field.py` | batch order, the loader, scaling, the replay and the failure rule, on synthetic data | |
+| `tests/test_alignment.py` | e12's frame for single wells, e20 and e21 on a small synthetic field; scores on cases with a known answer; both figures draw and parse | |
 | `e5`, `e7`, `pull_game_tiles.py` | written, not yet run on the full data | |
 
 The builders in [`figures/`](../figures/) write whole slides from these files and can be run

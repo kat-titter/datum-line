@@ -42,7 +42,10 @@ import e10_certificate_predicts_answer as e10
 
 SEED = 0
 METHODS = ('raw', 'own', 'scaled', 'field')
+ARMS = {'raw': 'as measured', 'own': 'own controls', 'field': "field's frame"}     # the three e20 and e21 compare, as their tables name them
 SD_FLOOR = 0.1      # of the field's standard deviation: a feature that does not vary in a batch is not divided by nothing
+K, SHRINK = 200, 0.2     # components and shrinkage of the headline run; e20 and e21 take the same
+MIN_DMSO = 30       # a batch with fewer DMSO wells has no covariance worth moving
 
 
 def sqrtm(C, inverse=False, floor=1e-6):
@@ -55,28 +58,41 @@ def cosine(a, b):
     return float(e10.unit(a) @ e10.unit(b))
 
 
-def effects_for(meta, X, judged, k, shrink, rng):
-    """Every batch's effect of every compound, four ways, in a space the judged lab did not shape."""
-    Z = e10.scaled(meta, X, judged)
+def frame(meta, X, judged, k, rng, reference=None):
+    """The space effects are measured in, set by the reference wells: the DMSO wells of every lab
+    but the judged one, unless a mask names others. Scaled wells, their components, the loadings
+    and the field's covariance."""
+    Z = e10.scaled(meta, X, judged, reference)
     lab = meta.Metadata_Source.to_numpy(); dmso = (meta.Metadata_JCP2022 == e10.DMSO).to_numpy()
-    ref = np.flatnonzero(dmso & (lab != judged))
+    ref = np.flatnonzero(dmso & (lab != judged) if reference is None else reference)
     pca = PCA(n_components=k, random_state=SEED).fit(Z[rng.choice(ref, min(len(ref), 20000), replace=False)])
     P = pca.transform(Z).astype('float64')
-    W = pca.components_.astype('float64')
-    C_field = np.cov(P[ref].T)
-    half_field = sqrtm(C_field)
+    return Z, P, pca.components_.astype('float64'), np.cov(P[ref].T)
 
+
+def batch_move(Pd, C_field, half_field, shrink):
+    """The move that takes a batch's DMSO covariance onto the field's; the batch's is shrunk toward the field's first."""
+    C_batch = (1 - shrink) * np.cov(Pd.T) + shrink * C_field
+    return half_field @ sqrtm(C_batch, inverse=True)
+
+
+def effects_for(meta, X, judged, k, shrink, rng, reference=None):
+    """Every batch's effect of every compound, four ways, in a space the judged lab did not shape."""
+    return effects_in(meta, *frame(meta, X, judged, k, rng, reference), shrink)
+
+
+def effects_in(meta, Z, P, W, C_field, shrink):
+    half_field = sqrtm(C_field)
     out = {m: {} for m in METHODS}
     idx = meta.groupby(['Metadata_Source', 'Metadata_Batch']).indices
     for (s, b), rows in idx.items():
         m = meta.iloc[rows]
         d = (m.Metadata_JCP2022 == e10.DMSO).to_numpy()
-        if d.sum() < 30:
+        if d.sum() < MIN_DMSO:
             continue
         Pb, Zb = P[rows], Z[rows]
         Pd = Pb[d]
-        C_batch = (1 - shrink) * np.cov(Pd.T) + shrink * C_field
-        move = half_field @ sqrtm(C_batch, inverse=True)
+        move = batch_move(Pd, C_field, half_field, shrink)
         sd = Pd.std(axis=0)
         sd_features = np.maximum(Zb[d].std(axis=0), SD_FLOOR)
         plate = m.Metadata_Plate.to_numpy(); jcp = m.Metadata_JCP2022.to_numpy()
@@ -100,10 +116,56 @@ def effects_for(meta, X, judged, k, shrink, rng):
     return out
 
 
+def wells_against_controls(meta, Z, P, W, C_field, shrink, control, wells):
+    """Raw, Own and Field for single wells, before any averaging: each well in `wells` against the
+    mean of its plate's `control` wells, scaled or moved by what the batch's control wells say.
+    Averaged over a compound's wells and then over plates, these are effects_in's effects.
+    Returns the rows used and one array per method, a row a well."""
+    half_field = sqrtm(C_field)
+    used, arms = [], {m: [] for m in ('raw', 'own', 'field')}
+    for rows in meta.groupby(['Metadata_Source', 'Metadata_Batch']).indices.values():
+        d, w = control[rows], wells[rows]
+        if d.sum() < MIN_DMSO:
+            continue
+        Pb, Zb = P[rows], Z[rows]
+        move = batch_move(Pb[d], C_field, half_field, shrink)
+        sd_features = np.maximum(Zb[d].std(axis=0), SD_FLOOR)
+        plate = meta.Metadata_Plate.to_numpy()[rows]
+        for p in np.unique(plate):
+            on = plate == p
+            if not (on & d).any() or not (on & w).any():
+                continue
+            raw = Pb[on & w] - Pb[on & d].mean(axis=0)
+            used.append(rows[on & w])
+            arms['raw'].append(raw)
+            arms['own'].append(((Zb[on & w] - Zb[on & d].mean(axis=0)) / sd_features) @ W.T)
+            arms['field'].append(raw @ move.T)
+    return np.concatenate(used), {m: np.concatenate(v) for m, v in arms.items()}
+
+
+def against_field(E, lab, failed):
+    """Each effect of the judged lab against the field's: the mean effect of every other lab, lab
+    means averaged so a large lab does not dominate, batches whose positive controls failed left out."""
+    fieldv = {}
+    for name in e10.POSCON.values():
+        labs = {}
+        for (s, b, c), v in E.items():
+            if c == name and s != lab and (s, b) not in failed:
+                labs.setdefault(s, []).append(v)
+        fieldv[name] = np.mean([np.mean(v, axis=0) for v in labs.values()], axis=0)
+    names = list(fieldv)
+    for (s, b, c), v in E.items():
+        if s != lab or (s, b) in failed:
+            continue
+        yield b, c, v, {'agree_field': cosine(v, fieldv[c]),
+                        'agree_wrong': float(np.mean([cosine(v, fieldv[n]) for n in names if n != c])),
+                        'matched': names[int(np.argmax([cosine(v, fieldv[n]) for n in names]))] == c}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--k', type=int, default=200)
-    ap.add_argument('--shrink', type=float, default=0.2)
+    ap.add_argument('--k', type=int, default=K)
+    ap.add_argument('--shrink', type=float, default=SHRINK)
     ap.add_argument('--reuse', action='store_true', help='summarise results/e12-points.csv without recomputing')
     ap.add_argument('--tag', default='', help='added to the output file names, for sensitivity runs')
     a = ap.parse_args()
@@ -120,25 +182,15 @@ def main():
         first = replay[lab]['batches'][0]['batch']
         for method in METHODS:
             E = eff[method]
-            fieldv = {}
-            for name in e10.POSCON.values():
-                labs = {}
-                for (s, b, c), v in E.items():
-                    if c == name and s != lab and (s, b) not in failed:
-                        labs.setdefault(s, []).append(v)
-                fieldv[name] = np.mean([np.mean(v, axis=0) for v in labs.values()], axis=0)
-            names = list(fieldv)
-            for (s, b, c), v in E.items():
-                if s != lab or b not in info or (s, b) in failed:
+            for b, c, v, agree in against_field(E, lab, failed):
+                if b not in info:
                     continue
                 own = E.get((lab, first, c))
                 rows.append({'lab': lab, 'batch': b, 'run': info[b]['run'], 'compound': c, 'method': method,
                              'drift': info[b]['from_baseline'], 'outside': info[b]['verdict'] == 'outside',
-                             'agree_field': cosine(v, fieldv[c]),
-                             'agree_wrong': float(np.mean([cosine(v, fieldv[n]) for n in names if n != c])),
+                             'agree_field': agree['agree_field'], 'agree_wrong': agree['agree_wrong'],
                              'agree_own': cosine(v, own) if own is not None and b != first else np.nan,
-                             'matched': names[int(np.argmax([cosine(v, fieldv[n]) for n in names]))] == c,
-                             'size': float(np.linalg.norm(v))})
+                             'matched': agree['matched'], 'size': float(np.linalg.norm(v))})
         print(lab, 'done', flush=True)
     if a.reuse:
         t = pd.read_csv(f'results/e12-points{a.tag}.csv')
