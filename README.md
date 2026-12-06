@@ -130,3 +130,7 @@ Kat Titterton, San Francisco
 ## License
 
 Code in this repository (`analysis/`, `figures/` builders and scripts) is MIT licensed; see [`LICENSE`](LICENSE). The deck, documents, text and figure designs are © 2026 Katherine Titterton, all rights reserved. Data shown comes from the public JUMP Cell Painting dataset (cpg0016), CC0.
+
+## History
+
+Commit messages were reworded on 2026-12-06 to describe the changes only; the files at every commit are unchanged.
