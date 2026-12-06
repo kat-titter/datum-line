@@ -804,13 +804,22 @@ for path, page in (('docs/whitepaper.html', w), ('docs/brand.html', b),
     open(path, 'w').write(undated(dmso_words(page)).replace('\\~', '~'))      # 26 Oct: a Markdown escape showed as "\\~$3M"
 open('docs/data-fit.html', 'w').write(dmso_words(fit))      # new on 5 Dec 2026: it never carried an event date, so undated() has nothing to find
 def hand_written_figures(path='docs/convergent-research-fro.html'):
-    """The Convergent submission is written by hand, as a dated snapshot; its budget and headline result must still equal the
-    sources the generated pages use, so a change to PRESEED or to e1 fails the build here instead of drifting."""
+    """The Convergent submission is written by hand, as a dated snapshot; each budget row and the headline result must still equal
+    the sources the generated pages use, so a change to PRESEED or to e1 fails the build here instead of drifting. A row is matched
+    with its label, so a figure is tied to its line."""
     page = open(path).read()
-    people = sum(k for _, _, k in PRESEED[:4])
-    want = [f'${_sub}k', f'${people}k', ASK, ACC, CHANCE] + [f'${k}k' for _, _, k in PRESEED[4:]]
-    missing = [w for w in want if w not in page]
-    assert not missing, f'{path} no longer matches its sources: {missing}'
+    k = dict((name, v) for name, _, v in PRESEED)
+    people = sum(v for _, _, v in PRESEED[:4])      # the first four lines of PRESEED are people: ED, scientific lead, ML engineer, payroll
+    rows = {'People (ED, scientific lead, ML engineer, payroll)': people, 'Planted-failure benchmark': k['benchmark playground'],
+            'Partner-lab bench time': k['partner-lab bench time'], 'Compute and storage': k['compute and storage'],
+            'Legal, IP, insurance, accounting': k['legal, IP, insurance, accounting'],
+            'Travel and partner visits': k['travel and partner visits'], 'Contingency (+100%)': _total - _sub}
+    wrong = [label for label, v in rows.items() if f'<tr><td>{label}</td><td>${v}k</td>' not in page]
+    if f'{ACC} balanced accuracy against {CHANCE} chance' not in page:
+        wrong.append('headline accuracy')
+    if f'Use of first {ASK}' not in page:
+        wrong.append('ask')
+    assert not wrong, f'{path} no longer matches its sources: {wrong}'
 
 
 hand_written_figures()
