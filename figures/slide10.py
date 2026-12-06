@@ -18,7 +18,7 @@ def flask(x, y, colour, dashed=False):
 
 
 def field_grid(replay):
-    """10 since 26 Oct (Kat: "i like the green square look like github frequency. use this in a plot style"): every lab's
+    """10 since 26 Oct, in the look of a green contribution graph, used as a plot: every lab's
     batches as a contribution graph. One row a lab, one square a batch in run order, its shade the plates in it (four levels at
     the quartiles, light to dark), light grey where a lab has no batch yet; the next lab's row open and dashed. The key reads
     Less to More, as on GitHub."""
@@ -32,11 +32,11 @@ def field_grid(replay):
     # units; rows sit 38 apart so those numbers clear each other, columns 30 apart so the grid still fits its column
     C, PX, PY, x0 = 22, 30, 38, 60
     S = 760 / (x0 + cols * PX + 8)      # px per unit: the grid fills the left column, 2/3 of the 1152-px row less 8 px
-    F, BIG = round(T_TEXT / S, 1), round(T_BIG / S, 1)      # 26 Oct (Kat: "font types are too varied in size")
+    F, BIG = round(T_TEXT / S, 1), round(T_BIG / S, 1)      # one type scale: text in px on stage
     g = []
     for r, lab in enumerate(labs):
         y = r * PY
-        g.append(text(x0 - 14, y + 20, str(lab_number(lab)), F, PINK if lab == 'source_2' else INK2, 'end', 700 if lab == 'source_2' else 400))      # every lab named (Kat, 26 Oct)
+        g.append(text(x0 - 14, y + 20, str(lab_number(lab)), F, PINK if lab == 'source_2' else INK2, 'end', 700 if lab == 'source_2' else 400))      # every lab named
         bs = replay[lab]['batches']
         for k in range(cols):
             fill = shades[level(bs[k]['n_plates'])] if k < len(bs) else '#e4e8e9'
@@ -60,7 +60,7 @@ def needs():
     total = preseed_total()[1]
     items = sorted([(1, 'executive director', ', to run it', 'person'),                  # A21's lines: leader; partner-lab bench time; benchmark partners
                     (PARTNERS, 'partner labs', ', bench time', 'lab'),
-                    (BENCHMARK_PARTNERS, 'benchmark partners', '', 'flag')], key=lambda i: i[0])      # 1, 2, 3 (Kat, 26 Oct)
+                    (BENCHMARK_PARTNERS, 'benchmark partners', '', 'flag')], key=lambda i: i[0])      # in the order 1, 2, 3
     soft = lambda t: pdf(f'<span style="font-weight:400; color:{MUTE};">{t}</span>') if t else ''
     row = lambda n, name, more, ic: (
         f'<div style="display:grid; grid-template-columns:30px 30px 1fr; align-items:center; gap:10px;">{icon(ic, INK2, 24)}'
@@ -77,8 +77,8 @@ def needs():
 
 
 def build():
-    """26 Oct (Kat: "more passion/joy"; the joy draft, approved): the wall of every lab's cells, and the ask under it, with the link.
-    1 Nov (Kat: "use cell images and animate empty data > your data transition"): the wall is 10's alone now and plays the fill
+    """26 Oct, for more passion and joy (the joy draft): the wall of every lab's cells, and the ask under it, with the link.
+    1 Nov, the cell images carry the move from empty data to your data: the wall is 10's alone now and plays the fill
     itself, the open tile filling with the listener's cells (parts.wall). The batch grid and the needs card (field_grid, needs,
     build_grid) stay one round in case they are missed. 1 Nov (coordinator): the call fits one line, and the needs, the board
     pointer and the open-code link leave the stage caption and the tiles for the foot line, in the reader's layer."""
@@ -120,7 +120,7 @@ def build_grid():
     <p class="pdfv" style="margin:0; {SANS} font-size:19px; line-height:1.45; color:{MUTE};">Labs share control images, free.<br>Each sees its &#8220;normal&#8221; next to everyone else&#8217;s.</p>
   </div>
   <div style="display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; flex-grow:1; min-height:0;">{left}{needs()}</div>
-  <a class="code" href="https://github.com/kat-titter/datum-line" target="_blank" rel="noopener" style="position:absolute; right:330px; bottom:15px; z-index:7; {MONO} font-size:22px; color:{INK2}; text-decoration:none;">open code {arrow()}</a>      <!-- 26 Oct (Kat: "ready for desci community"): MIT, public -->
+  <a class="code" href="https://github.com/kat-titter/datum-line" target="_blank" rel="noopener" style="position:absolute; right:330px; bottom:15px; z-index:7; {MONO} font-size:22px; color:{INK2}; text-decoration:none;">open code {arrow()}</a>      <!-- ready for the DeSci community: MIT, public -->
   {foot_line(stage='', html=f'<span style="color:{INK}; font-weight:500;">fig 7</span> one square: one batch, in run order, shaded by plates at the quartiles; a median of {med} plates ({lo} to {hi}); {n_plates:,} plates, JUMP [7], results/e9; A15, A20, A22, A24')}
 </div>'''
     return BASE_CSS, body, None

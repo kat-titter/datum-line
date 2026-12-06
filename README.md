@@ -17,9 +17,9 @@ Datum Line places a lab's control wells on a map of every lab running the same l
 ## 2. How to read the deck
 
 - **Scroll**, or use **↑ ↓ / Space / Page Up / Page Down**. **Home / End** jump to either end.
-- Slides **02** to **05** step through states: **click** (or press **→**). Four on 02, three on 04, two on 03 and 05.
+- Slides **02** to **06** step through states: **click** (or press **→**). Three on 02 and 06, two on 03, 04 and 05.
 - Animations play as each slide scrolls into view.
-- Slides 01–10 are the talk: the title; who is asking, the question asked at every bench, and how each lab answers it today, alone (search, ask, guess); one lab or eleven, and why now (more public cell data meets AI's thirst for pooled data, and a model trained on the pool learns the lab first); eleven labs, eleven normals, on a nested scale from cell to lab; controls alone flag the batches that go wrong; the product, the data every lab checks against; why it compounds as labs join, and how it starts; the market and its path; who else, and why not them; what the money buys; and where it goes, with the ask. Each talk slide's foot line says where its key numbers come from (a results file, a board or a numbered reference); press **D** for the full figure legends. The **appendix** is one index page: a row for each question a judge is likely to ask, linking to the board, document or results file that answers it. All 25 boards are in the [archive](https://kat-titter.github.io/datum-line/archive.html) under their codes, each at its own address (`archive.html#A7`), and a talk slide that points to a board says so ("archive A6"). The archive also keeps two views the talk no longer shows: slide 02's eleven cells and slide 04's check on one new batch (`archive.html#04b`).
+- Slides 01–10 are the talk: the title; who is asking, the question asked at every bench, and how each lab answers it today, alone (search, ask, guess); one lab or eleven, and why now (more public cell data meets AI's thirst for pooled data, and a model trained on the pool learns the lab first); eleven labs, eleven normals, on a nested scale from cell to lab; controls alone flag the batches that go wrong; the product, the data every lab checks against; aligned on controls alone, labs look alike and every lab reads its known drugs more clearly, and it compounds as labs join; the market and its path; who else, and why not them; what the money buys; and where it goes, with the ask. Each talk slide's foot line says where its key numbers come from (a results file, a board or a numbered reference); press **D** for the full figure legends. The **appendix** is one index page: a row for each question a judge is likely to ask, linking to the board, document or results file that answers it. All 25 boards are in the [archive](https://kat-titter.github.io/datum-line/archive.html) under their codes, each at its own address (`archive.html#A7`), and a talk slide that points to a board says so ("archive A6"). The archive also keeps two views the talk no longer shows: slide 02's eleven cells and slide 04's check on one new batch (`archive.html#04b`).
 
 ## 3. The evidence
 
@@ -30,6 +30,7 @@ All data shown is public: the **JUMP Cell Painting** consortium dataset (cpg0016
 - **The move predicts the answer.** Inside labs, the further a batch has drifted, the less its measured effect of the same positive controls agrees with the lab's own first batch: Spearman -0.71 over 118 batches.
 - **Same drug, same dose, different picture.** RSL3 at 10 µM in the three labs that ran it at that dose leaves 14–22% of cells in each, yet its wells agree 0.90 inside a lab and 0.49 across labs; the eight positive controls on the same plates split the same way (`results/e16`, seven wells: an example, not proof). JUMP ran a fourth lab at 0.625 µM; it is left out.
 - **Every lab ranks the same drug first; below it the order moves.** Seven positive controls at 5 µM on 1,829 plates: AMG900 enlarges nuclei in all eleven labs (×1.3 to 2.1 by each lab's own released profile, median ×1.9) and is first in every lab's order. The whole order agrees between labs at Spearman 0.71 (55 lab pairs; a lab against itself 1.00; chance 0.00), 0.54 without AMG900: the six drugs that move nuclear area by under 15% change places from lab to lab. One list with each drug measured in a different lab keeps the order at 0.46 on raw pixels and 0.86 as a ratio to each lab's own DMSO; rescaling each lab by its answer to the other shared drugs did not improve it (0.79). On the wells slide 05 shows, one lab's own profile gives ×1.36 where one analysis of its images gives ×1.95 (`results/e19`).
+- **Aligned on controls alone, labs look alike, and every lab reads its known drugs more clearly.** Each lab's DMSO wells are moved onto the other labs' (mean and covariance), and its drug wells make the same move. A classifier then names the lab from held-out DMSO wells 11.8% of the time, against 99.9% as measured and 9.1% chance (44.3% given squared features: the centre aligns, the spread does not; `results/e20`). A model trained on ten labs names the compound in the eleventh 1.5 AUC points better (0.4 to 2.8, 95%), higher in 11 of 11 labs; six labs were already near the ceiling (`results/e21`). Agreement on the same drugs rises over the first few labs in the reference and is flat after.
 - **A known answer can fail silently.** In four consecutive batches of one lab, 65 plates, the wells the public plate map labels as positive controls show no effect.
 
 Every number is produced by a script in [`analysis/`](analysis/) and stored in [`results/`](results/). [`results/SUMMARY.md`](results/SUMMARY.md) is the full table, and [`analysis/README.md`](analysis/README.md) says how to reproduce it, what did not reproduce from earlier versions of this deck, how each claim was red-teamed, and its limits.
@@ -106,13 +107,14 @@ Designed companions to the deck, same type and colour, each a web page with a PD
 | Competitive and collaborative landscape | [`docs/landscape.html`](docs/landscape.html) | [`docs/landscape.pdf`](docs/landscape.pdf) |
 | Brand and design style | [`docs/brand.html`](docs/brand.html) | [`docs/brand.pdf`](docs/brand.pdf) |
 | Funder brief | [`docs/funders.html`](docs/funders.html) | not printed |
+| Which data should a model team buy? | [`docs/data-fit.html`](docs/data-fit.html) | not printed |
 
 ## 7. Files
 
 | file | what |
 |---|---|
 | `index.html` | the deck: one self-contained page, every slide written by the builders in `figures/` from `results/`, images inlined, fonts from Google Fonts |
-| `datum-line-deck.pdf` | static vector PDF, 16 pages, printed from `index.html` by `figures/build_deck_pdf.py`; the click states of 02, 03, 04 and 05 become separate pages |
+| `datum-line-deck.pdf` | static vector PDF, 18 pages, printed from `index.html` by `figures/build_deck_pdf.py`; the click states of 02, 03, 04, 05 and 06 become separate pages |
 | `preview.png` | link-preview image: the title slide |
 | `docs/` | the documents above, with an index page |
 | `analysis/` | the scripts behind every number, with a reproduction guide |

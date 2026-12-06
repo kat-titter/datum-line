@@ -9,7 +9,7 @@ from appendix_kit import BOARD, H2, LEDE, FIGURE, NOTE, top_line
 
 # ------------------------------------------------------------------ A21
 PRESEED = [  # eighteen months; every line is a proposal
-    ('executive director, to run it', '18 months', 180),      # 17 Nov (Kat: "Nonprofit FRO", "An executive director"): was 'leader'
+    ('executive director, to run it', '18 months', 180),      # a nonprofit FRO has an executive director: was 'leader' until 17 Nov
     ('scientific lead (me)', '18 months', 180),
     ('ML engineer', 'from month 7', 160),
     ('payroll overhead', '20% of salaries', 104),
@@ -60,7 +60,7 @@ def a21():
   <div class="r" style="animation-delay:0.2s; {CARD} padding:10px 8px 4px; display:flex; flex-direction:column; flex-grow:1; min-height:0;">{table}</div>
   <div style="display:flex; gap:16px; align-items:stretch;">
     {decide('No in-house lab', 'Partner labs or a contract lab.<br>Own lab: costs more, proves less.', MUTE)}
-    {decide('What the money must show', f'<b style="color:{GREEN}">1</b> {M[0][0]}, paid from this grant &#183; <b style="color:{GREEN}">2</b> {M[1][0]}<br><b style="color:{GREEN}">3</b> {M[2][0]} &#183; <b style="color:{GREEN}">4</b> {M[3][0]} &#8594; five-year FRO funding', MUTE, grow=2)}
+    {decide('What the money must show', f'<b style="color:{GREEN}">1</b> {M[0][0]}, paid from this grant &#183; <b style="color:{GREEN}">2</b> {M[1][0]}<br><b style="color:{GREEN}">3</b> {M[2][0]} &#183; <b style="color:{GREEN}">4</b> {M[3][0]} &#183; <b style="color:{GREEN}">5</b> {M[4][0]} &#8594; five-year FRO funding', MUTE, grow=2)}
   </div>
   <div class="note" style="{NOTE}">salaries below market &#183; executive director and scientific lead paid &#183; nothing here committed</div>
 </div>"""
@@ -189,7 +189,7 @@ def a22():
     figure = a22_bar(base)
     runs, weeks, run = SCREEN
     screen, cert = runs * weeks * run, MARKET['price per dataset membership, $k'][1]      # $k: the screen to redo, and one dataset membership at the base price
-    note = lambda title, body, colour: (f'<div class="r" style="animation-delay:0.5s; flex:1; {CARD} padding:10px 16px; display:flex; flex-direction:column; justify-content:center; gap:4px;">'      # 17 Nov night: centred (Kat)
+    note = lambda title, body, colour: (f'<div class="r" style="animation-delay:0.5s; flex:1; {CARD} padding:10px 16px; display:flex; flex-direction:column; justify-content:center; gap:4px;">'      # centred
                                         f'{label(title, colour)}<span style="{SANS} font-size:15px; line-height:1.35; color:{INK};">{body}</span></div>')
     path_fig, rate = a22_path(base)
     body = f"""<div style="{BOARD}">
@@ -245,14 +245,14 @@ def a4():
 
 # ------------------------------------------------------------------ A15
 def a15():
-    """Who pays: every row is a membership to the repository (26 Oct, Kat: "product is really subscription/membership to data repo"); labs
+    """Who pays: every row is a membership to the repository, which is the product; labs
     join free by uploading; screening teams pay first. Prices are A22's assumptions."""
     from slide09 import ICON     # local: slide09 imports this module at load time
     rng = lambda key: f'~${MARKET[key][0]}&#8211;{MARKET[key][2]}k'
     # what each row builds, drawn with the path's own icons and colours (slides 06, 09, 10): map and subscriptions green, certificate pink, benchmark flag green
     icons = {'map': PATH_ICONS['map'], 'certificate': PATH_ICONS['certificate'], 'benchmark': ICON['flag'], 'subscriptions': PATH_ICONS['subscriptions']}
     tone = {'map': GREEN, 'certificate': GREEN, 'benchmark': GREEN, 'subscriptions': GREEN}
-    # 26 Oct 2026 (Kat): labs pay their way by uploading; AI teams pay the most, by API, and that is the main revenue
+    # labs pay their way by uploading; AI teams pay the most, by API, and that is the main revenue
     rows = [('labs and core facilities', 'membership: the repository and the map;<br>a check on every batch, the leaderboard', 'nothing: uploading controls earns it', 'the map', 'map', GREEN),
             ('teams that run cell screens all&#160;year', 'membership: a check on every batch they run', f'{rng("price per line per quarter, $k")}/line/quarter', 'first revenue', 'subscriptions', INK),
             ('AI labs and model builders', 'membership by API: aligned raw images from every lab', 'the most: priced by use, not yet set', 'main revenue', 'subscriptions', INK),

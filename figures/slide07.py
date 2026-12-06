@@ -56,7 +56,7 @@ def your_map(B, now):
     x, y = ax.X(here[0]), ax.Y(here[1]); nx, ny = ax.X(near[0]), ax.Y(near[1])
     g.append(f'<path d="M {x:.1f} {y:.1f} L {nx:.1f} {ny:.1f}" stroke="{INK2}" stroke-width="2.5" stroke-dasharray="7 7"/>')
     g.append(f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="11" fill="{GREEN}" stroke="#ffffff" stroke-width="4"/>')
-    # 26 Oct (Kat: "lines to connect related elements"): the batch in the drop zone above lands here; the stack sits about 100 units in
+    # a line connects related elements: the batch in the drop zone above lands here; the stack sits about 100 units in
     g.append(f'<g class="f" style="animation-delay:0.9s"><path d="M 103 0 L {x:.1f} {y - 18:.1f}" stroke="{PINK}" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.8"/></g>')
     g.append(f'<circle class="ping" cx="{x:.1f}" cy="{y:.1f}" r="16" fill="none" stroke="{PINK}" stroke-width="3"/>')
     g.append(f'<circle class="pop" style="animation-delay:1.2s" cx="{x:.1f}" cy="{y:.1f}" r="16" fill="{PINK}" stroke="#ffffff" stroke-width="4"/>')
@@ -133,7 +133,7 @@ def hub(n_wells, n_labs):
 
 
 def value(n_labs, n_wells):
-    """05 (26 Oct, Kat: "more simple, more clear ... conventional graphs too"): one idea, one drug's shared change. AMG900 (5 uM,
+    """05, simple and clear, with a conventional graph: one idea, one drug's shared change. AMG900 (5 uM,
     an Aurora kinase inhibitor: cells copy their DNA but cannot divide) in all eleven labs, each lab's median cell untreated and
     treated (results/e18), nuclei pink and cell bodies green; under each lab, on its column, a plain bar: its nuclear area treated
     over its own untreated, with 1x (DMSO) and the mean marked. Lab 2's bar is the one pink. The seven drugs' agreement, alone
@@ -144,20 +144,20 @@ def value(n_labs, n_wells):
     uri = lambda src, c: 'data:image/png;base64,' + base64.b64encode(open(f'figures/assets/median-cell/{src}-{c}.png', 'rb').read()).decode()
     W, Hh = 1168, 410
     S = min((1168 - 44) / (W + 12), (FIG_H - 31) / (Hh + 8))      # px per unit: the card's content box over the viewBox
-    px = lambda p: round(p / S, 1)      # 26 Oct (Kat: "font types are too varied in size, font, format. especially the AMG slide")
+    px = lambda p: round(p / S, 1)      # one type scale, this slide's type having varied the most
     cx0, P = 132, 93
-    cs = 74      # 26 Oct (Kat: "text a little cramped"): smaller crops, wider gaps
+    cs = 74      # the text sat cramped: smaller crops, wider gaps
     X = lambda k: cx0 + k * P
     bar20 = 20 / e18['window_um'] * cs
-    # 5 Nov (Kat: "design of this slide is a bit cluttered"): each fact once. The headline carries the range, so the card title, the
+    # 5 Nov, decluttered: each fact once. The headline carries the range, so the card title, the
     # dashed mean, the "1x = DMSO" label, the colour key and the bars' sampling note leave the stage for the reader's line; the drug and
     # its dose label their own row; the bars rise on the cells' columns against two quiet gridlines, 1x and 2x.
     y1 = 40; y2 = y1 + cs + 6
     g = [text(cx0 - 14, y1 + cs / 2 + 8, 'DMSO', px(T_TEXT), INK2, 'end'),
          text(cx0 - 14, y2 + cs / 2 - 4, 'AMG900', px(T_TEXT), INK2, 'end') + text(cx0 - 14, y2 + cs / 2 + 22, f'{e18["dose_um"]} &#181;M', px(T_TEXT), INK2, 'end')]
     for k, src in enumerate(labs):
-        g.append(text(X(k) + cs / 2, y1 - 12, str(lab_number(src)), px(T_TEXT), PINK if src == 'source_2' else INK2, 'middle', 700 if src == 'source_2' else 400))      # every lab named (Kat, 26 Oct: "only lab 2 labelled?")
-        # 9 Nov (Kat: the unit sits above the bar): twelve crops at one scale share one labelled bar, on the last AMG900 crop
+        g.append(text(X(k) + cs / 2, y1 - 12, str(lab_number(src)), px(T_TEXT), PINK if src == 'source_2' else INK2, 'middle', 700 if src == 'source_2' else 400))      # every lab named, not lab 2 alone
+        # the unit sits above the bar: twelve crops at one scale share one labelled bar, on the last AMG900 crop
         sb = lambda y: ((f'<path d="M {X(k) + cs - 6 - bar20:.1f} {y + cs - 7} h {bar20:.1f}" stroke="#f6f7f7" stroke-width="2" stroke-linecap="round"/>'
                          + text(X(k) + cs - 6, y + cs - 12, '20 &#181;m', px(13), '#f6f7f7', 'end', extra='style="font-family:\'IBM Plex Mono\', Menlo, monospace;"'))
                         if (k == len(labs) - 1 and y == y2) else '')
@@ -166,17 +166,17 @@ def value(n_labs, n_wells):
     # the bars: each lab's nuclear area, AMG900 over its own DMSO, on the cells' columns; air above, none inside
     by, bh, top = 402, 118, 2.6
     Y = lambda v: by - v / top * bh
-    # 17 Nov, night (Kat, fix 2: "x1.3-2.1, every plate"): the bars are each lab's own released profile over every plate (results/e19),
+    # 17 Nov, night (fix 2, the range x1.3 to 2.1 over every plate): the bars are each lab's own released profile over every plate (results/e19),
     # the range the README gives, so headline, bars and README say one range; the crops stay the median cells of three plates (e18)
     e19 = results('e19-rank-order.json')
     ratio = {s_: e19['fold_change_by_lab'][s_]['AMG900'] for s_ in labs}
     assert sorted(ratio) == sorted(e19['fold_change_by_lab']) and round(min(ratio.values()), 2) == e19['amg900']['fold_change_min']
     mean = e19['amg900']['fold_change_median']
     x_end = X(len(labs) - 1) + cs + 8
-    g.append(text(cx0 - 8, Y(top) - 12, 'signal: nuclear area vs own DMSO, every plate', px(T_TEXT), INK, weight=700))      # 17 Nov (the primer): the drug's effect is the signal, 04a's spread the noise
-    # 17 Nov (Kat: "AMG900: how does this increase nuclei size?"): the mechanism in a gloss where the drug's bars start; the chain
+    g.append(text(cx0 - 8, Y(top) - 12, 'signal: nuclear area vs own DMSO', px(T_TEXT), INK, weight=700))      # 17 Nov (the primer): the drug's effect is the signal, 04a's spread the noise
+    # how AMG900 enlarges nuclei: the mechanism in a gloss where the drug's bars start; the chain
     # and its sources ([38] aborted division, [39] polyploid) are in the notes line
-    # 17 Nov (Kat: "link it out in slides"): the gloss is the way in to the explainer that backs it, at
+    # the slide links out: the gloss is the way in to the explainer that backs it, at
     # explainers/amg900/, which carries the same mechanism in four figures and sixteen sources
     # pink on this slide already means lab 2, so the link keeps the gloss's own ink and is marked the way every
     # other link in this deck is marked: the out-arrow glyph after the words, no underline
@@ -202,9 +202,9 @@ def value(n_labs, n_wells):
 
 
 def repository(n_labs):
-    """05b until 17 Nov 2026, when workflow() took its place; kept so the view can return in one line. (26 Oct, Kat: "data repo: clarify combine existing public image data, private data. protect privacy of private data";
-    "cybersecurity and insurance angle: companies can back up free hard copies of raw data like amazon glacier ... this is how to
-    hook biotech"): what goes in, the public images and a company's own raw images, backed up free as the hook; what is shared,
+    """05b until 17 Nov 2026, when workflow() took its place; kept so the view can return in one line. The repository combines
+    public image data with private data and keeps the private data private; a free backup of raw images, as cold storage, is the
+    hook for biotech: what goes in, the public images and a company's own raw images, backed up free as the hook; what is shared,
     control wells on one map; what stays private, the rest; who pays, the members. All proposed except the public map."""
     box = lambda colour, ic, title, lines, delay: (
         f'<div class="r" style="animation-delay:{delay:.2f}s; box-sizing:border-box; padding:14px 18px; border-radius:12px; border:2px solid {colour}; '
@@ -233,9 +233,12 @@ def repository(n_labs):
             f'as members.">{inputs}{go(0.8)}{vault}{go(1.3)}{members}</div>')
 
 
+FIT = 'Pick the data that fits your model.'      # 05b, the AI-team caption's third line; slide 09's fifth milestone is its first test
+
+
 def workflow(B, now, known, n_labs):
-    """05b since 17 Nov 2026 (Kat, "Send all five", fix 1: the view was boxes; "show the workflow: a lab uploads its control wells
-    and gets a verdict, using lab 2's real case"). Three stations, drawn, left to right: a real plate of the batch, its control
+    """05b since 17 Nov 2026 (fix 1: the view was boxes). It shows the workflow, a lab uploading its control wells
+    and getting a verdict, on lab 2's real case. Three stations, drawn, left to right: a real plate of the batch, its control
     wells the only ones sent (metadata/well.csv.gz, as A18); the map, the public field in green and the batch in pink, tied to its
     own normal and to the next lab's; the check, the same two distances as ruler bars, then the verdict (results/e9, e11: the
     archive's 04b, replayed on public data). Carried over from the repository view (26 Oct): public images plus yours, only control
@@ -244,14 +247,14 @@ def workflow(B, now, known, n_labs):
     import csv, gzip
     from appendix import plate_map
     assert now['verdict'] == 'in distribution' and known == 'came out' and now['cell_count_vs_own_history'] == 'inside'
-    G_TEXT = '#0a7457'      # the green as text (AA on the card)
-    W, H = 1124, 336
+    W, H = 1124, 366      # one more caption line under the map than under the plate and the check (y3)
     nest = lambda name, x, y, c, size: (f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="{c}" color="{c}" stroke-width="1.7" '
                                         f'stroke-linecap="round" stroke-linejoin="round">{ICONS.get(name) or PATH_ICONS[name]}</svg>')
     go = lambda x, y, delay: (f'<path class="f" style="animation-delay:{delay:.1f}s" d="M {x} {y} h 30 m -10 -9 l 10 9 l -10 9" fill="none" stroke="{MUTE}" '
                               f'stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
     TOP, BOT = 42, 246      # the three drawings share one top and one bottom
     y1, y2 = 290, 320       # and the two lines under each
+    y3 = 350                # AI teams have a second use of the same map, so their caption has a third line
 
     # 1. the plate: one compound plate of the batch; its DMSO wells and JUMP's eight known drugs are the controls
     jcp = {'JCP2022_037716', 'JCP2022_025848', 'JCP2022_046054', 'JCP2022_035095',      # the positive controls (analysis/e8_pull_wells.py)
@@ -319,7 +322,10 @@ def workflow(B, now, known, n_labs):
     g.append(f'<g class="drop" style="animation-delay:1.7s"><circle cx="{here[0]:.1f}" cy="{here[1]:.1f}" r="10" fill="{PINK}" stroke="#ffffff" stroke-width="3"/>'
              + text(lx, here[1] - 20, 'new batch', T_TEXT, PINK, 'middle') + '</g>')
     g.append(f'<g class="f" style="animation-delay:3.6s">' + nest('ai-reads', MX, y1 - 21, INK2, 26) + text(MX + 34, y1, 'AI teams', T_TEXT, INK, weight=700)
-             + text(MX + 34, y2, 'aligned images, by API', T_TEXT, INK2) + '</g>')
+             + text(MX + 34, y2, 'aligned images, by API', T_TEXT, INK2)
+             # the same map, used a second way: a model team sees which data fits its model before it buys (docs/data-fit.html).
+             # A sentence in the member's own terms; nothing is ranked, and no lift between assays is measured yet (see FEET['s1'])
+             + text(MX + 34, y3, FIT, T_TEXT, INK2) + '</g>')
 
     # 3. the check: the two distances as rulers, one tick a plate spread, then the verdict
     CX = 836; bx = CX + 96
@@ -342,7 +348,7 @@ def workflow(B, now, known, n_labs):
     aria = (f'The workflow, on {lab_name(LAB)}&#8217;s public data. One 384-well plate: its {len(controls)} control wells are sent, the other {n_wells - len(controls)} stay private '
             f'and are backed up free. On the map of {n_labs} labs&#8217; public images the new batch lands {now["from_baseline"]:.1f} plate spreads from its own lab&#8217;s normal and '
             f'{now["to_nearest_other"]:.1f} from the next lab&#8217;s. The check answers normal: its known drugs match and its cells grew as usual. '
-            f'AI teams pay for aligned images by API, screening teams for a check on every batch.')
+            f'AI teams pay for aligned images by API, and pick the data that fits their model; screening teams pay for a check on every batch.')
     return (f'<div class="r fig" style="animation-delay:0.1s; position:absolute; left:56px; top:{FIG_TOP}px; width:1168px; height:{FIG_H}px; {CARD_ON_DARK} '
             f'padding:16px 22px; display:flex; align-items:center;">{svg(W, H, g, aria=aria)}</div>'), plate, len(controls)
 
@@ -495,7 +501,7 @@ def build():
     now = max((b for b in B if b['verdict'] == 'in distribution'), key=lambda b: b['n_plates'])
     e1 = results('e1.json')['all_sources']; n_wells, n_labs = e1['n_wells'], e1['n_labs']
     e18 = results('e18-median-cell.json'); e18s = e18['summary']
-    lo, hi = (results('e19-rank-order.json')['amg900'][k] for k in ('fold_change_min', 'fold_change_max'))      # 05a's title: every plate, each lab's own profile (17 Nov, night, Kat's pick)
+    lo, hi = (results('e19-rank-order.json')['amg900'][k] for k in ('fold_change_min', 'fold_change_max'))      # 05a's title: every plate, each lab's own profile (chosen 17 Nov, night)
     assert {len(v['plates']) for v in e18['labs'].values()} == {3}
     css = BASE_CSS + '''
     .ping { transform-box: fill-box; transform-origin: center; animation: ping 2.2s ease-out infinite; }
@@ -531,7 +537,9 @@ def build():
                        f'bars: distance in within-plate spreads over all {R["n_features"]:,} numbers; known drugs worked; {now["cells_per_well"]:.0f} cells per well, '
                        'in its usual range (results/e9, e11). Proposed, except the public map (JUMP, CC0 [7]). Raw images backed up free, off-site and '
                        'immutable: cold storage costs about $1 per TB a month [36]; one cyber insurer asks for a weekly offline or immutable backup [37]. '
-                       'The rest is encrypted and read by no one else. A11, A18, A24')
+                       'The rest is encrypted and read by no one else. AI teams, the second use: on one shared normal a model team can test which '
+                       'data improves its own model most for the same spend, per model and task; proposed, no lift between assays measured yet '
+                       '(docs/data-fit.html). A11, A18, A24')
     body = f'''<div class="flow step-0" style="width:1280px; height:720px; box-sizing:border-box; padding:52px 56px 46px; {DARK_BG} position:relative; overflow:hidden;">
   {dots(5, dark=True)}
   {header('05', '', dark=True, right_html=right)}
@@ -544,5 +552,5 @@ def build():
   {cue(2, dark=True)}
 
 </div>'''
-    steps = {'tag': ['The product', 'The workflow']}      # 17 Nov: 05b draws the workflow (fix 1); the repository view is repository(), kept      # 26 Oct: a second view, the repository (Kat: public and private data; free backup the hook); the member check is 04's second view      # 26 Oct (Kat: "cut or merge views"): the leaderboard left the talk; A17 in the archive covers it
+    steps = {'tag': ['The product', 'The workflow']}      # 17 Nov: 05b draws the workflow (fix 1); the repository view is repository(), kept      # 26 Oct: a second view, the repository (public and private data; free backup the hook); the member check is 04's second view      # 26 Oct, views cut or merged: the leaderboard left the talk; A17 in the archive covers it
     return css, body, steps

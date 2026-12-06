@@ -27,14 +27,18 @@ ICON = {'map': '<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><c
         'image': '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M3 9h2M19 9h2"/>',
         'flag': '<path d="M4 21V4h11l-1 3 1 3H4"/><path d="M4 10h11"/>',
         'receipt': '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'}
-# 26 Oct (Kat: "implement all suggested change"; "product is really subscription/membership to data repo"): the first labs outside JUMP,
+# The product is a membership to the data repository, so the milestones run: the first labs outside JUMP,
 # then the first paying member (a screening lab, the wedge, as the roadmap's phase 1 puts paid pilots by month 9), then the
 # benchmark and the model; the paying member is the one pink point. appendix.a21 reads the titles.
 LINE = MARKET['price per line per quarter, $k']
-MILESTONES = [(f'data from {WORD[PARTNERS]} partner labs, the first outside JUMP', pdf('U2OS first, then any line'), 'map', 'first data outside JUMP'),
-              ('first paying member', pdf(f'a screening lab, ~${LINE[0]}&#8211;{LINE[2]}k/line/quarter, A22'), 'receipt', 'first paying member'),
-              ('benchmark playground', pdf('known drugs, planted faults, A4, A16'), 'flag', 'benchmark playground'),
-              ('model for any cell', pdf(f'from one brightfield image; chance {CHANCE:.1f}%, A10, A19'), 'image', 'model for any cell')]
+# each row: the milestone's name, its reader's note, an icon, the stage label, and a second statement where it has one
+MILESTONES = [(f'data from {WORD[PARTNERS]} partner labs, the first outside JUMP', pdf('U2OS first, then any line'), 'map', 'first data outside JUMP', ''),
+              ('first paying member', pdf(f'a screening lab, ~${LINE[0]}&#8211;{LINE[2]}k/line/quarter, A22'), 'receipt', 'first paying member', ''),
+              ('benchmark playground', pdf('known drugs, planted faults, A4, A16'), 'flag', 'benchmark playground', ''),
+              ('model for any cell', pdf(f'from one brightfield image; chance {CHANCE:.1f}%, A10, A19'), 'image', 'model for any cell', ''),
+              # the data-fit use of the map (05b, docs/data-fit.html) needs matched data nobody has yet: the same cells read by two
+              # assays. The pilot is that first measurement; its second statement sits under its name on the timeline
+              ('first cross-assay pilot', pdf('which data lifts a model most for the same spend; proposed, docs/data-fit.html'), 'flag', 'first cross-assay pilot', 'same cells, two assays')]
 PAID = 1      # the paying member: the one pink step
 
 SQ = 24
@@ -87,7 +91,7 @@ FIGURE = [playground, labs, any_image, seal]
 
 
 def money(sub, total):
-    """09 (26 Oct, Kat: "raising how much, for what? should be more clear"): where the round goes, one bar: people, the benchmark
+    """09, how much is raised and for what, made clear: where the round goes, one bar: people, the benchmark
     (playground and partner-lab bench time), the rest; each part asked at A21's planned cost times the overrun rule, so the parts
     add to the headline's total."""
     bench = sum(k for name, _, k in PRESEED if name in ('benchmark playground', 'partner-lab bench time'))
@@ -97,7 +101,7 @@ def money(sub, total):
     seg = lambda k, name, v, c: (f'<div class="r" style="animation-delay:{0.3 + 0.2 * k:.1f}s; flex:{v} 1 0; min-width:0; height:46px; box-sizing:border-box; padding:0 14px; '
                                  f'display:flex; align-items:center; justify-content:space-between; gap:8px; background:{c}; {SANS} font-size:20px; color:#ffffff; white-space:nowrap; overflow:hidden;">'
                                  f'<span>{name if v / sub > 0.15 else ""}</span><span style="font-weight:700;">${v * MULTIPLIER / 1000:.2f}M</span></div>')
-    # 26 Oct (Kat: "business model more sexy specifics: how much $ raise, what to use it on"): under each part, its line items, named
+    # The business model in specifics, how much is raised and what it buys: under each part, its line items, named
     # and asked (A21's planned cost x the overrun rule), so every dollar of the round has a place
     SHORT = {'executive director, to run it': 'an executive director', 'scientific lead (me)': 'scientific lead (me)', 'ML engineer': 'ML engineer, from month 7',
              'payroll overhead': 'payroll overhead', 'benchmark playground': 'playground, ~60 plates', 'partner-lab bench time': '3 partner labs',
@@ -117,28 +121,34 @@ def money(sub, total):
 
 def build():
     """09 since 17 Nov (pitch minimum: "use minimum necessary compelling science and figures for pitch"): one full-width timeline,
-    a tick per stage. Today (public data, no revenue yet), then the eighteen months the round pays for on one card (four steps in
+    a tick per stage. Today (public data, no revenue yet), then the eighteen months the round pays for on one card (five steps in
     order, the first paying member the one pink point), then the five-year FRO. The budget bars and their key left the talk:
     board A21 lists every line (26 Oct's bar chart is in the archive's history)."""
     sub, total = preseed_total()
-    steps = [(t, s_) for t, _, _, s_ in MILESTONES]
-    LINE_Y, R, CARD_X, STEP, TOP = 116, 24, 330, 162, 164      # the line's height, a step's radius, where the card starts, a step's width, where labels start
+    steps = [(f'{t}: {more}' if more else t, s_, more) for t, _, _, s_, more in MILESTONES]      # the reader's title, the stage label, its second line
+    whole = lambda s_: re.sub(r'(\S+-\S+)', r'<span style="white-space:nowrap;">\1</span>', s_)      # a hyphen is a break point: a compound stays whole
+    # five steps on one line: 'today' and the five-year label each wrap one line more, so the steps keep one spacing and every
+    # label keeps its phrases whole. Widths measured in the deck's font at 22 px: 'outside JUMP' 142, 'first cross-assay' 168,
+    # '129 batches mapped' 211, 'five-year' 84 (the last step is the widest, so it alone sets the card's right edge)
+    LINE_Y, R, CARD_X, STEP, LAST, TOP = 116, 24, 230, 156, 182, 164      # the line's height, a step's radius, where the card starts, a step's width, the last step's, where labels start
+    assert len(steps) == 5 and not any(more for _, _, more in steps[:-1]) and CARD_X + 22 + 4 * STEP + LAST + 8 + 16 + 86 <= 1168, 'the timeline is laid out for five steps'
     lab = f'{SANS} font-size:{T_TEXT}px; line-height:1.2; text-wrap:balance;'
     cap = f'position:absolute; top:22px; {MONO} font-size:{T_TEXT}px; letter-spacing:0.08em; text-transform:uppercase; color:{INK2};'
     mile = ''.join(
-        f'<div class="r" style="animation-delay:{1.0 + 0.2 * k:.2f}s; position:absolute; left:{CARD_X + 22 + k * STEP}px; top:{LINE_Y - R}px; width:{STEP - 14}px;">'
+        f'<div class="r" style="animation-delay:{1.0 + 0.2 * k:.2f}s; position:absolute; left:{CARD_X + 22 + k * STEP}px; top:{LINE_Y - R}px; width:{(LAST if k == len(steps) - 1 else STEP) - 12}px;">'
         f'<span style="width:{2 * R}px; height:{2 * R}px; border-radius:50%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; '
         f'{"background:" + PINK + ";" if k == PAID else "background:#ffffff; border:2.5px solid " + GREEN + ";"} {SANS} font-size:{T_TEXT}px; font-weight:700; '
         f'color:{"#ffffff" if k == PAID else GREEN};">{k + 1}</span>'      # the number inside its circle: one element, its own background
-        f'<span style="display:block; margin-top:{TOP - LINE_Y - R}px; {lab} font-weight:600; color:{PINK if k == PAID else INK};">{talk_span(stage) + pdf(title)}</span></div>'
-        for k, (title, stage) in enumerate(steps))
-    # 26 Oct (Kat: "a progress line"): where the plan starts, done on public data, with the honest revenue count
+        f'<span style="display:block; margin-top:{TOP - LINE_Y - R}px; {lab} font-weight:600; color:{PINK if k == PAID else INK};">{talk_span(whole(stage)) + pdf(title)}</span>'
+        + (f'<span class="talk" style="display:block; {lab} line-height:1.3; color:{INK2};">{more}</span>' if more else '') + '</div>'
+        for k, (title, stage, more) in enumerate(steps))
+    # a progress line: where the plan starts, done on public data, with the honest revenue count
     today = (f'<span style="{cap} left:0;">today</span>'
-             f'<div class="r" style="animation-delay:0.4s; position:absolute; left:0; top:{LINE_Y - 14}px; width:{CARD_X - 24}px;">'
+             f'<div class="r" style="animation-delay:0.4s; position:absolute; left:0; top:{LINE_Y - 14}px; width:{CARD_X - 16}px;">'
              f'<span style="display:block; width:28px; height:28px; border-radius:50%; background:{GREEN};"></span>'
-             f'<span style="display:block; margin-top:{TOP - LINE_Y - 14}px; {lab} font-weight:600; color:{INK};">{N_LABS} labs, {N_BATCHES} batches mapped</span>'
-             f'<span style="display:block; {lab} line-height:1.3; color:{INK2};">from public data{pdf(" (JUMP [7], results/e9)")}; no revenue yet</span></div>')
-    card_w = 22 + len(steps) * STEP + 8
+             f'<span style="display:block; margin-top:{TOP - LINE_Y - 14}px; {lab} font-weight:600; color:{INK};">{N_LABS} labs, <span style="white-space:nowrap;">{N_BATCHES} batches mapped</span></span>'
+             f'<span style="display:block; {lab} line-height:1.3; color:{INK2};"><span style="white-space:nowrap;">from public data{pdf(" (JUMP [7], results/e9)")};</span> <span style="white-space:nowrap;">no revenue yet</span></span></div>')
+    card_w = 22 + (len(steps) - 1) * STEP + LAST + 8
     card = (f'<div class="r" style="animation-delay:0.7s; position:absolute; left:{CARD_X}px; top:0; width:{card_w}px; height:100%; {CARD}"></div>'
             f'<span style="{cap} left:{CARD_X + 22}px;">by month 18</span>')
     tip = 1160      # the line runs from today's dot, through the card, to an arrowhead at the five-year FRO
@@ -146,9 +156,9 @@ def build():
             f'<path d="M 14 {LINE_Y} H {tip - 2}" stroke="{GREEN}" stroke-width="3" opacity=".5"/>'
             f'<path d="M {tip - 12} {LINE_Y - 9} L {tip} {LINE_Y} L {tip - 12} {LINE_Y + 9}" fill="none" stroke="{GREEN}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     fro = (f'<span class="r" style="animation-delay:1.9s; position:absolute; right:0; top:{TOP}px; width:{1168 - CARD_X - card_w - 16}px; text-align:right; '
-           f'{lab} color:{INK2};">five-year FRO funding</span>')      # 17 Nov (Kat: "Nonprofit FRO"): was "seed round"
+           f'{lab} color:{INK2};">five-year FRO funding</span>')      # 17 Nov, as a nonprofit FRO: was "seed round"
     timeline = (f'<div role="img" aria-label="Today: {N_LABS} labs and {N_BATCHES} batches mapped from public data, no revenue yet. By month 18, in order: '
-                + ', '.join(s_ for _, s_ in steps) + f'. Then five-year FRO funding." style="position:relative; width:1168px; height:288px;">{card}{line}{today}{mile}{fro}</div>')
+                + ', '.join(s_ for _, s_, _ in steps) + f'. Then five-year FRO funding." style="position:relative; width:1168px; height:288px;">{card}{line}{today}{mile}{fro}</div>')
     body = f'''<div style="width:1280px; height:720px; box-sizing:border-box; padding:52px 56px 80px; display:flex; flex-direction:column; gap:18px; {LIGHT_BG} position:relative; overflow:hidden;">
   {dots(9)}
   {header('09', 'The raise')}
