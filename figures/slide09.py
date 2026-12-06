@@ -142,7 +142,7 @@ def build():
         f'<span style="display:block; margin-top:{TOP - LINE_Y - R}px; {lab} font-weight:600; color:{PINK if k == PAID else INK};">{talk_span(whole(stage)) + pdf(title)}</span>'
         + (f'<span class="talk" style="display:block; {lab} line-height:1.3; color:{INK2};">{more}</span>' if more else '') + '</div>'
         for k, (title, stage, more) in enumerate(steps))
-    # 26 Oct (Kat: "a progress line"): where the plan starts, done on public data, with the honest revenue count
+    # a progress line: where the plan starts, done on public data, with the honest revenue count
     today = (f'<span style="{cap} left:0;">today</span>'
              f'<div class="r" style="animation-delay:0.4s; position:absolute; left:0; top:{LINE_Y - 14}px; width:{CARD_X - 16}px;">'
              f'<span style="display:block; width:28px; height:28px; border-radius:50%; background:{GREEN};"></span>'

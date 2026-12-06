@@ -504,7 +504,7 @@ TRIM = {                               # fewer words on slides that are not writ
             'line-height:1.3; color:#454c50; margin-top:auto;">one cell line &#183; six papers &#183; all look different</span>'),
            ('gap:3px; padding:8px 0 8px 14px; margin-top:4px; border-left:3px solid', 'gap:3px; padding:8px 0 8px 14px; margin-top:4px; flex:1; justify-content:center; border-left:3px solid')],
 }
-# Kat's papers, newest first: short title, journal, year, first author and the first author's institution, as printed (checked against
+# The scientific lead's papers, newest first: short title, journal, year, first author and the first author's institution, as printed (checked against
 # PubMed, Crossref and bioRxiv on 15 Oct 2026). Full citations: README.
 PAPERS = [('Cell Painting in primary human hepatocytes', 'Cell Systems', 2026, 'Ewald', 'Broad Institute'),
           ('Counting cells predicts bioactivity benchmarks', 'Nat Commun', 2026, 'Seal', 'Univ. of Cambridge'),

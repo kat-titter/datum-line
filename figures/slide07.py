@@ -174,7 +174,7 @@ def value(n_labs, n_wells):
     mean = e19['amg900']['fold_change_median']
     x_end = X(len(labs) - 1) + cs + 8
     g.append(text(cx0 - 8, Y(top) - 12, 'signal: nuclear area vs own DMSO', px(T_TEXT), INK, weight=700))      # 17 Nov (the primer): the drug's effect is the signal, 04a's spread the noise
-    # 17 Nov (Kat: "AMG900: how does this increase nuclei size?"): the mechanism in a gloss where the drug's bars start; the chain
+    # how AMG900 enlarges nuclei: the mechanism in a gloss where the drug's bars start; the chain
     # and its sources ([38] aborted division, [39] polyploid) are in the notes line
     # the slide links out: the gloss is the way in to the explainer that backs it, at
     # explainers/amg900/, which carries the same mechanism in four figures and sixteen sources
