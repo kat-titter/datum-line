@@ -988,3 +988,133 @@ def apply(deck):
     deck = navigation(deck)
     deck = page(deck)
     return deck, report
+
+
+# The stage text lint (5 Dec 2026): on every talk view, every text run the room sees has a job, and the view stays inside a word
+# budget. A run passes when it is a headline (h1 to h3), a key number (40 px or more, a figure with at most three words), a label on
+# a mark or axis (SVG text, HTML text drawn over a figure, or the unit under a key number), a legend or key entry (text on the same
+# row as its swatch or icon), or an index link (inside an <a>). A builder can say a run's job with data-stage="headline | number |
+# label | key | link" where the page structure cannot show it. A label or key entry is six words at most: a longer run is a sentence. Anything else is floating text: it fails with its view, text and
+# position, and goes to the notes (.pdf, .pdfv) or is cut. The budget counts every stage word but the numerals that name the data
+# and the values on a figure (lab numbers, axis ticks, prices); a talk view over STAGE_WORDS[1] fails.
+#
+#     PYTHONPATH=figures python figures/coherence.py --lint index.html [--json OUT]
+STAGE_WORDS = (30, 50)
+LINT_JS = r'''
+const vis = e => { for (let n = e; n && n !== r.host; n = n.parentNode || n.host) { if (n.nodeType !== 1) continue; const c = getComputedStyle(n);
+  if (c.display === 'none' || c.visibility === 'hidden' || parseFloat(c.opacity) < 0.05) return false; } const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+const box = e => e.getBoundingClientRect();
+const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.3 * Math.min(a.height, b.height);
+const inside = (a, b) => a.left >= b.left - 2 && a.right <= b.right + 2 && a.top >= b.top - 2 && a.bottom <= b.bottom + 2;
+const figures = [...r.querySelectorAll('img, canvas, svg')].filter(f => vis(f) && !(f.parentElement && f.parentElement.closest('svg'))
+  && (f.getAttribute('viewBox') || '').trim() !== '0 0 24 24').map(box).filter(b => b.width * b.height > 12000);
+const swatch = n => { if (!(n instanceof Element) || !vis(n)) return false; const b = box(n); if (b.width > 34 || b.height > 34 || b.width < 4) return false;
+  if (n.tagName.toLowerCase() === 'svg') return true; const c = getComputedStyle(n);
+  return (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || parseFloat(c.borderTopWidth) > 0 || !!n.querySelector('svg'); };
+const marks = [...r.querySelectorAll('img, canvas, svg, [style*="border-radius:50%"]')].filter(m => vis(m) && !(m.parentElement && m.parentElement.closest('svg')));
+const runs = [];
+const walker = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n;
+while ((n = walker.nextNode())) {
+  const t = n.textContent.replace(/\s+/g, ' ').trim(); if (!t) continue; const e = n.parentElement; if (!e || !vis(e)) continue;
+  if (e.closest('style, script, title, desc')) continue;
+  let px; if (e instanceof SVGElement) { const fs = parseFloat(getComputedStyle(e).fontSize); const m = e.getScreenCTM(); px = fs * (m ? Math.hypot(m.a, m.b) : 1); }
+  else px = parseFloat(getComputedStyle(e).fontSize);
+  const b = box(e); const words = t.split(' ').filter(w => /[A-Za-z0-9\u00C0-\u024F]/.test(w)).length; let role = null;
+  const near = m => { const q = box(m); const gapX = Math.max(q.left - b.right, b.left - q.right, 0), gapY = Math.max(q.top - b.bottom, b.top - q.bottom, 0);
+    return (gapY === 0 && gapX <= 20) || (gapX === 0 && gapY <= 14); };
+  if (e.closest('h1, h2, h3') || (px >= 40 && b.top < 200)) role = 'headline';
+  else if (e.closest('a')) role = 'link';
+  else if (e.closest('[data-stage]')) role = e.closest('[data-stage]').getAttribute('data-stage');
+  else if (px >= 40 && /\d/.test(t) && words <= 3) role = 'number';
+  else if (e instanceof SVGElement || e.closest('[role="img"], [role="table"], table') || figures.some(f => inside(b, f))) role = 'label';
+  else {
+    for (let p = e, k = 0; p && p !== r && k < 3 && !role; p = p.parentElement, k++) {
+      const sibs = p.parentElement ? [...p.parentElement.children].filter(s => s !== p) : [];
+      if (sibs.some(s => swatch(s) && overlapY(box(s), b))) role = 'key';
+      const prev = p.previousElementSibling;
+      if (!role && prev && vis(prev) && parseFloat(getComputedStyle(prev).fontSize) >= 40 && /\d/.test(prev.textContent)) role = 'label';
+    }
+    if (!role && marks.some(near)) role = 'label';
+  }
+  if ((role === 'label' || role === 'key') && words > 6) role = null;      // a sentence is not a label, whatever sits beside it
+  const data = t.split(' ').every(w => /^[−\-+~$×]?[\d.,]+(k|M|B|%|×|µm)?(\/[a-z]+)*[,;.]?$/.test(w)) && px < 40;      // a value that names the data: a lab, a tick, a price
+  runs.push({t, role, px: Math.round(px), x: Math.round(b.left), y: Math.round(b.top), words, data});
+}
+document.body.setAttribute('data-out', JSON.stringify(runs));
+'''
+
+
+def lint_views(deck_path='index.html'):
+    """Every talk view as the deck mounts it, stage layer only, motion settled: (view code, [text runs with their job])."""
+    import html as H
+    import subprocess
+    import tempfile
+    deck = open(deck_path).read()
+    meta = json.loads(re.search(r'const META=(\[.*?\]);', deck, flags=re.S).group(1))
+    links = '\n'.join(re.findall(r'<link rel="stylesheet"[^>]*>', deck))
+    chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    out, tmp = [], tempfile.mkdtemp()
+    for i in range(parts.N_TALK + 1):
+        steps = meta[i]['steps']; n = len(next(iter(steps.values()))) if steps else 1
+        t0 = deck.find(f'<template id="t{i}">'); t1 = deck.find('</template>', t0) + len('</template>')
+        for s in range(n):
+            code = f'{i + 1:02d}' if i < parts.N_TALK else 'A0'
+            code += chr(97 + s) if n > 1 else ''
+            fill = ''.join(f'r.querySelectorAll(\'[data-h="{k}"]\').forEach(e=>e.textContent={json.dumps(v[s])});' for k, v in (steps or {}).items())
+            page = (f'<!doctype html><meta charset="utf-8">{links}<style>body{{margin:0}}</style>' + deck[t0:t1]
+                    + '<div id="st" class="in" style="width:1280px;height:720px"></div><script>const r=document.getElementById("st").attachShadow({mode:"open"});'
+                    f'r.appendChild(document.getElementById("t{i}").content.cloneNode(true));const h=document.createElement("style");'
+                    'h.textContent=".pdf{display:none!important}.pdfv{visibility:hidden!important}*{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}";'
+                    f'r.appendChild(h);const f=r.querySelector("[class*=step-]");if(f)f.className=f.className.replace(/step-\\d/,"step-{s}");{fill}'
+                    f'setTimeout(()=>{{{LINT_JS}}},1500);</script>')
+            p = os.path.join(tmp, f'{code}.html'); open(p, 'w').write(page)
+            dom = subprocess.run([chrome, '--headless=new', '--disable-gpu', '--window-size=1280,720', '--virtual-time-budget=9000', '--dump-dom',
+                                  'file://' + p], capture_output=True, text=True).stdout
+            m = re.search(r'data-out="([^"]*)"', dom)
+            out.append((code, json.loads(H.unescape(m.group(1))) if m else None))
+    return out
+
+
+# Runs the deck's author shaped and decides on (view, the run's first words): printed on every lint, not counted as failures. A held view
+# code alone holds its word budget.
+HELD = {
+    ('02a', 'filed at Axiom Bio'),                    # the founder's record (02a tiles): what each number counts
+    ('03b', 'why now'), ('03b', 'JUMP Cell Painting'), ('03b', None),      # 03b kept as is: the why-now pair and its sources
+    ('05b', 'Pick the data'), ('05b', None),          # the data-fit card stays one card; 05b's member rows
+    ('08', 'Datum Line hosts'), ('08', None),         # the product fact beside other tools; the six solid checks
+    ('10', 'Have control images'), ('10', 'to start a nonprofit FRO'),      # the close's ask, and what the raise starts
+    ('09', None),                                     # the milestones as approved; cuts proposed in the PR
+    ('A0', 'Appendix'), ('A0', 'Supporting science'),
+    ('06c', 'how far apart two maps'), ('06c', 'Labs own their data'),      # the y axis explained (06c's left third); decentralization on stage
+}
+
+
+def held(code, t):
+    return (code, None) in HELD if t.endswith('stage words, over %d' % STAGE_WORDS[1]) else any(code == c and w and t.startswith(w) for c, w in HELD)
+
+
+def lint(deck_path='index.html'):
+    """Floating text and the word budget on every talk view; returns (failures, words per view)."""
+    fails, words = [], {}
+    for code, runs in lint_views(deck_path):
+        assert runs is not None, f'{code}: the probe found no text'
+        words[code] = sum(r['words'] for r in runs if not r['data'])
+        fails += [(code, r['t'], r['x'], r['y']) for r in runs if not r['role']]
+        if code != 'A0' and words[code] > STAGE_WORDS[1]:
+            fails.append((code, f'{words[code]} stage words, over {STAGE_WORDS[1]}', 0, 0))
+    return fails, words
+
+
+if __name__ == '__main__':
+    import sys
+    if '--lint' in sys.argv:
+        path = next((a for a in sys.argv[1:] if a.endswith('.html')), 'index.html')
+        fails, words = lint(path)
+        print('stage words:', ', '.join(f'{k} {v}' for k, v in words.items()))
+        for code, t, x, y in fails:
+            print(f'  {code}  ({x}, {y})  {t}' + ('   [held for the author]' if held(code, t) else ''))
+        n_held = sum(held(c, t) for c, t, _, _ in fails)
+        if '--json' in sys.argv:
+            json.dump({'fails': fails, 'words': words}, open(sys.argv[sys.argv.index('--json') + 1], 'w'), indent=1)
+        print(f'{len(fails) - n_held} failures, {n_held} held for the author')
+        sys.exit(1 if len(fails) > n_held else 0)

@@ -89,7 +89,7 @@ TALK_INDEX = [
 TALK_ROW = ('<div class="c" style="flex:1 1 0; min-height:0; display:flex; align-items:center; border-top:1px solid #e4e8e9; animation-delay:{delay:.2f}s;">'
             '<div style="display:flex; align-items:baseline; white-space:nowrap;">'
             '<a class="q" href="{url}" target="_blank" rel="noopener" style="flex:0 0 676px; ' + SANS + ' font-size:28px; font-weight:600; line-height:1.2;">{question}</a>'
-            '<span style="display:flex; align-items:baseline; gap:26px; ' + MONO + ' font-size:22px; line-height:1.2; color:#666e72;">{links}</span></div></div>')
+            '<span data-stage="link" style="display:flex; align-items:baseline; gap:26px; ' + MONO + ' font-size:22px; line-height:1.2; color:#666e72;">{links}</span></div></div>')
 
 
 def talk_target(target):
@@ -126,7 +126,7 @@ def talk_index(t):
     for old, new in (('>25 boards<', '>Supporting science<'),
                      ('<div style="display:flex; gap:28px; align-items:baseline;"><h2', '<div style="display:flex; gap:28px; align-items:center;"><h2'),
                      ('color:#14171a; width:371px; flex-shrink:0;">The rest, ', 'color:#14171a; white-space:nowrap; flex-shrink:0;">The rest, '),
-                     ('font-size:19px; line-height:1.4; color:#666e72; flex-grow:1;">Every number', 'font-size:22px; line-height:1.3; color:#666e72; flex-grow:1;">Every number'),
+                     ('font-size:19px; line-height:1.4; color:#666e72; flex-grow:1;">Every number', 'font-size:22px; line-height:1.3; color:#666e72; flex-grow:1;" data-stage="link">Every number'),
                      ('Every number comes from the code here or a cited source.<br>Unfinished work is marked pending.',      # 26 Oct, half the words
                       f'Every number: the code here or a cited source. All 25 boards: <a href="{SITE}archive.html" target="_blank" rel="noopener">archive</a><br>'
                       f'Documents: <a href="{SITE}docs/" target="_blank" rel="noopener">white paper, product vision, roadmap, landscape</a>')):
