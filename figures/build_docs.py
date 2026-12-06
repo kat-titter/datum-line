@@ -803,4 +803,15 @@ for path, page in (('docs/whitepaper.html', w), ('docs/brand.html', b),
                    ('docs/landscape.html', l), ('docs/roadmap.html', r), ('docs/product-vision.html', v)):
     open(path, 'w').write(undated(dmso_words(page)).replace('\\~', '~'))      # 26 Oct: a Markdown escape showed as "\\~$3M"
 open('docs/data-fit.html', 'w').write(dmso_words(fit))      # new on 5 Dec 2026: it never carried an event date, so undated() has nothing to find
+def hand_written_figures(path='docs/convergent-research-fro.html'):
+    """The Convergent submission is written by hand, as a dated snapshot; its budget and headline result must still equal the
+    sources the generated pages use, so a change to PRESEED or to e1 fails the build here instead of drifting."""
+    page = open(path).read()
+    people = sum(k for _, _, k in PRESEED[:4])
+    want = [f'${_sub}k', f'${people}k', ASK, ACC, CHANCE] + [f'${k}k' for _, _, k in PRESEED[4:]]
+    missing = [w for w in want if w not in page]
+    assert not missing, f'{path} no longer matches its sources: {missing}'
+
+
+hand_written_figures()
 print('documents rebuilt:', ACC, CHANCE, WELLS, CENTRED, SCALED, PERM, BATCH, SCOPE)
