@@ -273,7 +273,7 @@ def wall():
                            f'aria-label="{lab_name(src).capitalize()}&#8217;s DMSO cells"></div>')
     yours = (f'<div class="open"><span class="empty">+ your lab</span>'
              f'<div class="fill" style="background-image:url({uri("your-lab")});" role="img" aria-label="Your lab&#8217;s cells, filling the open tile"></div>'
-             f'<i class="ring" aria-hidden="true"></i><span class="yours">your lab</span></div>')
+             f'<i class="ring" aria-hidden="true"></i><span class="yours" data-stage="label">your lab</span></div>')
     return (f'<div class="wall">{"".join(tile(k, s) for k, s in enumerate(fields[:3]))}{yours}'
             f'{"".join(tile(k + 3, s) for k, s in enumerate(fields[3:]))}</div>')
 
