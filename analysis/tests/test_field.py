@@ -65,11 +65,14 @@ class PosconLoader(unittest.TestCase):
             np.testing.assert_array_equal(X.to_numpy(), whole[['Cells_a', 'Cells_b']].to_numpy('float32'))
             self.assertEqual(list(meta.columns), ['Metadata_Source', 'Metadata_Batch', 'Metadata_Plate', 'Metadata_JCP2022'])
             self.assertEqual(list(meta.Metadata_Plate), list(whole.Metadata_Plate))
+            built_from = fd.poscon_stamp(cache)
             again_meta, again = fd.load_poscon(cache)         # the second call reads the kept array
             self.assertTrue(any(Path(f'{cache}-matrix').glob('*/wells.npy')))
             np.testing.assert_array_equal(again.to_numpy(), X.to_numpy())
             self.assertEqual(list(again.columns), list(X.columns))
             pd.testing.assert_frame_equal(again_meta, meta)
+            frames[0].to_parquet(cache / 'source_1' / 'p3.parquet')
+            self.assertNotEqual(fd.poscon_stamp(cache), built_from)   # a new plate file is a new name for everything built on the wells
 
     def test_scaling_in_place_matches_the_formula(self):
         d, X = synthetic()

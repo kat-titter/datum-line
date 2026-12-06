@@ -9,6 +9,7 @@ import itertools
 import json
 import re
 import shutil
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -17,6 +18,7 @@ import e1_lab_classifier as e1
 
 CLIP = 5.0
 ABSURD = 1e6        # a feature that reaches this on any well is dropped for everyone
+CHUNK_ROWS = 8192   # wells checked or moved at a time, so no second copy of the table is made
 COLUMN_RULE = f'float32; in every plate file; finite; not constant; below {ABSURD:g} in size'     # what load_poscon keeps
 COUNT = 'Nuclei_Number_Object_Number'   # mean object index per image: (n + 1) / 2 for n nuclei
 _DATE = re.compile(r'(20\d{2})[_-]?(\d{2})[_-]?(\d{2})')
@@ -52,6 +54,12 @@ def subsets(labs, m, draws, rng):
     return [every[i] for i in sorted(rng.choice(len(every), draws, replace=False))]
 
 
+def poscon_stamp(cache='cache/poscon'):
+    """What the positive-control wells are built from: the column rule and the plate files, by name and size.
+    load_poscon names its kept array by it, and anything computed from those wells carries it in its own name."""
+    return stamp(COLUMN_RULE, [f'{f.parent.name}/{f.name} {f.stat().st_size}' for f in sorted(Path(cache).glob('*/*.parquet'))])
+
+
 def load_poscon(cache='cache/poscon'):
     """DMSO and positive-control wells of every cached compound plate (see e8_pull_wells.py).
 
@@ -61,11 +69,10 @@ def load_poscon(cache='cache/poscon'):
     kept beside the cache, named by the plate files and the column rule it was built from, so
     the next run reads it and a change in either builds a new one.
     """
-    from pathlib import Path
     import pyarrow.parquet as pq
     keys = ['Metadata_Source', 'Metadata_Batch', 'Metadata_Plate', 'Metadata_JCP2022']
     files = sorted(Path(cache).glob('*/*.parquet'))
-    kept = Path(f'{cache}-matrix') / stamp(COLUMN_RULE, [f'{f.parent.name}/{f.name} {f.stat().st_size}' for f in files])
+    kept = Path(f'{cache}-matrix') / poscon_stamp(cache)
     if (kept / 'wells.npy').exists():
         meta = pd.read_parquet(kept / 'meta.parquet')
         return meta[keys], pd.DataFrame(np.load(kept / 'wells.npy'), columns=meta.attrs['features'], copy=False)
@@ -83,13 +90,13 @@ def load_poscon(cache='cache/poscon'):
     # what e1.feature_matrix keeps (no null, not constant), then: a few CellProfiler features
     # overflow on some plates; a non-finite or absurd value would dominate every cosine, so
     # those columns are dropped for everyone, label-free
-    step = range(0, len(X), 8192)
-    finite = np.all([np.isfinite(X[a:a + 8192]).all(axis=0) for a in step], axis=0)
+    step = range(0, len(X), CHUNK_ROWS)
+    finite = np.all([np.isfinite(X[a:a + CHUNK_ROWS]).all(axis=0) for a in step], axis=0)
     with np.errstate(invalid='ignore'):
         low, high = X.min(axis=0), X.max(axis=0)
         keep = np.flatnonzero(finite & (high > low) & (np.maximum(np.abs(low), np.abs(high)) < ABSURD))
     for a in step:                                  # packed in place: a second copy would not fit beside the first
-        X[a:a + 8192, :len(keep)] = X[a:a + 8192, keep]
+        X[a:a + CHUNK_ROWS, :len(keep)] = X[a:a + CHUNK_ROWS, keep]
     X = pd.DataFrame(X[:, :len(keep)], columns=[feats[i] for i in keep], copy=False)
     meta = pd.concat(meta, ignore_index=True)
     kept.mkdir(parents=True, exist_ok=True)

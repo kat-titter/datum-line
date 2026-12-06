@@ -45,8 +45,8 @@ other labs'. Two things e12 does not show are asked here, in e12's frame and wit
 
 Usage:  python analysis/e20_alignment_by_labs.py [--draws 3]
         Part (a) is one unit and one judged lab at one m is one unit, kept in cache/e20/ under a
-        name made from the settings and the inputs (the compounds, the failed batches, the batches
-        replayed): a rerun starts at the first missing unit, and a change in an input starts again.
+        name made from the settings and the inputs (the wells, the compounds, the failed batches,
+        the batches replayed): a rerun starts at the first missing unit, and a change in an input starts again.
         m runs in the order 10, 1, 2, 5, then the rest, and the results file is rewritten after each
         m with what is in so far (curve_status says which m are still out). From an empty cache the
         run of 5 Dec 2026 took 3 minutes for (a) and 61 for (b), 352 frames, on a 16 GB laptop.
@@ -206,8 +206,8 @@ def summarise(t):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--k', type=int, default=200)
-    ap.add_argument('--shrink', type=float, default=0.2)
+    ap.add_argument('--k', type=int, default=e12.K)
+    ap.add_argument('--shrink', type=float, default=e12.SHRINK)
     ap.add_argument('--draws', type=int, default=DRAWS)
     a = ap.parse_args()
     replay = json.load(open('results/e9-replay.json'))['labs']
@@ -217,7 +217,7 @@ def main():
     target = Path('results/e20-alignment-by-labs.json')
     meta, X, _ = e10.load()
     labs = sorted(set(meta.Metadata_Source) & set(replay))
-    built_from = fd.stamp(pooled, sorted(failed), {l: [b['batch'] for b in replay[l]['batches']] for l in labs}, WRONG_DRAWS, DISSOLVED_AT)
+    built_from = fd.stamp(fd.poscon_stamp(), pooled, sorted(failed), {l: [b['batch'] for b in replay[l]['batches']] for l in labs}, WRONG_DRAWS, DISSOLVED_AT)
     units = UNITS / f'k{a.k}-shrink{a.shrink}-draws{a.draws}-seed{SEED}-{built_from}'
     units.mkdir(parents=True, exist_ok=True)
     out = {'settings': {'k': a.k, 'shrink': a.shrink, 'seed': SEED, 'draws_per_m': a.draws, 'compounds': pooled,

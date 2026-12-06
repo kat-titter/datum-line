@@ -41,7 +41,7 @@ Cost axis           Labs and plates. figures/worth.py holds deal sizes, no publi
 
 Usage:  python analysis/e21_auc_lift.py [--draws 6] [--jobs 4]
         One held-out lab is one unit, kept in cache/e21/ under a name made from the settings and
-        the inputs (the compounds, the failed batches): a rerun starts at the first missing lab,
+        the inputs (the wells, the compounds, the failed batches): a rerun starts at the first missing lab,
         and a change in an input starts again. About forty minutes from an empty cache on a 16 GB laptop.
 Needs:  cache/poscon/, results/e10-certificate-predicts-answer.json
 Writes: results/e21-auc-lift.json, results/e21-points.csv
@@ -236,15 +236,15 @@ def summarise(t, rng):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--k', type=int, default=200)
-    ap.add_argument('--shrink', type=float, default=0.2)
+    ap.add_argument('--k', type=int, default=e12.K)
+    ap.add_argument('--shrink', type=float, default=e12.SHRINK)
     ap.add_argument('--draws', type=int, default=DRAWS)
     ap.add_argument('--jobs', type=int, default=4, help='held-out labs scored at once; each holds about 0.5 GB')
     a = ap.parse_args()
     e10_out = json.load(open('results/e10-certificate-predicts-answer.json'))
     pooled = e10_out['compounds_pooled']
     failed = {(f['lab'], f['batch']) for f in e10_out['batches_whose_positive_controls_failed']}
-    built_from = fd.stamp(pooled, sorted(failed), PAIR_SEEDS, PAIR_WELLS, STRONGEST)
+    built_from = fd.stamp(fd.poscon_stamp(), pooled, sorted(failed), PAIR_SEEDS, PAIR_WELLS, STRONGEST)
     folder = UNITS / f'k{a.k}-shrink{a.shrink}-draws{a.draws}-seed{SEED}-{built_from}'
     folder.mkdir(parents=True, exist_ok=True)
     labs = sorted(p.name for p in Path('cache/poscon').iterdir() if p.is_dir())

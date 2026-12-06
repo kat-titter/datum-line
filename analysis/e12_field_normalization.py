@@ -44,6 +44,7 @@ SEED = 0
 METHODS = ('raw', 'own', 'scaled', 'field')
 ARMS = {'raw': 'as measured', 'own': 'own controls', 'field': "field's frame"}     # the three e20 and e21 compare, as their tables name them
 SD_FLOOR = 0.1      # of the field's standard deviation: a feature that does not vary in a batch is not divided by nothing
+K, SHRINK = 200, 0.2     # components and shrinkage of the headline run; e20 and e21 take the same
 MIN_DMSO = 30       # a batch with fewer DMSO wells has no covariance worth moving
 
 
@@ -163,8 +164,8 @@ def against_field(E, lab, failed):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--k', type=int, default=200)
-    ap.add_argument('--shrink', type=float, default=0.2)
+    ap.add_argument('--k', type=int, default=K)
+    ap.add_argument('--shrink', type=float, default=SHRINK)
     ap.add_argument('--reuse', action='store_true', help='summarise results/e12-points.csv without recomputing')
     ap.add_argument('--tag', default='', help='added to the output file names, for sensitivity runs')
     a = ap.parse_args()
