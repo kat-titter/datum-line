@@ -92,7 +92,7 @@ def build():
     <h2 style="margin:0; {SANS} font-size:72px; font-weight:700; letter-spacing:-0.04em; line-height:1; color:{D_TEXT};">There&#8217;s a tile for your lab.<br><span style="color:{D_GREEN};">Let&#8217;s map &#8220;normal&#8221; together.</span></h2>
     <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:36px;">
       <div><div style="{SANS} font-size:44px; font-weight:700; letter-spacing:-0.03em; line-height:1; color:{D_TEXT};">${total / 1000:.1f}M</div>
-        <div data-stage="label" style="{small}">to start a nonprofit FRO, 18 months</div></div>
+        <div style="{small}">to start a nonprofit FRO, 18 months</div></div>
       <div style="text-align:right; flex-shrink:0;"><div style="{SANS} font-size:28px; font-weight:600; line-height:1.2; color:{D_PINK}; white-space:nowrap;">Have control images? Talk to me.</div>
         <a class="doc" href="https://kat-titter.github.io/datum-line/" target="_blank" rel="noopener" style="display:inline-block; {MONO} font-size:22px; color:{D_SOFT}; text-decoration:none; margin-top:6px;">kat-titter.github.io/datum-line</a></div>
     </div>
