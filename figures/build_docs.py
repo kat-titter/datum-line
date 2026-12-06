@@ -2,7 +2,8 @@
 product vision and data fit. The documents as first published are kept in figures/assets/docs-original;
 this reads those and writes docs/, so it can be run again after any analysis changes. Data fit has no
 first-published original: data_fit() writes it whole.
-Every number is read from results/*.json. Run from the repository root.
+Every analysis number is read from results/*.json; figures quoted from outside sources (the landscape's
+pooled-data efforts) are typed with the date their pages were read. Run from the repository root.
 
 Usage:  python figures/build_docs.py
 """
@@ -162,7 +163,8 @@ w = block(w, 'set by the drift plateau', '<b>Membership.</b> The product is a me
           'and keeps a share of every membership for as long as its data is used. Screening teams pay first, '
           f'{price_range("price per line per quarter, $k")} per cell line per quarter, for a check on every batch; AI teams pay the most, by use, for aligned raw images from every lab '
           f'through an API; companies that buy cell data pay {price_range("price per dataset membership, $k")} per dataset placed on the map. Prices are proposals until the first '
-          'partner labs and members set them. <b>What is shared:</b> untreated control-well images only; no compounds, targets or results. A company that also '
+          'partner labs and members set them. <b>What is shared:</b> untreated control-well images only; no compounds, targets or results. A company whose images cannot leave can run the check in-house '
+          'instead: only summaries of its control wells leave, and the raw images stay (proposed). A company that also '
           'backs up its raw images with us, free, keeps them encrypted with its own key: the kind of backup one cyber insurer asks for, which nobody else can read (proposed).')
 w = w.replace('Brightfield near 14% chance', f'Brightfield near {pc(full["chance"])} chance')
 
@@ -414,12 +416,96 @@ l = swap(l, 'the cheapest possible input to a certificate', 'the cheapest possib
 l = swap(l, '; that is the coordinate a certificate needs.', '; that is the coordinate the check needs.')
 l = swap(l, 'customers and data partners. Their models get better inputs when the plates feeding them are certified.',
          'members and data partners. Their models get better inputs when the plates feeding them are aligned across labs, read by API.')
-l = swap(l, 'offer the consortium the certificate as its natural next step', 'offer the consortium the repository as its natural next step: new plates from its members, checked against the map it built')
+l = swap(l, 'offer the consortium the certificate as its natural next step', 'offer the repository to the efforts that followed it: new plates checked against the map JUMP built')   # JUMP finished (JUMP FAQ, read 6 Dec 2026)
 l = swap(l, 'Certificate is<br>more precise', 'The check is<br>more precise')
 l = swap(l, 'and sell the per-lab, per-quarter certificate.', 'and sell membership: the check on every batch and the aligned images.')
 l = swap(l, 'first certificates are for lines JUMP already covers (U2OS)', 'first members work on lines JUMP already covers (U2OS)')
-l = swap(l, '<td>only untreated control images leave the lab; no compounds, no results</td>', '<td>only untreated control images are shared; no compounds, no results</td>')
+l = swap(l, '<td>only untreated control images leave the lab; no compounds, no results</td>', '<td>only untreated control images are shared; no compounds, no results; or, proposed, the check runs in-house and only control-well summaries leave</td>')
 l = swap(l, '<td>target customers</td>', '<td>first paying members</td>')
+
+# ------------------------------------------------------------------ landscape: pooled-data efforts, checked 6 Dec 2026
+# Each effort gets the question it answers and what it does not cover, from its own pages read that day. Public page:
+# no effort is named as a partner or a channel here; that reading lives in the private judge Q&A.
+_POOLED_REFS = [   # (key, entry); numbered after the page's existing sources, in order of first citation
+    ('jump_faq', 'JUMP-Cell Painting Consortium: frequently asked questions. <a href="https://jump-cellpainting.broadinstitute.org/more-info">jump-cellpainting.broadinstitute.org/more-info</a>'),
+    ('oasis', 'OASIS Consortium (HESI and the Broad Institute): about us. <a href="https://oasisconsortium.org/about-us/">oasisconsortium.org/about-us</a>'),
+    ('oasis_cpd', 'OASIS Consortium: OASIS compounds. <a href="https://oasisconsortium.org/oasis-compounds/">oasisconsortium.org/oasis-compounds</a>'),
+    ('vista', 'VISTA Consortium (Broad Institute): home and partners. <a href="https://vista-consortium.broadinstitute.org/partners">vista-consortium.broadinstitute.org/partners</a>'),
+    ('euos', 'Wolff C, et al. Morphological profiling data resource enables prediction of chemical compound properties. <i>iScience</i> 28(5):112445, 2025. '
+             '<a href="https://doi.org/10.1016/j.isci.2025.112445">doi:10.1016/j.isci.2025.112445</a>; EU-OPENSCREEN release: '
+             '<a href="https://www.eu-openscreen.eu/resources/eu-openscreen-news/ansicht/eu-openscreen-consortium-releases-first-open-source-cell-painting-dataset.html">first open-source Cell Painting dataset</a>'),
+    ('aisb', 'Apheris: AI Structural Biology (AISB) Network. <a href="https://www.apheris.com/networks/aisb">apheris.com/networks/aisb</a>'),
+    ('admet', 'Apheris: Apheris launches ADMET Network, 25 Feb 2026. <a href="https://www.apheris.com/resources/apheris-launches-admet-network">apheris.com/resources/apheris-launches-admet-network</a>'),
+    ('abdev', 'Apheris: Antibody Developability Consortium, with Ginkgo Datapoints. <a href="https://www.apheris.com/networks/antibody-developability-consortium">apheris.com/networks/antibody-developability-consortium</a>'),
+    ('vcn', 'Apheris: Virtual Cell Network. <a href="https://www.apheris.com/networks/virtual-cell-network">apheris.com/networks/virtual-cell-network</a>'),
+    ('tunelab', 'Eli Lilly and Company: Lilly launches TuneLab platform, 9 Sep 2025. <a href="https://investor.lilly.com/news-releases/news-release-details/lilly-launches-tunelab-platform-give-biotechnology-companies">investor.lilly.com</a>'),
+    ('openadmet', 'UCSF: a gift to help scientists predict how drugs behave in the body (OpenADMET), Sep 2026. <a href="https://www.ucsf.edu/news/2026/09/432621/gift-help-scientists-predict-how-drugs-behave-body">ucsf.edu</a>; '
+                  '<a href="https://openadmet.org/">openadmet.org</a>'),
+    ('polaris', 'Polaris: Datasets 101 and certified datasets. <a href="https://polaris-hub.vercel.app/datasets-101">polaris-hub.vercel.app/datasets-101</a>; <a href="https://polarishub.io/">polarishub.io</a>'),
+    ('ligand', 'IHI: LIGAND-AI project factsheet. <a href="https://www.ihi.europa.eu/projects-results/project-factsheets/ligand-ai">ihi.europa.eu</a>; SGC launch release, 20 Jan 2026: '
+               '<a href="https://www.thesgc.org/news/ihi-project-ligand-ai-launches-advance-artificial-intelligence-ai-driven-drug-discovery">thesgc.org</a>'),
+]
+def pooled_efforts(l):
+    """Add the pooled-data section, its sources and the movers that follow JUMP; returns the landscape."""
+    sources = l[l.index('<h2>Sources</h2>'):]
+    old_list = sources[sources.index('<ol>'):sources.index('</ol>')]
+    first_new_ref = old_list.count('<li') + 1
+    last_dated_ref = old_list.count('<li') - old_list.count('<li id="L')   # the market reports L1 to L4 came later and keep no date here
+    ref = {k: first_new_ref + i for i, (k, _) in enumerate(_POOLED_REFS)}
+    cite = lambda *keys: ''.join(f'[{ref[k]}]' for k in keys)
+    efforts = [   # (effort, the question it answers, does not cover)
+        (f'OASIS: HESI and the Broad, since July 2023 {cite("oasis", "oasis_cpd")}',
+         'Can Cell Painting, transcriptomics and proteomics together predict liver safety? About 1,500 shared compounds, sold pre-plated.',
+         'a check on one lab&#8217;s own batches; it is a study with a fixed compound list'),
+        (f'VISTA: the Broad and Toronto, with Ono and GSK {cite("vista")}',
+         'Which approved drugs correct the cell phenotypes of rare-disease variants, tested in pooled image screens?',
+         'other labs&#8217; controls; its images come from one platform'),
+        (f'EU-OPENSCREEN Cell Painting, four sites {cite("euos")}',
+         'What do known bioactive compounds do to two common cell lines, imaged at four sites under one optimised protocol? Over 100,000 compounds were planned for 2025.',
+         'labs outside its sites, and an ongoing check after the dataset is published'),
+        (f'Apheris networks {cite("aisb", "admet", "abdev", "vcn")}',
+         'Can companies train one better model on data none of them can share? Structure (nine pharma companies; five fine-tuned OpenFold3 with only model parameters leaving each), '
+         'ADMET (from Feb 2026) and antibody developability (with Ginkgo Datapoints, members named Sep 2026); a virtual-cell network is listed.',
+         'no stated check that members&#8217; assays agree before training; the antibody consortium makes all of its data with one provider, to one set of protocols'),
+        (f'Lilly TuneLab {cite("tunelab")}',
+         'Can a biotech use models trained on Lilly&#8217;s drug disposition and safety data without exposing its own? Partners contribute training data in return.',
+         'cell images; no stated check of how a partner&#8217;s data compare with Lilly&#8217;s'),
+        (f'OpenADMET {cite("openadmet")}',
+         'Can open data, open models and blind challenges make ADMET prediction hold up in live projects? $15M from the OpenAI Foundation, Sep 2026, after an ARPA-H start.',
+         'cell images, or drift between the labs that use the models'),
+        (f'Polaris {cite("polaris")}',
+         'Is this dataset clean and this benchmark sound? It certifies datasets against curation checks, reviewed in the open.',
+         'whether two labs&#8217; data agree; it checks a dataset, not the labs behind it'),
+        (f'LIGAND-AI: IHI, led by Pfizer and the SGC, Jan 2026 {cite("ligand")}',
+         'Which small molecules bind which human proteins? Over 2,000 proteins screened, over 2 trillion open datapoints, 18 partners, more than &#8364;60M over five years.',
+         'cells or images; it measures binding'),
+    ]
+    section = ('<h2>Pooled data efforts are multiplying; none of these checks a lab against the field</h2>\n'
+               f'<p>Since JUMP finished {cite("jump_faq")}, cell imaging consortia, cross-company model networks and open data projects have multiplied. Each answers a real question. '
+               'None of the pages read for this table, on 6 Dec 2026, describes an ongoing check of one lab&#8217;s control cells against other labs, or a measure of which data fit a given model.</p>\n'
+               '<div class="tw"><table>\n<thead>\n<tr><th>Effort</th><th>The question it answers</th><th>Does not cover</th></tr>\n</thead>\n<tbody>\n'
+               + ''.join(f'<tr><td><strong>{e}</strong></td><td>{q}</td><td>{n}</td></tr>\n' for e, q, n in efforts)
+               + '</tbody>\n</table></div>\n<ul>\n'
+               '<li><strong>What they prove:</strong> companies will pool, under rules that keep raw data at home.</li>\n'
+               '<li><strong>What they don&#8217;t do:</strong> say whether a lab&#8217;s control cells sit where everyone else&#8217;s do, or which data fit a given model.</li>\n'
+               '<li><strong>Relationship to Datum:</strong> complements. A pooled model is only as good as the agreement between the labs feeding it. '
+               'Datum Line&#8217;s proposed in-house mode keeps the same rule: only control-well summaries leave a company; the raw images stay.</li>\n</ul>\n')
+    l = swap(l, '<h2>Standards bodies and reference materials</h2>', section + '<h2>Standards bodies and reference materials</h2>')
+    sources_end = l.index('</ol>', l.index('<h2>Sources</h2>'))
+    l = l[:sources_end] + ''.join(f'<li>{e}</li>\n' for _, e in _POOLED_REFS) + l[sources_end:]
+    l = swap(l, '<p>Checked through web search on 22 Sept 2026; vendor claims are the vendors\' own pages.</p>',
+             f'<p>Sources 1 to {last_dated_ref} were checked through web search on 22 Sept 2026; sources {first_new_ref} to {first_new_ref + len(_POOLED_REFS) - 1} were read on their own pages on 6 Dec 2026. '
+             'Vendor claims are the vendors\' own pages.</p>')
+    # JUMP finished; OASIS and VISTA followed it (JUMP FAQ, read 6 Dec 2026)
+    l = swap(l, '<td>public data in use; no agreement</td>', f'<td>consortium finished; data public since Nov 2022 and in use {cite("jump_faq")}; no agreement</td>')
+    l = swap(l, '<td>JUMP or the Broad</td>\n<td>publish controls as an atlas</td>\n<td>welcome: an atlas is not a refreshed, per-lab service; partner and build on it</td>',
+             '<td>OASIS, VISTA or the Broad</td>\n<td>publish reference profiles from a study</td>\n<td>welcome: a study&#8217;s profiles are not a refreshed check on every lab&#8217;s batches; build on them</td>\n</tr>\n<tr>\n'
+             '<td>A cross-company model network, or a data factory</td>\n<td>add quality control inside its network, or make all data at one site</td>\n'
+             '<td>a check inside one network or one site; it cannot place the labs outside it, and the field-wide map stays neutral and open</td>')
+    return l
+
+
+l = pooled_efforts(l)
 
 # ------------------------------------------------------------------ product vision: a membership to the repository
 def product_vision(v0):
@@ -502,6 +588,7 @@ def product_vision(v0):
         '<p>The open-science half of the product, and the reason a lab would share.</p>\n'
         + table(['Promise', 'How', 'Status'], [
             ['<strong>Control wells only</strong>', 'nothing else is shared: no compound, no target, no result; the frame is applied on the lab&#8217;s side', 'today'],
+            ['<strong>An in-house mode</strong>', 'for a company whose images cannot leave: the check runs inside the company, only summaries of its control wells leave, and the raw images stay', 'proposed'],
             ['<strong>A private backup</strong>', 'raw images a company backs up with us are encrypted with its own key; Datum Line cannot read them', 'proposed'],
             ['<strong>Every lab leaves a fingerprint</strong>', f'{ACC} of untreated wells name their own lab on plates the model never saw, so a dataset claimed from one lab and made in another is caught', 'today'],
             ['<strong>Signed and timestamped</strong>', 'every check signed, its fingerprint written to a public log: anyone can verify it, nobody can backdate it; a blockchain is one such log, not a requirement', 'proposed'],
