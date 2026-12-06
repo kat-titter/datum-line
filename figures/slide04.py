@@ -388,17 +388,22 @@ def answer_chart(e10, lab):
     return svg(1040, 608, g, aria=f'Drift from baseline against agreement of drug answers for every batch of every lab; agreement falls as drift rises (Spearman &#8722;{abs(a["spearman"]):.2f}); the {NUMBERS[len(failed)]} batches whose known answer failed sit below 0.25.')
 
 
-def density_chart(e13, wide=False, beside=None):
+def density_chart(e13, wide=False, narrow=False, extra=None):
     """The field's reference tightens as labs join: distance between two references built from m labs each.
     wide (06 since 26 Oct, one figure across the slide): the labs drop onto the curve one at a time, then the curve is drawn on to
     today's eleven; "Labs own their data." sits in the plot's empty corner (decentralization stays on stage).
-    beside (06c since 5 Dec 2026): a function drawing a second panel on its own Axes, right of this one, which narrows to make room;
-    the line on owning data then moves out of the drawing to its card."""
+    narrow (06c since 5 Dec 2026): the plot takes 400 px, leaving the right of the drawing to a second panel, given as extra: its
+    elements and the words it adds to the aria label. The line on owning data then moves out of the drawing to its card."""
     ref = e13['field_reference_by_labs']; ms = sorted(int(k) for k in ref)
     top = 2 * (int(max(v['p90'] for v in ref.values()) / 2) + 1)
-    rs = (400 / 700 if beside else 1) * 5.5      # a ring's radius per spread of error, in px
     # wide: the plot takes the right two thirds; the left third explains its y axis (what the error is, its unit, which end is good)
-    ax = (Axes(400, 70, 400, 212, (0.5, 11.5), (0, top)) if beside else Axes(400, 70, 700, 212, (0.5, 11.5), (0, top))) if wide else Axes(110, 64, 900, 376, (0.5, 11.5), (0, top))
+    if not wide:
+        ax = Axes(110, 64, 900, 376, (0.5, 11.5), (0, top))
+    elif narrow:
+        ax = Axes(400, 70, 400, 212, (0.5, 11.5), (0, top))
+    else:
+        ax = Axes(400, 70, 700, 212, (0.5, 11.5), (0, top))
+    rs = 5.5 * (ax.w / 700 if wide else 1)      # a ring's radius per spread of error, in px: a narrower plot draws them smaller, as it does the steps
     t = (lambda m: 0.5 + 0.5 * (m - 1)) if wide else (lambda m: 0.2 + 0.15 * m)      # when lab m lands
     g = ax.frame(range(0, top + 1, 2), [(m, str(m)) for m in (1, 6, 11)], '' if wide else 'error in &#8220;normal&#8221; (lower is better)', 'labs on the map', fmt=(lambda v: f'{v:g}') if wide else (lambda v: ''), room=True)      # wide: the axis names its unit, so its ticks carry values
     if wide:      # expected rings beyond the measured labs, dashed, on the curve: the ring keeps shrinking to today's eleven
@@ -444,16 +449,16 @@ def density_chart(e13, wide=False, beside=None):
     n = e13['n_labs']
     g.append(f'<g class="f" style="animation-delay:{t(3):.2f}s">' + text(ax.X(3), ax.Y(ref['3']['p90']) - 16, 'measured', T_TEXT, GREEN, 'middle') + '</g>')       # the dots, named where they are, as 'expected' names the dashes
     g.append(f'<path d="M {ax.X(n):.1f} {ax.y0 + ax.h} L {ax.X(n):.1f} {ax.y0 + ax.h - 36}" stroke="{INK2}" stroke-width="2"/>' + text(ax.X(n) - 10, ax.y0 + ax.h - 14, 'labs today', T_TEXT, INK2, 'end'))
-    g.append(f'<g class="f" style="animation-delay:{t1 + 0.45:.2f}s">' + text(ax.X(9.5 if beside else 8), ax.Y(one / (9.5 if beside else 8) ** 0.5) - 18, 'expected', T_TEXT, GREEN, 'middle', extra='opacity=".8"') + '</g>')
-    if beside:
-        g += beside(Axes(868, ax.y0, 1132 - 868, ax.h, (0.5, 10.5), (0, 6)))
+    g.append(f'<g class="f" style="animation-delay:{t1 + 0.45:.2f}s">' + text(ax.X(9.5 if narrow else 8), ax.Y(one / (9.5 if narrow else 8) ** 0.5) - 18, 'expected', T_TEXT, GREEN, 'middle', extra='opacity=".8"') + '</g>')
+    if extra:
+        g += extra[0]
     elif wide:
         g.append(f'<g class="f" style="animation-delay:{t1 + 0.9:.2f}s"><svg x="{ax.x0 + ax.w - 390}" y="{ax.y0 - 64}" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{INK}" '
                  f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS.get("lock") or PATH_ICONS["lock"]}</svg>'
                  + text(ax.x0 + ax.w, ax.y0 - 40, 'Labs own their data, earn a share.', T_TEXT, INK, 'end', 700) + '</g>')      # the data area holds only data       # measured to five labs; beyond, the curve
     g.append(text(ax.X(8), ax.Y(one / 8 ** 0.5) - 50, '1/&#8730;n', 24, GREEN, 'middle', extra=f'class="pdf" style="{MATH}" opacity=".8"'))
     a, b = ref[str(ms[0])]['mean'], ref[str(ms[-1])]['mean']
-    return svg(*((1132, 358) if wide else (1010, 530)), g, fit=True, aria=f'The error in normal, measured as the distance between two maps built from different labs, falls from {a:.1f} spreads with {NUMBERS[ms[0]]} lab to {b:.1f} with {NUMBERS[ms[-1]]}.')
+    return svg(*((1132, 358) if wide else (1010, 530)), g, fit=True, aria=f'The error in normal, measured as the distance between two maps built from different labs, falls from {a:.1f} spreads with {NUMBERS[ms[0]]} lab to {b:.1f} with {NUMBERS[ms[-1]]}.' + (extra[1] if extra else ''))
 
 
 NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven']
