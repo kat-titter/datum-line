@@ -388,19 +388,22 @@ def answer_chart(e10, lab):
     return svg(1040, 608, g, aria=f'Drift from baseline against agreement of drug answers for every batch of every lab; agreement falls as drift rises (Spearman &#8722;{abs(a["spearman"]):.2f}); the {NUMBERS[len(failed)]} batches whose known answer failed sit below 0.25.')
 
 
-def density_chart(e13, wide=False):
+def density_chart(e13, wide=False, beside=None):
     """The field's reference tightens as labs join: distance between two references built from m labs each.
     wide (06 since 26 Oct, one figure across the slide): the labs drop onto the curve one at a time, then the curve is drawn on to
-    today's eleven; "Labs own their data." sits in the plot's empty corner (decentralization stays on stage)."""
+    today's eleven; "Labs own their data." sits in the plot's empty corner (decentralization stays on stage).
+    beside (06c since 5 Dec 2026): a function drawing a second panel on its own Axes, right of this one, which narrows to make room;
+    the line on owning data then moves out of the drawing to its card."""
     ref = e13['field_reference_by_labs']; ms = sorted(int(k) for k in ref)
     top = 2 * (int(max(v['p90'] for v in ref.values()) / 2) + 1)
+    rs = (400 / 700 if beside else 1) * 5.5      # a ring's radius per spread of error, in px
     # wide: the plot takes the right two thirds; the left third explains its y axis (what the error is, its unit, which end is good)
-    ax = Axes(400, 70, 700, 212, (0.5, 11.5), (0, top)) if wide else Axes(110, 64, 900, 376, (0.5, 11.5), (0, top))
+    ax = (Axes(400, 70, 400, 212, (0.5, 11.5), (0, top)) if beside else Axes(400, 70, 700, 212, (0.5, 11.5), (0, top))) if wide else Axes(110, 64, 900, 376, (0.5, 11.5), (0, top))
     t = (lambda m: 0.5 + 0.5 * (m - 1)) if wide else (lambda m: 0.2 + 0.15 * m)      # when lab m lands
     g = ax.frame(range(0, top + 1, 2), [(m, str(m)) for m in (1, 6, 11)], '' if wide else 'error in &#8220;normal&#8221; (lower is better)', 'labs on the map', fmt=(lambda v: f'{v:g}') if wide else (lambda v: ''), room=True)      # wide: the axis names its unit, so its ticks carry values
     if wide:      # expected rings beyond the measured labs, dashed, on the curve: the ring keeps shrinking to today's eleven
         g.append(f'<g class="f" style="animation-delay:{t(ms[-1]) + 0.8:.2f}s">' + ''.join(
-            f'<circle cx="{ax.X(x):.1f}" cy="{ax.Y(ref[str(ms[0])]["mean"] / x ** 0.5):.1f}" r="{5.5 * ref[str(ms[0])]["mean"] / x ** 0.5:.1f}" fill="none" stroke="{GREEN}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".7"/>'
+            f'<circle cx="{ax.X(x):.1f}" cy="{ax.Y(ref[str(ms[0])]["mean"] / x ** 0.5):.1f}" r="{rs * ref[str(ms[0])]["mean"] / x ** 0.5:.1f}" fill="none" stroke="{GREEN}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".7"/>'
             for x in (8, 11)) + '</g>')
     if wide:      # the axis title reads across, above the plot, where the long rotated one was cut
         # the y axis, explained beside the plot: the quantity with its unit, what it measures, and a scale from pink (one lab alone:
@@ -423,13 +426,13 @@ def density_chart(e13, wide=False):
     for m in ms:
         v = ref[str(m)]
         c = PINK if wide and m == ms[0] else GREEN      # 26 Oct: one lab alone is a single point, pink; the field it joins, green
-        ring = (f'<circle cx="{ax.X(m):.1f}" cy="{ax.Y(v["mean"]):.1f}" r="{5.5 * v["mean"]:.1f}" fill="none" stroke="{c}" stroke-width="3"/>'
+        ring = (f'<circle cx="{ax.X(m):.1f}" cy="{ax.Y(v["mean"]):.1f}" r="{rs * v["mean"]:.1f}" fill="none" stroke="{c}" stroke-width="3"/>'
                 if wide else '')                        # 26 Oct (plan): each point a ring as wide as its error, so "normal" visibly tightens
         g.append(f'<g class="{"drop" if wide else "f"}" style="animation-delay:{t(m):.2f}s">'
                  f'<path d="M {ax.X(m):.1f} {ax.Y(v["p10"]):.1f} L {ax.X(m):.1f} {ax.Y(v["p90"]):.1f}" stroke="{c}" stroke-width="3" opacity=".4"/>'
                  f'{ring}<circle cx="{ax.X(m):.1f}" cy="{ax.Y(v["mean"]):.1f}" r="{6 if wide else 10}" fill="{c}"/></g>')
         if m in (ms[0], ms[-1]):
-            off = 5.5 * v['mean'] * 0.75 + 10 if wide else 16      # clear of its ring
+            off = rs * v['mean'] * 0.75 + 10 if wide else 16      # clear of its ring
             if not wide:
                 words = f'{v["mean"]:.1f}'
             elif m == ms[0]:
@@ -441,8 +444,10 @@ def density_chart(e13, wide=False):
     n = e13['n_labs']
     g.append(f'<g class="f" style="animation-delay:{t(3):.2f}s">' + text(ax.X(3), ax.Y(ref['3']['p90']) - 16, 'measured', T_TEXT, GREEN, 'middle') + '</g>')       # the dots, named where they are, as 'expected' names the dashes
     g.append(f'<path d="M {ax.X(n):.1f} {ax.y0 + ax.h} L {ax.X(n):.1f} {ax.y0 + ax.h - 36}" stroke="{INK2}" stroke-width="2"/>' + text(ax.X(n) - 10, ax.y0 + ax.h - 14, 'labs today', T_TEXT, INK2, 'end'))
-    g.append(f'<g class="f" style="animation-delay:{t1 + 0.45:.2f}s">' + text(ax.X(8), ax.Y(one / 8 ** 0.5) - 18, 'expected', T_TEXT, GREEN, 'middle', extra='opacity=".8"') + '</g>')
-    if wide:
+    g.append(f'<g class="f" style="animation-delay:{t1 + 0.45:.2f}s">' + text(ax.X(9.5 if beside else 8), ax.Y(one / (9.5 if beside else 8) ** 0.5) - 18, 'expected', T_TEXT, GREEN, 'middle', extra='opacity=".8"') + '</g>')
+    if beside:
+        g += beside(Axes(868, ax.y0, 1132 - 868, ax.h, (0.5, 10.5), (0, 6)))
+    elif wide:
         g.append(f'<g class="f" style="animation-delay:{t1 + 0.9:.2f}s"><svg x="{ax.x0 + ax.w - 390}" y="{ax.y0 - 64}" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{INK}" '
                  f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS.get("lock") or PATH_ICONS["lock"]}</svg>'
                  + text(ax.x0 + ax.w, ax.y0 - 40, 'Labs own their data, earn a share.', T_TEXT, INK, 'end', 700) + '</g>')      # the data area holds only data       # measured to five labs; beyond, the curve
