@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Datum Line &#183; FRO proposal for Convergent Research</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f6f7f7;--ink:#14171a;--mute:#5d6569;--soft:#454c50;--rule:#dfe3e5;--acc:#be1e74;--grn:#0f8f6c;--gtx:#0a7457}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--ink:#f6f7f7;--mute:#a3abae;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0;--gtx:#3fe0a0}}
+:root[data-theme="dark"]{--bg:#14171a;--ink:#f6f7f7;--mute:#a3abae;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0;--gtx:#3fe0a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--soft);font-family:'Archivo','Helvetica Neue',Helvetica,sans-serif;font-size:16px;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:48px 18px 72px}
+.mast{padding-bottom:16px;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--acc),var(--grn)) 1}
+.eyebrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:'IBM Plex Mono',Menlo,monospace;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.draft{color:var(--acc)}
+h1{font-weight:700;font-size:clamp(30px,5.6vw,44px);letter-spacing:-.035em;line-height:1.05;color:var(--ink);margin:18px 0 10px}
+.sub{font-size:19px;line-height:1.35;color:var(--ink);margin:0}
+.back{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute);margin-top:10px}
+@media print{.back{display:none}}
+section{margin-top:30px}
+h2{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--gtx);margin:0 0 8px}
+h2 .n{color:var(--mute);margin-right:10px}
+.lead{font-size:20px;font-weight:600;line-height:1.3;color:var(--ink);margin:0 0 12px;text-wrap:balance}
+p,li{text-wrap:pretty}
+p{margin:0 0 11px} b{color:var(--ink);font-weight:600}
+sup.ref{font-family:'IBM Plex Mono',monospace;font-size:.72em;line-height:0} sup.ref a{color:var(--acc);text-decoration:none}
+ul{margin:0 0 11px;padding-left:18px} li{margin-bottom:5px} li::marker{color:var(--mute)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.38;margin:4px 0 12px}
+th{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);text-align:left;padding:6px 9px;border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+td{padding:7px 9px;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{color:var(--ink)}
+td.m{white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+td.k{text-align:right;white-space:nowrap;color:var(--ink)}
+tr.tot td{border-top:1.5px solid var(--ink);border-bottom:none;font-weight:600;color:var(--ink)}
+.gate{color:var(--gtx)}
+.refs{margin-top:34px;padding-top:12px;border-top:1px solid var(--rule);font-size:12px;line-height:1.55;color:var(--mute)}
+.refs p{margin-bottom:8px}
+.refs ol{margin:0;padding-left:20px} .refs li{margin-bottom:4px} .refs li::marker{font-family:'IBM Plex Mono',monospace;color:var(--acc)}
+a{color:inherit}
+@media print{
+ body{background:#fff;font-size:9.2pt;line-height:1.38}
+ main{max-width:none;padding:0}
+ h1{font-size:22pt;margin:7pt 0 4pt}.sub{font-size:11.5pt}
+ section{margin-top:11pt}.lead{font-size:11.2pt;margin-bottom:5pt}
+ p{margin-bottom:5pt}li{margin-bottom:2pt}
+ td,th{font-size:8.4pt}td.m{font-size:8pt}
+ table{margin:2pt 0 6pt}td{padding:3.5pt 6pt}th{padding:3pt 6pt}
+ .refs{font-size:7.6pt;margin-top:10pt;padding-top:6pt}
+ tr{break-inside:avoid}h2,.lead{break-after:avoid}
+}
+@page{size:letter;margin:.45in .7in}
+</style>
+</head>
+<body>
+<main>
+<header class="mast">
+ <div class="eyebrow"><span>Datum Line &#183; FRO proposal &#183; Convergent Research</span><span class="draft">draft &#183; 7 Dec 2026</span></div>
+ <h1>A neutral reference for what normal cells look like</h1>
+ <p class="sub">Datum Line would pool the control-well images labs already take into one open reference, so any lab, dataset or AI model can be measured against the same normal.</p>
+ <div class="back"><a href="./">&#8592; all documents</a> &#183; Kat Titterton &#183; San Francisco &#183; <a href="convergent-research-fro.html">the long version</a></div>
+</header>
+
+<section>
+ <h2><span class="n">01</span>Proposed project</h2>
+ <p class="lead">An open map of every lab&#8217;s control cells, kept current.</p>
+ <p>Every result in cell biology is a difference from a control, and every lab checks its controls alone. Nobody compares them across labs, and on public data the gap is wide. Shown only the DMSO control wells of a plate (cells given solvent, no drug), a classifier names which of 11 JUMP Cell Painting labs imaged it at 99.9% balanced accuracy on plates it never saw, where chance is 9.1%.<sup class="ref"><a href="#r1">1</a></sup> The lab is the loudest of these marks, though not the only one. Inside a single lab, plates imaged within two weeks of each other already sit 2.2 times further apart than plates of one batch, and 7.5 times after 13 weeks.<sup class="ref"><a href="#r1">1</a></sup> Well position and imaging field are still untested. Meanwhile the field is pooling exactly these images to train AI models.<sup class="ref"><a href="#r2">2</a></sup></p>
+ <p>The controls that expose the problem also fix it. Once each lab is aligned on its control wells alone, the same classifier names the lab 11.8% of the time, close to chance. Drug answers travel better too. Trained on ten labs, a model names the drug in the eleventh more accurately in all 11 labs, by 0.015 AUC on a scale where 0.5 is chance and 1 is perfect (95% interval 0.004 to 0.028), with six labs already near that ceiling.<sup class="ref"><a href="#r1">1</a></sup></p>
+ <p>Datum Line would turn that alignment into public infrastructure, in three open parts.</p>
+ <ul>
+  <li><b>The map.</b> Each lab places the control wells it already images and sees where its cells sit among everyone&#8217;s, and how far they have moved from its own baseline. Only control wells are shared.</li>
+  <li><b>The drift standard</b>, measured on the map.</li>
+  <li><b>The benchmark</b>, plates with planted failures that grade correction methods.</li>
+ </ul>
+ <p>Each phase opens with the test most likely to end the plan, run where it costs least.</p>
+ <div class="tw"><table>
+  <thead><tr><th>Months</th><th>Milestone (proposed)</th><th>Stop or change course if</th></tr></thead>
+  <tbody>
+   <tr><td class="m">0&#8211;3</td><td>Kill tests on public JUMP data. Does a label-free image carry the lab signal? Does batch position change the drug answer? Is the signal more than the instrument model?</td><td class="gate">brightfield reads near chance: add one stain, or stop</td></tr>
+   <tr><td class="m">3&#8211;9</td><td>Three labs upload one cell line; the map&#8217;s checks agree with independent measurements; a first paying pilot</td><td class="gate">labs will not share, or checks disagree with ground truth</td></tr>
+   <tr><td class="m">9&#8211;18</td><td>A planted-failure benchmark of about 60 plates catches each seeded failure; a second cell line joins</td><td class="gate">failures pass undetected, or the second line does not transfer</td></tr>
+   <tr><td class="m">18+</td><td>The five-year FRO: enough labs per reagent lot that a bad lot shows across labs</td><td class="gate">too few labs share a lot</td></tr>
+  </tbody>
+ </table></div>
+ <p>Three technical risks could narrow the plan. Today&#8217;s evidence is fluorescence, while the product bets on cheaper label-free brightfield, where a frozen vision model already names the lab from one image at 99.5% across 8 labs; no raw image has yet been placed on the map.<sup class="ref"><a href="#r1">1</a></sup> Agreement on the same drugs rises over the first four labs in the reference, then goes flat,<sup class="ref"><a href="#r1">1</a></sup> so the case for many labs rests on drift and bad-lot alerts, which phase 0 has to show. And labs may simply not share, the risk an FRO&#8217;s structure exists to answer.</p>
+</section>
+
+<section>
+ <h2><span class="n">02</span>Why it matters if it works</h2>
+ <p class="lead">Cell data converts between labs.</p>
+ <p>With the map in place, a screening group sees a drifting batch before the screen instead of after it. Datasets carry where their cells sit, and models can be checked against a baseline nobody owns. That matters now. A $1.8B virtual-cell initiative is pooling cell data into models,<sup class="ref"><a href="#r2">2</a></sup> while that data still fails to travel: run under one protocol at four sites, 84&#8211;94% of compounds replicate within a site and 54&#8211;68% across sites.<sup class="ref"><a href="#r3">3</a></sup> Sequencing has had a shared reference genome for two decades. Cell images still have none.</p>
+</section>
+
+<section>
+ <h2><span class="n">03</span>Why an FRO</h2>
+ <p class="lead">The referee cannot also be a vendor.</p>
+ <p>References are trusted only when their holder gains nothing from the answer. Hand the map to a company and it gains a reason to grade its members, its instruments or its paying customers kindly. Every lab would see that, and none would send its controls. So a startup could write the software but could not earn the trust. Nor could an academic lab carry it, since the work is years of engineering and coordination across competing sites, not a run of papers from one group. Consortia publish a snapshot and move on, while a reference has to keep refreshing as instruments, reagents and labs change.</p>
+ <p><b>How it would last (proposed).</b> The map, standard, code and benchmark stay open. Labs that share join the live repository free and keep their data; screening groups and AI teams pay for checks and API access. In years four to five a member-owned successor would carry the repository and leave the reference open. EvE Bio, the Convergent FRO behind a public drug&#8211;target dataset, is the closest precedent.<sup class="ref"><a href="#r4">4</a></sup></p>
+</section>
+
+<section>
+ <h2><span class="n">04</span>Founding team</h2>
+ <p class="lead">A scientific lead in place, an executive director to hire.</p>
+ <p><b>Kat Titterton</b>, founder and scientific lead, is a high-content imaging scientist. She has co-authored eight peer-reviewed papers, among them Seal et al. (2026) and Kang et al. (2024) in <i>Nature Communications</i>,<sup class="ref"><a href="#r5">5</a>,<a href="#r6">6</a></sup> and is a co-inventor on three granted AxiomBio patents on toxicity prediction (US 12,367,951 B1; US 12,437,846 B2; US 12,755,815 B2). At Axiom Bio she oversaw assay development, QC and data generation for two Cell Painting datasets covering more than 100,000 compounds. She has also worked at Insitro, MIT and AbbVie.</p>
+ <p>Two hires come first. An executive director runs the organisation full time so the founder can lead the science, and a founding ML engineer brings image representation learning and distribution shift. Data platform, imaging and partnership roles follow with the five-year FRO.</p>
+</section>
+
+<section>
+ <h2><span class="n">05</span>Estimated costs and talent</h2>
+ <p class="lead">About $1.8M for the first 18 months (proposed).</p>
+ <div class="tw"><table>
+  <tbody>
+   <tr><td>People: executive director, scientific lead, ML engineer from month 7, 20% payroll overhead</td><td class="k">$624k</td></tr>
+   <tr><td>Planted-failure benchmark, about 60 plates</td><td class="k">$120k</td></tr>
+   <tr><td>Partner-lab bench time, 3 labs</td><td class="k">$30k</td></tr>
+   <tr><td>Compute and storage</td><td class="k">$45k</td></tr>
+   <tr><td>Legal, IP, insurance, accounting</td><td class="k">$45k</td></tr>
+   <tr><td>Travel and partner visits</td><td class="k">$20k</td></tr>
+   <tr class="tot"><td>Plan, then with 100% contingency</td><td class="k">$884k &#8594; about $1.8M</td></tr>
+  </tbody>
+ </table></div>
+ <p>Half of that sum is contingency, because research tends to take two to three times the time and money planned. The kill tests need only a salary and compute, so the plan can be judged on evidence before most of the money is spent. What phase 0 shows would size the five-year FRO; Convergent&#8217;s FROs typically start on $20&#8211;50M over three to seven years.<sup class="ref"><a href="#r7">7</a></sup></p>
+</section>
+
+<div class="refs">
+ <p><b>Sharing.</b> This proposal may be shared in full with funders outside Convergent; it holds no confidential or unfiled IP.</p>
+ <ol class="refs">
+  <li id="r1">Datum Line repository, <a href="https://github.com/kat-titter/datum-line">github.com/kat-titter/datum-line</a> (code MIT): <a href="../results/SUMMARY.md"><code>results/SUMMARY.md</code></a>, sections e1, e1b, e17, e20, e21. Data: JUMP Cell Painting, cpg0016 (Chandrasekaran SN et al., <i>bioRxiv</i>, 2023), CC0.</li>
+  <li id="r2">Jungco K. Google, Meta join $1.8B push to build AI &#8220;virtual cells&#8221;: here&#8217;s what we know. <i>eWeek</i>, 9 October 2026.</li>
+  <li id="r3">Wolff C, &#8230;, Schmied C. Morphological profiling data resource enables prediction of chemical compound properties. <i>iScience</i> 28(5):112445, 2025.</li>
+  <li id="r4">Convergent Research: EvE Bio (2023) runs the Pharmome Data Portal, a public drug&#8211;target assay dataset (CC BY-NC-SA). convergentresearch.org.</li>
+  <li id="r5">Seal S, Dee W, &#8230;, Titterton K, &#8230;, Carpenter AE. Counting cells can accurately predict small-molecule bioactivity benchmarks. <i>Nature Communications</i>, 2026.</li>
+  <li id="r6">Kang J, &#8230;, Titterton K, &#8230;, Boyden ES. Multiplexed expansion revealing for imaging multiprotein nanostructures in healthy and diseased brain. <i>Nature Communications</i>, 2024.</li>
+  <li id="r7">Convergent Research, convergentresearch.org (accessed 2 November 2026): FROs typically start on grants of $20&#8211;50M over 3&#8211;7 years.</li>
+ </ol>
+</div>
+</main>
+</body>
+</html>

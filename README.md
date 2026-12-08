@@ -108,6 +108,7 @@ Designed companions to the deck, same type and colour, each a web page with a PD
 | Brand and design style | [`docs/brand.html`](docs/brand.html) | [`docs/brand.pdf`](docs/brand.pdf) |
 | Funder brief | [`docs/funders.html`](docs/funders.html) | not printed |
 | Which data should a model team buy? | [`docs/data-fit.html`](docs/data-fit.html) | not printed |
+| Proposal to Convergent Research (two pages, FRO idea form) | [`docs/convergent-proposal.html`](docs/convergent-proposal.html) | printed on submission |
 
 ## 7. Files
 
