@@ -475,3 +475,32 @@ Learning curve, name the compound: m training labs out of the other 10, 6 sets p
 | without AMG900 | nearest centroid | 8 | 1,293 | 0.8343 | 0.8449 | 0.8596 | +0.0253 (+0.0164 to +0.0351) | 11 of 11 | higher | +0.0146 (+0.0084 to +0.0215) | 10 of 11 | higher |
 | without AMG900 | nearest centroid | 9 | 1,436 | 0.8336 | 0.8443 | 0.8591 | +0.0255 (+0.0171 to +0.0345) | 11 of 11 | higher | +0.0148 (+0.0083 to +0.0220) | 10 of 11 | higher |
 | without AMG900 | nearest centroid | 10 | 1,604 | 0.8342 | 0.8450 | 0.8597 | +0.0255 (+0.0169 to +0.0351) | 11 of 11 | higher | +0.0147 (+0.0084 to +0.0218) | 11 of 11 | higher |
+
+## e22: how much does a well vary by lab, batch, plate, drug and well position?
+
+Share of variance in e12's space (200 components). 38,063 DMSO wells the move never saw (the other 38,639 teach it) and 67,530 positive-control wells, 1,828 plates, 128 batches, 11 labs. Every arm is shown as a share of the as-measured total of the same wells, so a factor the alignment leaves alone keeps its number (each arm's share of its own total is in the JSON). In brackets: the mean share over 20 shuffles of that factor's labels inside its parent; a factor counts only where it clears its own shuffled share. Lab to well add to 100% as measured; position is inside plates on the same total; drug is drug within plate among the eight controls, DMSO left out (100.0% of control wells sit in a well that, in their lab, holds only that drug).
+
+| factor | groups | as measured | plate's DMSO mean removed | field's frame |
+|---|---|---|---|---|
+| lab | 11 | 79.41% (11.50%) | 0.00% (0.00%) | 0.00% (0.00%) |
+| batch within lab | 128 | 10.31% (1.13%) | 0.03% (0.03%) | 0.04% (0.04%) |
+| plate within batch | 1,828 | 4.46% (0.37%) | 0.45% (0.23%) | 0.53% (0.29%) |
+| well, what is left | 38,063 | 5.81% | 5.81% | 7.09% |
+| well row, inside plate | 32 | 0.48% (0.03%) | 0.48% (0.03%) | 0.54% (0.04%) |
+| well column, inside plate | 45 | 0.32% (0.01%) | 0.32% (0.02%) | 0.35% (0.01%) |
+| edge ring, inside plate | 3 | 0.14% (0.00%) | 0.14% (0.00%) | 0.17% (0.00%) |
+| drug within plate (controls only) | 8 | 19.28% (4.46%) | 19.27% (4.45%) | 52.77% (11.56%) |
+
+Variance per DMSO well, each arm's total: as measured 3458.8, plate's DMSO mean removed 217.5, field's frame 265.2. The drug keeps exactly its variance when only the plate's DMSO mean is removed (770.8 against 770.8 per well); the field's move stretches each batch's spread to the field's, so it grows 2.7 times there.
+
+Images: e15's frozen-model embedding of one DMSO well per plate (site 1), each dimension z-scored over every plate. One well a plate, so plate is what is left, and there is no second well to teach a move: as measured only.
+
+| input | labs | batches | plates | lab | batch within lab | plate, what is left |
+|---|---|---|---|---|---|---|
+| brightfield | 8 | 102 | 1,338 | 49.62% (6.63%) | 9.72% (3.51%) | 40.7% |
+| dna | 11 | 129 | 1,870 | 42.83% (6.01%) | 11.34% (3.69%) | 45.8% |
+| rgb | 11 | 129 | 1,870 | 38.13% (5.97%) | 11.42% (4.01%) | 50.4% |
+
+Not testable from the cache, dose: Every cached positive control is 5 µM at every lab. JUMP ran library compounds at one dose a lab (10 µM; source_7 0.625 µM), so within the compound plates dose and lab are the same split. The well metadata records no dose. A dose series measured in one lab: cpg0004-lincs (Broad, Cell Painting, A549 cells), per-plate well-level profiles, 2017_12_05_Batch2: 134 plates, 328 MB (sizes from the bucket listing, 7 Dec 2026). Not downloaded.
+
+Not testable from the cache, field of view: The cached profiles are means over every field of a well. The cached images (e15) are one field, site 1, of one DMSO well per plate; e16 and e18 keep one site too. Several sites of the wells e15 imaged: the same load_data_csv e15 reads lists every site.
