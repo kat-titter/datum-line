@@ -45,7 +45,7 @@ class Shares(unittest.TestCase):
         meta, X, _ = toy()
         lab, batch, plate = (meta[c].to_numpy() for c in ('Metadata_Source', 'Metadata_Batch', 'Metadata_Plate'))
         s = e22.nest_shares(X, lab, batch, plate, np.random.default_rng(0), shuffles=5)
-        self.assertAlmostEqual(sum(v['share'] for v in s.values()), 1, places=3)
+        self.assertAlmostEqual(sum(s[k]['share'] for k in ('lab', 'batch', 'plate', 'well')), 1, places=3)
         self.assertGreater(s['lab']['share'], 0.4)
         self.assertGreater(s['lab']['share'], s['lab']['shuffled_max'])    # beyond its own shuffled share
         self.assertLess(s['plate']['shuffled_mean'], s['plate']['share'] + 0.05)
@@ -96,6 +96,10 @@ class Run(unittest.TestCase):
         self.assertGreater(field['drug']['drug']['share'], 0.3)
         self.assertEqual(res['n_dmso_wells_measured'] + res['n_control_wells'], res['n_wells_measured'])
         self.assertEqual(set(pts.drug), {'DMSO', *e10.POSCON.values()})
+        # both arms on the as-measured scale: the field's share of its own total, times its total over the measured one
+        row = {r['factor']: r for r in e22.ranked({'profiles': res})}['lab']
+        ratio = field['nest']['total_variance_per_well'] / measured['nest']['total_variance_per_well']
+        self.assertAlmostEqual(row['aligned'], field['nest']['lab']['share'] * ratio, places=5)
 
     def test_the_figure_draws_and_parses(self):
         meta, X, wells = toy()
