@@ -132,7 +132,11 @@ def reorder(deck, order=TALK_ORDER):
         t = re.sub(r'^<template id="t\d+">', f'<template id="t{k}">', temps[i].group(0))
         pager = PAGER.findall(t)
         assert len(pager) == 1, f'slot {i}: one pager expected'
-        return t.replace(pager[0], parts.dots(k + 1, dark='rgba(246,247,247,.28)' in pager[0]), 1)
+        t = t.replace(pager[0], parts.dots(k + 1, dark='rgba(246,247,247,.28)' in pager[0]), 1)
+        # the header's slide number (shown with D) follows the slide to its talk place, as the pager does
+        num = re.findall(r'(<span class="pdfv" style="[^"]*">)(\d\d)(</span>)', t)
+        assert len(num) <= 1 and all(n[1] == f'{i + 1:02d}' for n in num), f'slot {i}: header number {num}'
+        return t.replace(''.join(num[0]), f'{num[0][0]}{k + 1:02d}{num[0][2]}', 1) if num else t
     out = ''.join(moved(k, i) for k, i in enumerate(order))
     start, end = temps[0].start(), temps[len(order) - 1].end()
     assert deck[start:end].count('<template id=') == len(order), 'talk templates are not contiguous'
