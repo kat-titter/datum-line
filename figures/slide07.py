@@ -513,7 +513,7 @@ def build():
 '''
     H = f'position:absolute; left:56px; top:86px; margin:0; {SANS} font-size:44px; font-weight:600; letter-spacing:-0.03em; line-height:1.05; color:{D_TEXT};'
     FOOT = f'position:absolute; left:56px; bottom:44px; width:1168px; {MONO} font-size:13px; line-height:1.5; color:{D_DIM};'
-    right = f'<span data-h="tag" style="{MONO} font-size:14px; letter-spacing:0.1em; text-transform:uppercase; color:{D_GREEN};">The product</span>'
+    right = f'<span data-h="tag" style="{MONO} font-size:14px; letter-spacing:0.1em; text-transform:uppercase; color:{D_GREEN};">The answer</span>'
     e19 = results('e19-rank-order.json'); q1 = e19['q1_lab_against_lab']; a19 = e19['amg900']      # every plate, each lab's own released profile
     e12a = results('e12-field-normalization.json')['every_batch']['agree_field']
     assert q1['labs_with_AMG900_first'] == n_labs == e19['settings']['n_labs'] and e19['settings']['dose_um'] == e18['dose_um']
@@ -543,14 +543,15 @@ def build():
     body = f'''<div class="flow step-0" style="width:1280px; height:720px; box-sizing:border-box; padding:52px 56px 46px; {DARK_BG} position:relative; overflow:hidden;">
   {dots(5, dark=True)}
   {header('05', '', dark=True, right_html=right)}
-  <h2 class="s s0" style="{H}">The product is the data.<br><span style="color:{D_GREEN};">AMG900 enlarges nuclei &#215;{lo:.1f} to {hi:.1f} in all {n_labs} labs.</span></h2>
-  <div class="s s0">{value(n_labs, n_wells)}</div>
-  <div class="s s0 cap" style="{FOOT}">{FEET["s0"]}</div>
-  <h2 class="s s1" style="{H}">Image as usual. Send only the controls.<br><span style="color:{D_GREEN};">Know it&#8217;s &#8220;normal&#8221; before the screen.</span></h2>
-  <div class="s s1">{flow}</div>
-  <div class="s s1 cap" style="{FOOT}">{FEET["s1"]}</div>
+  <h2 class="s s1" style="{H}">The product is the data.<br><span style="color:{D_GREEN};">AMG900 enlarges nuclei &#215;{lo:.1f} to {hi:.1f} in all {n_labs} labs.</span></h2>
+  <div class="s s1">{value(n_labs, n_wells)}</div>
+  <div class="s s1 cap" style="{FOOT}">{FEET["s0"]}</div>
+  <h2 class="s s0" style="{H}">Image as usual. Send only the controls.<br><span style="color:{D_GREEN};">See your cells beside every lab&#8217;s &#8220;normal&#8221;.</span></h2>
+  <div class="s s0">{flow}</div>
+  <div class="s s0 cap" style="{FOOT}">{FEET["s1"]}</div>
   {cue(2, dark=True)}
 
 </div>'''
-    steps = {'tag': ['The product', 'The workflow']}      # 17 Nov: 05b draws the workflow (fix 1); the repository view is repository(), kept      # 26 Oct: a second view, the repository (public and private data; free backup the hook); the member check is 04's second view      # 26 Oct, views cut or merged: the leaderboard left the talk; A17 in the archive covers it
+    # One scientist's answer first (her cells beside every lab's normal), then the data behind it
+    steps = {'tag': ['The answer', 'The product']}      # 17 Nov: 05b draws the workflow (fix 1); the repository view is repository(), kept      # 26 Oct: a second view, the repository (public and private data; free backup the hook); the member check is 04's second view      # 26 Oct, views cut or merged: the leaderboard left the talk; A17 in the archive covers it
     return css, body, steps

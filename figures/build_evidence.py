@@ -114,6 +114,37 @@ def trim(deck):
     return body[:a0.start()] + appendix.talk_index(a0.group(0)) + body[a0.end():], new
 
 
+# The talk's order (9 Dec 2026): the question, then one scientist's answer from the controls she already images (the archive's
+# slot 05), then the field: the lab's fingerprint (03, 04) and what alignment leaves (06). The archive keeps its slots, since it
+# is the build's source and every pass finds its slide by slot; only the talk is reordered, after every pass has run.
+TALK_ORDER = (0, 1, 4, 2, 3, 5, 6, 7, 8, 9)
+PAGER = re.compile(r'<div aria-hidden="true" style="position:absolute; left:56px; bottom:22px; display:flex; gap:6px; align-items:center;">'
+                   r'(?:<div style="[^"]*"></div>)+</div>')
+
+
+def reorder(deck, order=TALK_ORDER):
+    """The talk slides in the talk's order: templates and META entries moved together, ids renumbered, each pager redrawn for
+    its new place. Boards after the talk slides stay where they are."""
+    m = re.search(r'const META=(\[.*?\]);', deck, flags=re.S); meta = json.loads(m.group(1))
+    temps = {int(t.group(1)): t for t in re.finditer(r'<template id="t(\d+)">.*?</template>', deck, flags=re.S)}
+    assert sorted(order) == list(range(len(order))) and len(temps) == len(meta)
+    def moved(k, i):
+        t = re.sub(r'^<template id="t\d+">', f'<template id="t{k}">', temps[i].group(0))
+        pager = PAGER.findall(t)
+        assert len(pager) == 1, f'slot {i}: one pager expected'
+        t = t.replace(pager[0], parts.dots(k + 1, dark='rgba(246,247,247,.28)' in pager[0]), 1)
+        # the header's slide number (shown with D) follows the slide to its talk place, as the pager does
+        num = re.findall(r'(<span class="pdfv" style="[^"]*">)(\d\d)(</span>)', t)
+        assert len(num) <= 1 and all(n[1] == f'{i + 1:02d}' for n in num), f'slot {i}: header number {num}'
+        return t.replace(''.join(num[0]), f'{num[0][0]}{k + 1:02d}{num[0][2]}', 1) if num else t
+    out = ''.join(moved(k, i) for k, i in enumerate(order))
+    start, end = temps[0].start(), temps[len(order) - 1].end()
+    assert deck[start:end].count('<template id=') == len(order), 'talk templates are not contiguous'
+    deck = deck[:start] + out + deck[end:]
+    m = re.search(r'const META=(\[.*?\]);', deck, flags=re.S)
+    return deck[:m.start(1)] + json.dumps([meta[i] for i in order] + meta[len(order):]) + deck[m.end(1):]
+
+
 # 17 Nov 2026: every slide and board has an address: archive.html#A7 is board A7, #04 slide 04, #04b its second view. The page's
 # script makes one section per slide; this gives each its id and goes to the one in the link, on load and when the hash changes.
 # Stripped and added again on every build (the script is stored in the archive, the build's source), so two builds agree.
@@ -141,5 +172,6 @@ def anchors(deck):
 if out_path == 'index.html':
     open(FULL, 'w').write(anchors(assemble(stored, talk=False)))      # the full deck, kept and published as the archive
 deck, CODES = trim(anchors(assemble(stored, talk=True)))
+deck = reorder(deck)
 open(out_path, 'w').write(deck)
 print('written', out_path, len(deck) // 1024, 'KB;', len(json.loads(re.search(r'const META=(\[.*?\]);', deck, flags=re.S).group(1))), 'slides')

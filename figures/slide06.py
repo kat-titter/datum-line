@@ -354,9 +354,9 @@ def build_density():
     e12 = results('e12-field-normalization.json'); a12 = e12['every_batch']['agree_field']
     N = B['named']
     n_labs = B['n_labs']
-    title0 = (f'Aligned on controls alone, labs look alike:<br><span style="color:{D_GREEN};">a model names the lab {pct(N["aligned"])}% of the time, '
+    title0 = (f'Aligned on controls, labs fall into harmony:<br><span style="color:{D_GREEN};">a model names the lab {pct(N["aligned"])}% of the time, '
               f'not {pct(N["as measured"])}%.</span>')
-    title1 = f'So every lab reads its actives more clearly:<br><span style="color:{D_GREEN};">a model names each drug better in all {n_labs} labs.</span>'
+    title1 = f'What&#8217;s left is each drug&#8217;s real effect:<br><span style="color:{D_GREEN};">a model names each drug better in all {n_labs} labs.</span>'
     card = lambda body: (f'<div class="r fig" style="animation-delay:0.2s; position:absolute; left:56px; top:{FIG_TOP}px; width:1168px; height:{FIG_H}px; {CARD_ON_DARK} '
                          f'padding:10px 18px; display:flex; align-items:center; overflow:hidden;">{body}</div>')
     ci = lambda x: f'{x["mean"] * 100:+.1f} ({x["ci95"][0] * 100:+.1f} to {x["ci95"][1] * 100:+.1f})'
