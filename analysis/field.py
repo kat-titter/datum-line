@@ -111,6 +111,43 @@ def load_poscon(cache='cache/poscon'):
     return meta, X
 
 
+def poscon_wells(cache='cache/poscon'):
+    """The well of every row load_poscon returns, in its order, kept beside its array.
+
+    load_poscon's kept table predates well position, and the stamp that names it does not change
+    when a column is read, so the wells are their own small file: reading one column from 1,829
+    plate files takes minutes because each footer names 4,767 columns."""
+    import pyarrow.parquet as pq
+    kept = Path(f'{cache}-matrix') / poscon_stamp(cache) / 'wells-position.parquet'
+    if kept.exists():
+        return pd.read_parquet(kept).Metadata_Well
+    files = sorted(Path(cache).glob('*/*.parquet'))     # the order load_poscon fills its array in
+    w = pd.concat([pq.read_table(f, columns=['Metadata_Plate', 'Metadata_Well']).to_pandas().astype(str) for f in files],
+                  ignore_index=True)
+    meta, _ = load_poscon(cache)
+    if len(w) != len(meta) or not (w.Metadata_Plate.to_numpy() == meta.Metadata_Plate.to_numpy()).all():
+        raise ValueError(f'wells do not line up with load_poscon: {len(w)} rows against {len(meta)}')
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    w[['Metadata_Well']].to_parquet(kept.with_suffix('.tmp'))
+    kept.with_suffix('.tmp').replace(kept)
+    return w.Metadata_Well
+
+
+def well_position(wells, plates):
+    """Row number, column number and edge ring of each well: ring 0 is the outermost row or column
+    of its plate, 1 the next, 2 everything inside. Plate size is read from the largest row and column
+    seen on the plate, so a 1536-well plate (rows A to AF) is told from a 384-well one."""
+    rc = pd.Series(np.asarray(wells)).str.extract(r'^([A-Z]+)(\d+)$')
+    if rc.isna().any().any():
+        raise ValueError(f'unreadable well names: {sorted(set(np.asarray(wells)[rc[0].isna().to_numpy()]))[:5]}')
+    row = rc[0].map(lambda s: sum((ord(ch) - 64) * 26 ** i for i, ch in enumerate(reversed(s)))).to_numpy()
+    col = rc[1].astype(int).to_numpy()
+    big = pd.Series(col).groupby(np.asarray(plates)).transform('max').to_numpy() > 24
+    n_rows, n_cols = np.where(big, 32, 16), np.where(big, 48, 24)     # the plate's format, not the last well used
+    ring = np.minimum.reduce([row - 1, n_rows - row, col - 1, n_cols - col]).clip(max=2)
+    return row, col, ring
+
+
 def batch_date(name):
     """The date a batch name carries, or None."""
     m = _SHORT_DATE.search(name)

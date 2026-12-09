@@ -1,0 +1,613 @@
+{
+ "k": 200,
+ "shrink": 0.2,
+ "shuffles": 20,
+ "seed": 0,
+ "inventory": {
+  "dmso_wells_per_plate": {
+   "median": 32.0,
+   "min": 11,
+   "max": 928
+  },
+  "dmso_positions_by_lab": {
+   "source_1": {
+    "rows": 32,
+    "columns": [
+     2,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     47
+    ],
+    "rings": {
+     "0": 576,
+     "1": 3415,
+     "2": 5226
+    }
+   },
+   "source_10": {
+    "rows": 16,
+    "columns": [
+     2,
+     23
+    ],
+    "rings": {
+     "0": 820,
+     "1": 5740
+    }
+   },
+   "source_11": {
+    "rows": 16,
+    "columns": [
+     2,
+     23
+    ],
+    "rings": {
+     "0": 660,
+     "1": 4623
+    }
+   },
+   "source_15": {
+    "rows": 16,
+    "columns": [
+     2,
+     23
+    ],
+    "rings": {
+     "0": 579,
+     "1": 4066
+    }
+   },
+   "source_2": {
+    "rows": 16,
+    "columns": [
+     2,
+     23
+    ],
+    "rings": {
+     "0": 832,
+     "1": 5822
+    }
+   },
+   "source_3": {
+    "rows": 16,
+    "columns": [
+     2,
+     23
+    ],
+    "rings": {
+     "0": 947,
+     "1": 6627
+    }
+   },
+   "source_5": {
+    "rows": 16,
+    "columns": [
+     2,
+     23
+    ],
+    "rings": {
+     "0": 788,
+     "1": 5516
+    }
+   },
+   "source_6": {
+    "rows": 16,
+    "columns": [
+     2,
+     23
+    ],
+    "rings": {
+     "0": 836,
+     "1": 5852
+    }
+   },
+   "source_7": {
+    "rows": 16,
+    "columns": [
+     2,
+     3,
+     4,
+     6,
+     7,
+     8,
+     10,
+     12,
+     13,
+     14,
+     15,
+     16,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ],
+    "rings": {
+     "0": 605,
+     "1": 3360,
+     "2": 915
+    }
+   },
+   "source_8": {
+    "rows": 16,
+    "columns": [
+     2,
+     23
+    ],
+    "rings": {
+     "0": 780,
+     "1": 5460
+    }
+   },
+   "source_9": {
+    "rows": 32,
+    "columns": [
+     2,
+     23,
+     26,
+     47
+    ],
+    "rings": {
+     "0": 792,
+     "1": 6336,
+     "2": 5544
+    }
+   }
+  },
+  "control_wells_whose_position_names_the_drug": 1.0,
+  "control_positions_per_drug_median_within_lab": 4.0
+ },
+ "not_testable": {
+  "dose": {
+   "testable": false,
+   "why": "Every cached positive control is 5 \u00b5M at every lab. JUMP ran library compounds at one dose a lab (10 \u00b5M; source_7 0.625 \u00b5M), so within the compound plates dose and lab are the same split. The well metadata records no dose.",
+   "what_would_make_it_testable": "A dose series measured in one lab: cpg0004-lincs (Broad, Cell Painting, A549 cells), per-plate well-level profiles, 2017_12_05_Batch2: 134 plates, 328 MB (sizes from the bucket listing, 7 Dec 2026). Not downloaded."
+  },
+  "field of view": {
+   "testable": false,
+   "why": "The cached profiles are means over every field of a well. The cached images (e15) are one field, site 1, of one DMSO well per plate; e16 and e18 keep one site too.",
+   "what_would_make_it_testable": "Several sites of the wells e15 imaged: the same load_data_csv e15 reads lists every site."
+  }
+ },
+ "profiles": {
+  "n_wells_measured": 105593,
+  "n_dmso_wells_measured": 38063,
+  "n_control_wells": 67530,
+  "n_dmso_wells_that_teach_the_move": 38639,
+  "n_labs": 11,
+  "n_batches": 128,
+  "n_plates": 1828,
+  "arms": {
+   "as measured": {
+    "nest": {
+     "lab": {
+      "share": 0.79412,
+      "shuffled_mean": 0.11503,
+      "shuffled_max": 0.15192,
+      "n_groups": 11
+     },
+     "batch": {
+      "share": 0.10314,
+      "shuffled_mean": 0.01126,
+      "shuffled_max": 0.01441,
+      "n_groups": 128
+     },
+     "plate": {
+      "share": 0.04464,
+      "shuffled_mean": 0.00366,
+      "shuffled_max": 0.00379,
+      "n_groups": 1828
+     },
+     "well": {
+      "share": 0.0581,
+      "n_groups": 38063
+     },
+     "total_variance_per_well": 3458.8079
+    },
+    "position": {
+     "row": {
+      "share": 0.0048,
+      "shuffled_mean": 0.00034,
+      "shuffled_max": 0.00036,
+      "n_groups": 32
+     },
+     "column": {
+      "share": 0.00318,
+      "shuffled_mean": 0.00015,
+      "shuffled_max": 0.00017,
+      "n_groups": 45
+     },
+     "edge ring": {
+      "share": 0.00145,
+      "shuffled_mean": 2e-05,
+      "shuffled_max": 3e-05,
+      "n_groups": 3
+     }
+    },
+    "drug": {
+     "lab": {
+      "share": 0.6394,
+      "shuffled_mean": 0.08887,
+      "shuffled_max": 0.17522,
+      "n_groups": 11
+     },
+     "batch": {
+      "share": 0.08599,
+      "shuffled_mean": 0.00719,
+      "shuffled_max": 0.00834,
+      "n_groups": 128
+     },
+     "plate": {
+      "share": 0.03214,
+      "shuffled_mean": 0.00663,
+      "shuffled_max": 0.007,
+      "n_groups": 1828
+     },
+     "drug": {
+      "share": 0.19275,
+      "shuffled_mean": 0.04457,
+      "shuffled_max": 0.04505,
+      "n_groups": 8
+     },
+     "well": {
+      "share": 0.04972,
+      "n_groups": 67530
+     },
+     "total_variance_per_well": 3999.2011
+    }
+   },
+   "plate's DMSO mean removed": {
+    "nest": {
+     "lab": {
+      "share": 0.00036,
+      "shuffled_mean": 0.00046,
+      "shuffled_max": 0.00054,
+      "n_groups": 11
+     },
+     "batch": {
+      "share": 0.00484,
+      "shuffled_mean": 0.00484,
+      "shuffled_max": 0.00546,
+      "n_groups": 128
+     },
+     "plate": {
+      "share": 0.07102,
+      "shuffled_mean": 0.03671,
+      "shuffled_max": 0.03836,
+      "n_groups": 1828
+     },
+     "well": {
+      "share": 0.92378,
+      "n_groups": 38063
+     },
+     "total_variance_per_well": 217.5222
+    },
+    "position": {
+     "row": {
+      "share": 0.07637,
+      "shuffled_mean": 0.00535,
+      "shuffled_max": 0.00577,
+      "n_groups": 32
+     },
+     "column": {
+      "share": 0.05055,
+      "shuffled_mean": 0.00239,
+      "shuffled_max": 0.00271,
+      "n_groups": 45
+     },
+     "edge ring": {
+      "share": 0.02304,
+      "shuffled_mean": 0.00037,
+      "shuffled_max": 0.00048,
+      "n_groups": 3
+     }
+    },
+    "drug": {
+     "lab": {
+      "share": 0.09966,
+      "shuffled_mean": 0.01595,
+      "shuffled_max": 0.02069,
+      "n_groups": 11
+     },
+     "batch": {
+      "share": 0.02216,
+      "shuffled_mean": 0.00277,
+      "shuffled_max": 0.00317,
+      "n_groups": 128
+     },
+     "plate": {
+      "share": 0.01842,
+      "shuffled_mean": 0.0212,
+      "shuffled_max": 0.02233,
+      "n_groups": 1828
+     },
+     "drug": {
+      "share": 0.68346,
+      "shuffled_mean": 0.15776,
+      "shuffled_max": 0.15979,
+      "n_groups": 8
+     },
+     "well": {
+      "share": 0.1763,
+      "n_groups": 67530
+     },
+     "total_variance_per_well": 1127.8505
+    }
+   },
+   "field's frame": {
+    "nest": {
+     "lab": {
+      "share": 0.00041,
+      "shuffled_mean": 0.00049,
+      "shuffled_max": 0.00059,
+      "n_groups": 11
+     },
+     "batch": {
+      "share": 0.00561,
+      "shuffled_mean": 0.00493,
+      "shuffled_max": 0.00528,
+      "n_groups": 128
+     },
+     "plate": {
+      "share": 0.06937,
+      "shuffled_mean": 0.03844,
+      "shuffled_max": 0.03901,
+      "n_groups": 1828
+     },
+     "well": {
+      "share": 0.92461,
+      "n_groups": 38063
+     },
+     "total_variance_per_well": 265.1959
+    },
+    "position": {
+     "row": {
+      "share": 0.06989,
+      "shuffled_mean": 0.00503,
+      "shuffled_max": 0.00526,
+      "n_groups": 32
+     },
+     "column": {
+      "share": 0.0457,
+      "shuffled_mean": 0.00188,
+      "shuffled_max": 0.00217,
+      "n_groups": 45
+     },
+     "edge ring": {
+      "share": 0.02207,
+      "shuffled_mean": 0.00034,
+      "shuffled_max": 0.00044,
+      "n_groups": 3
+     }
+    },
+    "drug": {
+     "lab": {
+      "share": 0.07172,
+      "shuffled_mean": 0.01252,
+      "shuffled_max": 0.01697,
+      "n_groups": 11
+     },
+     "batch": {
+      "share": 0.02546,
+      "shuffled_mean": 0.00256,
+      "shuffled_max": 0.00303,
+      "n_groups": 128
+     },
+     "plate": {
+      "share": 0.01244,
+      "shuffled_mean": 0.02248,
+      "shuffled_max": 0.02328,
+      "n_groups": 1828
+     },
+     "drug": {
+      "share": 0.77032,
+      "shuffled_mean": 0.16874,
+      "shuffled_max": 0.17139,
+      "n_groups": 8
+     },
+     "well": {
+      "share": 0.12005,
+      "n_groups": 67530
+     },
+     "total_variance_per_well": 2739.5883
+    }
+   }
+  }
+ },
+ "images": {
+  "brightfield": {
+   "n_plates": 1338,
+   "n_labs": 8,
+   "n_batches": 102,
+   "n_dimensions": 384,
+   "nest": {
+    "lab": {
+     "share": 0.49617,
+     "shuffled_mean": 0.06633,
+     "shuffled_max": 0.09296,
+     "n_groups": 8
+    },
+    "batch": {
+     "share": 0.09716,
+     "shuffled_mean": 0.03514,
+     "shuffled_max": 0.03867,
+     "n_groups": 102
+    },
+    "plate": {
+     "share": 0.40668,
+     "n_groups": 1338,
+     "note": "one well a plate: plate and well are one level, so this is what is left"
+    },
+    "total_variance_per_well": 384.0
+   }
+  },
+  "dna": {
+   "n_plates": 1870,
+   "n_labs": 11,
+   "n_batches": 129,
+   "n_dimensions": 384,
+   "nest": {
+    "lab": {
+     "share": 0.42828,
+     "shuffled_mean": 0.06008,
+     "shuffled_max": 0.07432,
+     "n_groups": 11
+    },
+    "batch": {
+     "share": 0.11342,
+     "shuffled_mean": 0.03685,
+     "shuffled_max": 0.03963,
+     "n_groups": 129
+    },
+    "plate": {
+     "share": 0.4583,
+     "n_groups": 1870,
+     "note": "one well a plate: plate and well are one level, so this is what is left"
+    },
+    "total_variance_per_well": 384.0
+   }
+  },
+  "rgb": {
+   "n_plates": 1870,
+   "n_labs": 11,
+   "n_batches": 129,
+   "n_dimensions": 384,
+   "nest": {
+    "lab": {
+     "share": 0.38131,
+     "shuffled_mean": 0.05967,
+     "shuffled_max": 0.07241,
+     "n_groups": 11
+    },
+    "batch": {
+     "share": 0.11419,
+     "shuffled_mean": 0.04014,
+     "shuffled_max": 0.04203,
+     "n_groups": 129
+    },
+    "plate": {
+     "share": 0.5045,
+     "n_groups": 1870,
+     "note": "one well a plate: plate and well are one level, so this is what is left"
+    },
+    "total_variance_per_well": 384.0
+   }
+  }
+ },
+ "ranked": [
+  {
+   "factor": "lab",
+   "n": "11 labs",
+   "as_measured": 0.79412,
+   "aligned": 3.1e-05,
+   "shuffled_as_measured": 0.11503,
+   "shuffled_aligned": 3.8e-05,
+   "aligned_share_of_its_own_total": 0.00041
+  },
+  {
+   "factor": "drug within plate",
+   "n": "8 controls, 67,530 wells",
+   "as_measured": 0.19275,
+   "aligned": 0.527695,
+   "shuffled_as_measured": 0.04457,
+   "shuffled_aligned": 0.115593,
+   "aligned_share_of_its_own_total": 0.77032
+  },
+  {
+   "factor": "batch within lab",
+   "n": "128 batches",
+   "as_measured": 0.10314,
+   "aligned": 0.00043,
+   "shuffled_as_measured": 0.01126,
+   "shuffled_aligned": 0.000378,
+   "aligned_share_of_its_own_total": 0.00561
+  },
+  {
+   "factor": "well, what is left",
+   "n": "38,063 DMSO wells",
+   "as_measured": 0.0581,
+   "aligned": 0.070892,
+   "shuffled_as_measured": null,
+   "shuffled_aligned": null,
+   "aligned_share_of_its_own_total": 0.92461
+  },
+  {
+   "factor": "plate within batch",
+   "n": "1,828 plates",
+   "as_measured": 0.04464,
+   "aligned": 0.005319,
+   "shuffled_as_measured": 0.00366,
+   "shuffled_aligned": 0.002947,
+   "aligned_share_of_its_own_total": 0.06937
+  },
+  {
+   "factor": "well row",
+   "n": "DMSO wells",
+   "as_measured": 0.0048,
+   "aligned": 0.005359,
+   "shuffled_as_measured": 0.00034,
+   "shuffled_aligned": 0.000386,
+   "aligned_share_of_its_own_total": 0.06989
+  },
+  {
+   "factor": "well column",
+   "n": "DMSO wells",
+   "as_measured": 0.00318,
+   "aligned": 0.003504,
+   "shuffled_as_measured": 0.00015,
+   "shuffled_aligned": 0.000144,
+   "aligned_share_of_its_own_total": 0.0457
+  },
+  {
+   "factor": "edge ring",
+   "n": "DMSO wells",
+   "as_measured": 0.00145,
+   "aligned": 0.001692,
+   "shuffled_as_measured": 2e-05,
+   "shuffled_aligned": 2.6e-05,
+   "aligned_share_of_its_own_total": 0.02207
+  }
+ ],
+ "seconds": 99
+}

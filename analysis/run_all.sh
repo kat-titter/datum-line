@@ -34,5 +34,6 @@ python analysis/e8_same_drug_different_answer.py
 python analysis/e8_redteam.py
 python analysis/e16_same_perturbation.py
 python analysis/e17_same_labs_every_input.py
+python analysis/e22_variance_by_factor.py   # after e15_image_model: it reads its embeddings
 python analysis/summarise_results.py
 python analysis/e19_rank_order.py
