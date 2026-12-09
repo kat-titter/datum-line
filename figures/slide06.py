@@ -164,9 +164,9 @@ def panels(e12, drug_wells):
     Without drug_wells (06a) the controls move. With them (06b, results/e12) the controls are home and each lab's drug wells make the
     same move; its answer to the same known drugs is an arrow from its controls. The arrows are drawn to scale, not to flatter: each
     lab's arrow sits at the angle to the other labs' average answer whose cosine is that lab's measured agreement (results/e12,
-    by_lab), as measured and then aligned. Agreement of 0.75 is an angle of about 42 degrees, so the arrows form a cone about the
-    average, seen from the side; aligning tightens it by about three degrees, the size the data gives, and faint lines keep where
-    each arrow was. Which side of the cone a lab sits on is schematic. Returns the drawing's elements and the number of labs; the
+    by_lab), as measured and then aligned, so each arrow's angle on the page is its measured angle. Agreement of 0.75 is an angle
+    of about 42 degrees; aligning tightens it by about three degrees, the size the data gives, and faint lines keep where each arrow
+    was. Which side of the average a lab sits on is schematic (labs alternate sides). Returns the drawing's elements and the number of labs; the
     right column is named_bars or lift_dots."""
     by = e12['by_lab']; labs = sorted(by, key=lab_number); me = 'source_2'
     a = e12['every_batch']['agree_field']
@@ -175,23 +175,15 @@ def panels(e12, drug_wells):
     y0, h, pw = Y0, PH, PW
     others = [l for l in labs if l != me]; colour = dict(zip(others, greens(len(others)))); colour[me] = PINK
     ink = lambda l: PINK if l == me else GREEN
-    AXIS, L, TILT = -35.0, 58, math.radians(20)      # the average answer's direction on the page, a left-panel arrow's length, the view's tilt
-    # Each lab's answer is drawn at its measured angle to the others' average, theta = arccos(agreement), on a cone about that
-    # average; the labs are spread evenly around the cone (lab 2 on the upper edge) and the cone is seen from the side, tilted
-    # a little, so arrows on the far side look shorter. A cone keeps every arrow at its true angle, where a flat fan would have
-    # to put labs on two sides of a gap.
+    AXIS, L = -35.0, 58      # the average answer's direction on the page, a left-panel arrow's length
+    # Each lab's answer is drawn at its measured angle to the others' average, theta = arccos(agreement), flat on the page: labs
+    # alternate sides of the average (lab 2 on the upper side), so every arrow's angle on the page is its true angle.
     n = len(labs)
     theta = {l: {key: math.acos(by[l]['agree_field'][key]) for key in ('raw', 'field')} for l in labs}
     assert all(theta[l]['field'] < theta[l]['raw'] for l in labs), 'every lab turns toward the others'
-    phi = {l: math.pi + 2 * math.pi * ((labs.index(l) - labs.index(me)) % n) / n for l in labs}
-
-    def seen(l, key):      # the arrow's angle on the page and its length, as a share of the full length
-        t, f = theta[l][key], phi[l]
-        along = math.cos(t) * math.cos(TILT) + math.sin(t) * math.sin(f) * math.sin(TILT)
-        across = math.sin(t) * math.cos(f)
-        return AXIS + math.degrees(math.atan2(across, along)), math.hypot(along, across)
-    angle = lambda l, key: seen(l, key)[0]
-    reach = lambda l, key: seen(l, key)[1]
+    side = {l: (-1 if (labs.index(l) - labs.index(me)) % 2 == 0 else 1) for l in labs}      # -1 turns up on the page
+    angle = lambda l, key: AXIS + side[l] * math.degrees(theta[l][key])
+    reach = lambda l, key: 1.0
 
     def arrow(c, width=2.6, length=L):      # along +x from the origin; its group places and turns it
         return (f'<path d="M 0 0 H {length - 9}" stroke="{c}" stroke-width="{width}" stroke-linecap="round"/>'
@@ -239,12 +231,8 @@ def panels(e12, drug_wells):
             # replaces an SVG transform attribute on the same element, so the two must not share one
             g.append(f'<g class="f" style="animation-delay:1.3s" transform="translate({ox},{oy})"><g class="dl-home" style="--dx:{dx:.0f}px; --dy:{dy:.0f}px;">{cloud(l)}</g></g>')
     else:              # the controls are home already; each lab's drug wells make the same move, then the arrow turns
-        # the cone's mouth at the mean angle, aligned (thin) and as measured (dotted), so the bundle reads as a cone seen from the side
-        mouth = lambda t, dash: (f'<ellipse cx="{L2 * math.cos(t) * math.cos(TILT):.1f}" cy="0" rx="{L2 * math.sin(t) * math.sin(TILT):.1f}" '
-                                 f'ry="{L2 * math.sin(t):.1f}" fill="none" stroke="{MUTE}" stroke-width="1.5"{dash}/>')
-        before = mouth(math.acos(a['raw']), ' stroke-dasharray="2 5" opacity=".7"')
-        g.append(f'<g transform="translate({ox},{oy}) rotate({AXIS})">{before}'
-                 f'{mouth(math.acos(a["field"]), "")}<path d="M 30 0 H {L2 * 1.2:.0f}" stroke="{INK2}" stroke-width="2.5" stroke-dasharray="7 6"/></g>')
+        # the others' average answer: the line each arrow's angle is measured from
+        g.append(f'<g transform="translate({ox},{oy}) rotate({AXIS})"><path d="M 30 0 H {L2 * 1.2:.0f}" stroke="{INK2}" stroke-width="2.5" stroke-dasharray="7 6"/></g>')
         for l in order:
             g.append(f'<g transform="translate({ox},{oy})">{cloud(l)}</g>')
             g.append(f'<g class="f" style="animation-delay:3.2s" transform="translate({ox},{oy}) rotate({angle(l, "raw"):.1f})">'
@@ -253,9 +241,9 @@ def panels(e12, drug_wells):
             dx, dy = home(l)
             g.append(f'<g class="f" style="animation-delay:1.3s" transform="translate({ox},{oy})"><g class="dl-home" style="--dx:{dx:.0f}px; --dy:{dy:.0f}px;">'
                      f'<g class="dl-turn" style="--a0:{angle(l, "raw"):.1f}deg; transform:rotate({angle(l, "field"):.1f}deg);">{arrow(ink(l), length=L2 * reach(l, "field"))}</g></g></g>')
-        # the cone's mean angle, as measured then aligned: the file's overall agreement, read as an angle
+        # the overall agreement, as measured then aligned, read as an angle (arccos of every batch's mean agreement)
         d0, d1 = (round(math.degrees(math.acos(a[key]))) for key in ('raw', 'field'))
-        assert 0 < d0 - d1 <= 4, 'the cone tightens by the few degrees the data gives'
+        assert 0 < d0 - d1 <= 4, 'the arrows tighten by the few degrees the data gives'
         tx, ty = x2 + pw - 16, y0 + 36
         g.append(f'<g class="f" style="animation-delay:3.4s">' + text(tx, ty, f'{d1}&#176;', T_TEXT, INK, 'end', 700)
                  + f'<path d="M {tx - 62} {ty - 8} h 24 m -7 -6 l 7 6 l -7 6" fill="none" stroke="{INK2}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -430,7 +418,7 @@ def build_density():
              f'the lift does not grow with more training labs. Dots: the lift in each held-out lab, AUC points (0.01 AUC), {lab_name("source_2")} pink; '
              f'{lo_lab} to {hi_lab} points. Arrows, schematic: one per lab, at the angle to the other labs&#8217; average answer whose cosine is that lab&#8217;s '
              f'agreement ({th["raw"][0]:.0f}&#176; to {th["raw"][1]:.0f}&#176; as measured, {th["field"][0]:.0f}&#176; to {th["field"][1]:.0f}&#176; aligned), '
-             f'on a cone seen from the side; which side a lab sits on is not measured. Angle: mean angle to the others&#8217; average as measured, then aligned, '
+             f'drawn flat at that angle; which side a lab sits on is not measured. Angle: the arccos of the mean agreement with the others&#8217; average, as measured then aligned, '
              f'from the agreement {a12["raw"]:.3f} and {a12["field"]:.3f} (+{GAIN(a12)}%), higher in {ratio(a12["field_better_in"], "batches")}; '
              f'faint lines: before. JUMP [7]; results/e21, e12')
     heads = (title0, title1, title)
