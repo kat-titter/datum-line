@@ -162,9 +162,12 @@ def panels(e12, drug_wells):
     the eye). Right, aligned on controls: every lab's controls are moved onto one normal.
 
     Without drug_wells (06a) the controls move. With them (06b, results/e12) the controls are home and each lab's drug wells make the
-    same move; its answer to the same known drugs is an arrow from its controls. The arrows are drawn to scale, not to flatter: the fan's mean angle between two arrows is the angle whose cosine
-    is the measured agreement, as measured and then aligned, so the fan narrows by a few degrees; faint lines keep where each arrow
-    was. Returns the drawing's elements and the number of labs; the right column is named_bars or lift_dots."""
+    same move; its answer to the same known drugs is an arrow from its controls. The arrows are drawn to scale, not to flatter: each
+    lab's arrow sits at the angle to the other labs' average answer whose cosine is that lab's measured agreement (results/e12,
+    by_lab), as measured and then aligned, so each arrow's angle on the page is its measured angle. Agreement of 0.75 is an angle
+    of about 42 degrees; aligning tightens it by about three degrees, the size the data gives, and faint lines keep where each arrow
+    was. Which side of the average a lab sits on is schematic (labs alternate sides). Returns the drawing's elements and the number of labs; the
+    right column is named_bars or lift_dots."""
     by = e12['by_lab']; labs = sorted(by, key=lab_number); me = 'source_2'
     a = e12['every_batch']['agree_field']
     assert all(by[l]['agree_field']['field'] > by[l]['agree_field']['raw'] for l in labs), 'every arrow turns toward the others'
@@ -172,14 +175,15 @@ def panels(e12, drug_wells):
     y0, h, pw = Y0, PH, PW
     others = [l for l in labs if l != me]; colour = dict(zip(others, greens(len(others)))); colour[me] = PINK
     ink = lambda l: PINK if l == me else GREEN
-    AXIS, L = -40.0, 58      # the shared direction of the drug's answer on the page, and an arrow's length
-    # One even fan, to scale: n arrows spaced evenly over a width W sit (n + 1) / (3 (n - 1)) W apart on average, so W is set to
-    # make that average the angle whose cosine is the measured agreement. The labs that agree most sit in the middle of the fan.
-    n = len(labs); mean_angle = lambda key: math.degrees(math.acos(a[key]))
-    width = lambda key: mean_angle(key) * 3 * (n - 1) / (n + 1)
-    ranked = sorted(labs, key=lambda l: -by[l]['agree_field']['raw'])
-    slot_of = {l: ((k + 1) // 2) * (1 if k % 2 else -1) for k, l in enumerate(ranked)}      # 0, +1, -1, +2, -2 ... out from the middle
-    angle = lambda l, key: AXIS + slot_of[l] * width(key) / (n - 1)
+    AXIS, L = -35.0, 58      # the average answer's direction on the page, a left-panel arrow's length
+    # Each lab's answer is drawn at its measured angle to the others' average, theta = arccos(agreement), flat on the page: labs
+    # alternate sides of the average (lab 2 on the upper side), so every arrow's angle on the page is its true angle.
+    n = len(labs)
+    theta = {l: {key: math.acos(by[l]['agree_field'][key]) for key in ('raw', 'field')} for l in labs}
+    assert all(theta[l]['field'] < theta[l]['raw'] for l in labs), 'every lab turns toward the others'
+    side = {l: (-1 if (labs.index(l) - labs.index(me)) % 2 == 0 else 1) for l in labs}      # -1 turns up on the page
+    angle = lambda l, key: AXIS + side[l] * math.degrees(theta[l][key])
+    reach = lambda l, key: 1.0
 
     def arrow(c, width=2.6, length=L):      # along +x from the origin; its group places and turns it
         return (f'<path d="M 0 0 H {length - 9}" stroke="{c}" stroke-width="{width}" stroke-linecap="round"/>'
@@ -208,12 +212,12 @@ def panels(e12, drug_wells):
     g = []
     head = lambda x, title: text(x, y0 - 16, title, T_TEXT, INK, weight=700)
     order = [l for l in labs if l != me] + [me]      # the one pink lab on top
-    x2 = pw + 58; ox, oy = x2 + 150, y0 + 200; L2 = 150
+    x2 = pw + 58; ox, oy = (x2 + 80, y0 + 178) if drug_wells else (x2 + 150, y0 + 200); L2 = 160
     # left: as measured
     g.append(f'<rect x="0" y="{y0}" width="{pw}" height="{h}" fill="{PANEL}"/>' + head(0, 'as measured'))
     for k, l in enumerate(order):
         x, y = place[l]
-        tip = (f'<g class="f" style="animation-delay:{0.9 + 0.04 * k:.2f}s" transform="rotate({angle(l, "raw"):.1f})">{arrow(ink(l))}</g>' if drug_wells else '')
+        tip = (f'<g class="f" style="animation-delay:{0.9 + 0.04 * k:.2f}s" transform="rotate({angle(l, "raw"):.1f})">{arrow(ink(l), length=L * reach(l, "raw"))}</g>' if drug_wells else '')
         g.append(f'<g class="f" style="animation-delay:{0.4 + 0.05 * k:.2f}s" transform="translate({x:.1f},{y:.1f})">{cloud(l)}{tip}</g>')
     g.append(f'<path class="f" style="animation-delay:1.2s" d="M {pw + 14} {y0 + h / 2} h 30 m -10 -9 l 10 9 l -10 9" fill="none" stroke="{MUTE}" '
              f'stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
@@ -227,21 +231,31 @@ def panels(e12, drug_wells):
             # replaces an SVG transform attribute on the same element, so the two must not share one
             g.append(f'<g class="f" style="animation-delay:1.3s" transform="translate({ox},{oy})"><g class="dl-home" style="--dx:{dx:.0f}px; --dy:{dy:.0f}px;">{cloud(l)}</g></g>')
     else:              # the controls are home already; each lab's drug wells make the same move, then the arrow turns
+        # the others' average answer: the line each arrow's angle is measured from
+        g.append(f'<g transform="translate({ox},{oy}) rotate({AXIS})"><path d="M 30 0 H {L2 * 1.2:.0f}" stroke="{INK2}" stroke-width="2.5" stroke-dasharray="7 6"/></g>')
         for l in order:
             g.append(f'<g transform="translate({ox},{oy})">{cloud(l)}</g>')
             g.append(f'<g class="f" style="animation-delay:3.2s" transform="translate({ox},{oy}) rotate({angle(l, "raw"):.1f})">'
-                     f'<path d="M 34 0 H {L2 + 14}" stroke="{ink(l)}" stroke-width="1.6" stroke-dasharray="3 5" opacity=".6"/></g>')
+                     f'<path d="M 34 0 H {L2 * reach(l, "raw"):.1f}" stroke="{ink(l)}" stroke-width="1.6" stroke-dasharray="3 5" opacity=".6"/></g>')
         for l in order:
             dx, dy = home(l)
             g.append(f'<g class="f" style="animation-delay:1.3s" transform="translate({ox},{oy})"><g class="dl-home" style="--dx:{dx:.0f}px; --dy:{dy:.0f}px;">'
-                     f'<g class="dl-turn" style="--a0:{angle(l, "raw"):.1f}deg; transform:rotate({angle(l, "field"):.1f}deg);">{arrow(ink(l), length=L2)}</g></g></g>')
+                     f'<g class="dl-turn" style="--a0:{angle(l, "raw"):.1f}deg; transform:rotate({angle(l, "field"):.1f}deg);">{arrow(ink(l), length=L2 * reach(l, "field"))}</g></g></g>')
+        # the overall agreement, as measured then aligned, read as an angle (arccos of every batch's mean agreement)
+        d0, d1 = (round(math.degrees(math.acos(a[key]))) for key in ('raw', 'field'))
+        assert 0 < d0 - d1 <= 4, 'the arrows tighten by the few degrees the data gives'
+        tx, ty = x2 + pw - 16, y0 + 36
+        g.append(f'<g class="f" style="animation-delay:3.4s">' + text(tx, ty, f'{d1}&#176;', T_TEXT, INK, 'end', 700)
+                 + f'<path d="M {tx - 62} {ty - 8} h 24 m -7 -6 l 7 6 l -7 6" fill="none" stroke="{INK2}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+                 + text(tx - 70, ty, f'{d0}&#176;', T_TEXT, INK2, 'end') + '</g>')
     ring = 0.3 if drug_wells else 2.9
     g.append(f'<g class="pop" style="animation-delay:{ring}s"><circle cx="{ox}" cy="{oy}" r="26" fill="none" stroke="{GREEN}" stroke-width="4"/></g>'
-             f'<g class="f" style="animation-delay:{ring}s">' + text(ox - 36, oy + 44, '&#8220;normal&#8221;', T_TEXT, INK2, 'end') + '</g>')
+             f'<g class="f" style="animation-delay:{ring}s">' + (text(ox, oy + 56, '&#8220;normal&#8221;', T_TEXT, INK2, 'middle') if drug_wells else text(ox - 36, oy + 44, '&#8220;normal&#8221;', T_TEXT, INK2, 'end')) + '</g>')
     # under the panels: what the marks are
     ly = y0 + h + 62
     shades = [colour[others[i]] for i in (0, len(others) // 2, len(others) - 1)]
-    answer = (f'<g transform="translate(262,{ly - 8})">{arrow(GREEN, length=44)}</g>' + text(318, ly, 'its answer to a known drug', T_TEXT, INK2)) if drug_wells else ''
+    answer = (f'<g transform="translate(240,{ly - 8})">{arrow(GREEN, length=44)}</g>' + text(296, ly, 'its answer to a drug', T_TEXT, INK2)
+              + f'<path d="M 548 {ly - 8} h 36" stroke="{INK2}" stroke-width="2.5" stroke-dasharray="7 6"/>' + text(594, ly, 'others&#8217; average', T_TEXT, INK2)) if drug_wells else ''
     g.append(f'<g class="f" style="animation-delay:0.8s">' + ''.join(f'<circle cx="{6 + 13 * j}" cy="{ly - 8}" r="5" fill="{c}"/>' for j, c in enumerate(shades))
              + text(48, ly, 'one lab&#8217;s controls', T_TEXT, INK2) + answer + '</g>')
     return g, n
@@ -271,13 +285,38 @@ def lift_dots(B):
     lift, d, me = B['lift'], B['per_lab'], 'source_2'
     assert lift['ci95'][0] > 0 and all(v > 0 for v in d.values()) and lift['labs_higher'] == f'{len(d)} of {len(d)}', 'e21: higher in every held-out lab'
     assert B['shuffled_auc'] < 0.51, 'e21: the shuffled control sits at chance'
-    g = [f'<g class="pop" style="animation-delay:4.4s">' + text(RX, Y0 + 46, f'+{lift["mean"] * 100:.1f}', T_HERO, G_TEXT, weight=700, extra='letter-spacing="-3"') + '</g>',
-         f'<g class="f" style="animation-delay:4.6s">' + text(RX, Y0 + 86, 'AUC points, naming the drug', T_TEXT, INK) + text(RX, Y0 + 114, 'in a lab it never saw', T_TEXT, INK2) + '</g>']
-    sy = Y0 + 196; top = max(d.values()); X = lambda v: RX + 8 + v / top * (RW - 30)
-    dots_ = ''.join(f'<circle cx="{X(v):.1f}" cy="{sy + (9 if k % 2 else -9)}" r="{7 if l == me else 6}" fill="{PINK if l == me else GREEN}"/>'
-                    for k, (l, v) in enumerate(sorted(d.items(), key=lambda kv: kv[1])))
-    g.append(f'<g class="f" style="animation-delay:4.9s"><path d="M {RX + 8} {sy - 26} V {sy + 26}" stroke="{MUTE}" stroke-width="2.5"/>' + dots_
-             + text(RX + 8, sy + 56, '0', T_TEXT, MUTE, 'middle') + text(RX + 30, sy + 56, 'each lab, one dot', T_TEXT, INK2) + '</g>')
+    g = [f'<g class="pop" style="animation-delay:4.4s">' + text(RX, 92, f'+{lift["mean"] * 100:.1f}', T_HERO, G_TEXT, weight=700, extra='letter-spacing="-3"') + '</g>',
+         f'<g class="f" style="animation-delay:4.6s">' + text(RX, 130, 'AUC points', T_TEXT, INK) + text(RX, 158, 'in unseen labs', T_TEXT, INK2) + '</g>']
+    # One row: the lift in each held-out lab, in AUC points (hundredths of AUC), on an x axis from no change; dots that would
+    # overlap stack up and down (a beeswarm), so the row's height is only room, not a second measure
+    pts = {l: v * 100 for l, v in d.items()}
+    hi = max(pts.values()); step = 2; ticks = range(0, math.ceil(hi / step) * step + 1, step)
+    x0, x1, sy = RX + 104, RX + RW - 14, 240
+    X = lambda v: x0 + v / ticks[-1] * (x1 - x0)
+    placed = []
+    for l, v in sorted(pts.items(), key=lambda kv: kv[1]):
+        r = 6
+        for k in range(12):
+            y = sy + (k + 1) // 2 * 13 * (1 if k % 2 else -1)
+            if all((X(v) - px) ** 2 + (y - py) ** 2 >= (r + pr + 1) ** 2 for px, py, pr, _ in placed):
+                break
+        placed.append((X(v), y, r, l))
+    assert all(abs(y - sy) <= 40 for _, y, _, _ in placed), 'the swarm stays inside its row'
+    ay = sy + 50
+    axis = (f'<path d="M {x0} {ay} H {x1}" stroke="{MUTE}" stroke-width="2"/>'
+            + ''.join(f'<path d="M {X(t):.1f} {ay} v 7" stroke="{MUTE}" stroke-width="2"/>' + text(X(t), ay + 28, f'{t}', T_TEXT, INK2, 'middle') for t in ticks)
+            + f'<path d="M {x0} {sy - 44} V {ay}" stroke="{INK2}" stroke-width="2.5" stroke-dasharray="5 4"/>'
+            + text(x0, sy - 52, 'no change', T_TEXT, INK2)
+            + text(x0 - 16, sy + 8, 'labs', T_TEXT, INK, 'end')
+            + text((x0 + x1) / 2, ay + 54, 'AUC points', T_TEXT, INK, 'middle')
+            + text(x1 - 34, ay + 80, 'better', T_TEXT, INK2, 'end')
+            + f'<path d="M {x1 - 26} {ay + 72} h 24 m -7 -6 l 7 6 l -7 6" fill="none" stroke="{INK2}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
+    dots_ = ''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{PINK if l == me else GREEN}"/>' for x, y, r, l in placed if l != me) \
+        + ''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{PINK}"/>' for x, y, r, l in placed if l == me)
+    ky = Y0 + PH + 62      # the key, outside the plot on the drawing's legend row: pink is lab 2, green the other labs
+    key = (f'<circle cx="{RX + 6}" cy="{ky - 8}" r="7" fill="{PINK}"/>' + text(RX + 20, ky, lab_name(me), T_TEXT, INK2)
+           + f'<circle cx="{RX + 110}" cy="{ky - 8}" r="6" fill="{GREEN}"/>' + text(RX + 124, ky, 'others', T_TEXT, INK2))
+    g.append(f'<g class="f" style="animation-delay:4.9s">' + axis + dots_ + key + '</g>')
     return g, (f'A model trained on ten labs names the drug in the eleventh with an AUC of {B["auc"]["as measured"]:.3f} as measured and {B["auc"]["aligned"]:.3f} aligned, '
                f'{lift["mean"] * 100:.1f} points higher, higher in {lift["labs_higher"]} labs held out.')
 
@@ -360,6 +399,10 @@ def build_density():
     card = lambda body: (f'<div class="r fig" style="animation-delay:0.2s; position:absolute; left:56px; top:{FIG_TOP}px; width:1168px; height:{FIG_H}px; {CARD_ON_DARK} '
                          f'padding:10px 18px; display:flex; align-items:center; overflow:hidden;">{body}</div>')
     ci = lambda x: f'{x["mean"] * 100:+.1f} ({x["ci95"][0] * 100:+.1f} to {x["ci95"][1] * 100:+.1f})'
+    # 06b's legend: each lab's arrow angle (arccos of its agreement) and the range of the per-lab lift, as drawn
+    th = {key: (min(math.degrees(math.acos(v['agree_field'][key])) for v in e12['by_lab'].values()),
+                max(math.degrees(math.acos(v['agree_field'][key])) for v in e12['by_lab'].values())) for key in ('raw', 'field')}
+    lo_lab, hi_lab = (f'{f(B["per_lab"].values()) * 100:.2f}' for f in (min, max))
     foot0 = (f'{fig("5a")} the move is learned on DMSO control wells only: a batch&#8217;s controls are moved onto the controls of the other ten labs (mean and covariance, '
              f'{e12["k"]} components, shrinkage {e12["shrink"]:g}). Bars: e1&#8217;s classifier names the lab from {N["wells"]:,} DMSO wells the move never saw '
              f'({N["plates"]:,} plates, whole plates held out {N["folds"]} ways, balanced accuracy): as measured {N["as measured"] * 100:.1f}%, '
@@ -372,8 +415,11 @@ def build_density():
              f'{B["auc"]["own controls"]:.3f} own controls, {B["auc"]["aligned"]:.3f} aligned; lift {ci(B["lift"])} points (95%, bootstrap over labs), higher in '
              f'{B["lift"]["labs_higher"]} labs; over own controls {ci(B["lift_over_own"])}; nearest centroid {ci(B["centroid"])}; '
              f'same or different, two wells {ci(B["pairs"])}; shuffled labels {B["shuffled_auc"]:.3f}; {B["near_ceiling"]} labs at 0.99 or more in every arm; '
-             f'the lift does not grow with more training labs. Dots: the lift in each held-out lab. Arrows: one per lab, in one even fan whose mean angle between two arrows is the angle whose '
-             f'cosine is the agreement, {a12["raw"]:.3f} as measured, {a12["field"]:.3f} aligned (+{GAIN(a12)}%), higher in {ratio(a12["field_better_in"], "batches")}; '
+             f'the lift does not grow with more training labs. Dots: the lift in each held-out lab, AUC points (0.01 AUC), {lab_name("source_2")} pink; '
+             f'{lo_lab} to {hi_lab} points. Arrows, schematic: one per lab, at the angle to the other labs&#8217; average answer whose cosine is that lab&#8217;s '
+             f'agreement ({th["raw"][0]:.0f}&#176; to {th["raw"][1]:.0f}&#176; as measured, {th["field"][0]:.0f}&#176; to {th["field"][1]:.0f}&#176; aligned), '
+             f'drawn flat at that angle; which side a lab sits on is not measured. Angle: the arccos of the mean agreement with the others&#8217; average, as measured then aligned, '
+             f'from the agreement {a12["raw"]:.3f} and {a12["field"]:.3f} (+{GAIN(a12)}%), higher in {ratio(a12["field_better_in"], "batches")}; '
              f'faint lines: before. JUMP [7]; results/e21, e12')
     heads = (title0, title1, title)
     body, steps = views('06', ('The alignment', 'The actives', 'The standard'), heads,

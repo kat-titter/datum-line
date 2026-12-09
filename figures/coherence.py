@@ -526,15 +526,20 @@ CV = 'https://www.macrofluidic.me/resume'
 
 # The founder slide carries less text and leads with institutions and skills, with publications and patents as the proof.
 # Each row keeps its institution and years and names one skill; three tiles carry the record. Counts: the papers from PAPERS,
-# the compounds from the CV (macrofluidic.me/resume: two Cell Painting datasets, 100,000+ compounds), the patent applications
-# filed at Axiom Bio (None shows the icon alone).
+# the compounds from the CV (macrofluidic.me/resume: two Cell Painting datasets, 100,000+ compounds), the patents from GRANTED_PATENTS.
 SKILLS = {'founding scientist': 'cell imaging, AI', 'neuroscience assays': 'automated screening', 'expansion microscopy': 'expansion microscopy',
           'tau, neurons': 'neuron assays', 'frog eggs': 'electrophysiology', 'neuroscience + math biology': 'neuroscience, math'}
 SKILL_ICONS = {'cell imaging, AI': 'measure', 'automated screening': 'plate', 'expansion microscopy': 'microscope', 'neuron assays': 'neuron',
                'electrophysiology': 'spike', 'neuroscience, math': 'degree'}       # one drawn noun before each skill
 COMPOUNDS_IMAGED = '100,000+'
 FT_CSS = '.ft{transition:opacity .4s ease}.step-1 .ft,.step-2 .ft{opacity:0}'
-PATENT_APPLICATIONS = 2                        # two filed at Axiom Bio; the count is confirmed and cleared to show (25 Oct 2026)
+# The granted US patents the founder is a co-inventor on, assignee AxiomBio, Inc., all from provisionals of 8 Mar 2024. Read from each
+# patent's front page and claim 1 on the USPTO full text (image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/<number>), 6 Dec 2026.
+# US 12,755,815 carries the bioisostere title, and its claim 1 is the toxicity-analysis-tree method. Tile 02a counts them; the reader's
+# layer lists them. Pending continuations and the PCT filing are named in README section 5, not counted.
+GRANTED_PATENTS = [('12,367,951', 'B1', 'Optimizing molecule toxicity by replacing target fragments with bioisosteres', 2025),      # (number, kind, title, year)
+                   ('12,437,846', 'B2', 'Identifying drivers of molecule toxicity using toxicity analysis trees', 2025),
+                   ('12,755,815', 'B2', 'Optimizing molecule toxicity by replacing target fragments with bioisosteres', 2026)]
 
 
 REVEAL_CSS = ('.flow .s{opacity:0;pointer-events:none;transition:opacity .5s ease}.step-1 .s1{opacity:1;pointer-events:auto}'

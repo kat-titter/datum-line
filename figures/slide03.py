@@ -15,7 +15,7 @@ def matrix():
     """03b: which lab the classifier named for every well (results/e1, 93,228 wells), true lab down, named lab across; each
     square's shade is its share of the row, light grey for none, so the diagonal is the 99.9%. Talk scale, 22 px:
     22-unit squares on a 28-unit pitch and 22-unit titles; every row named, lab 2's in pink, its square the
-    one pink point. The shade key is in the reader's line under it."""
+    one pink point. The diagonal carries the reading on stage, so the shade key is in the reader's line under it."""
     e1 = json.load(open('results/e1.json'))['all_sources']['confusion_matrix']
     num = lambda l: int(l.split('_')[1])
     order = sorted(range(len(e1['labels'])), key=lambda i: num(e1['labels'][i]))
@@ -35,12 +35,9 @@ def matrix():
             fill = '#be1e74' if i == j and labs[i] == 2 else shades[level(c / total)]      # lab 2 named right: the one pink point
             g.append(f'<rect class="f" style="animation-delay:{0.3 + 0.025 * (i + j):.2f}s" x="{x0 + j * P}" y="{y0 + i * P}" width="{C}" height="{C}" rx="4" fill="{fill}"/>')
     W, H = x0 + n * P, y0 + n * P
-    # every figure has a legend, under the plot where it fits: the shades' key on stage, under the matrix
-    key = ('<div class="talk" style="display:flex; align-items:center; gap:6px; margin-top:10px; font-family: \'Archivo\', \'Helvetica Neue\', Helvetica, sans-serif; '
-           'font-size:22px; color:#454c50; white-space:nowrap;"><span style="margin-right:4px;">none</span>'
-           + ''.join(f'<i style="width:20px; height:20px; border-radius:4px; background:{c};"></i>' for c in shades)
-           + '<span style="margin-left:4px;">all of a lab&#8217;s wells</span></div>'
-           '<span class="pdf" style="display:block; margin-top:4px; font-family: \'IBM Plex Mono\', Menlo, monospace; font-size:12px; color:#666e72;">'
+    # the shades' key in the reader's line: on stage the dark diagonal against light grey reads without it, and the row it
+    # took leaves the matrix ending level with the tiles
+    key = ('<span class="pdf" style="display:block; margin-top:4px; font-family: \'IBM Plex Mono\', Menlo, monospace; font-size:12px; color:#666e72;">'
            'shade: the share of a row&#8217;s wells, light grey none to dark all; 93,228 wells, results/e1</span>')
     return (f'<div class="cm" style="grid-column:1/-1; margin-top:-2px;"><svg viewBox="-4 -8 {W + 8} {H + 8}" width="{W + 8:.0f}" height="{H + 8:.0f}" role="img" '
             f'aria-label="Confusion matrix of true lab against the lab the classifier named, for 93,228 wells: nearly every well on the diagonal." style="display:block;">'
@@ -55,15 +52,25 @@ def n_labs():
     return len(json.load(open('results/e1.json'))['all_sources']['confusion_matrix']['labels'])
 
 
+def stat():
+    """03b's number block: the classifier's balanced accuracy and chance for this many labs, both read from results/e1, the
+    two short lines beside the number ending on its baseline."""
+    a = json.load(open('results/e1.json'))['all_sources']
+    acc, chance = a['balanced_accuracy'], a['chance']
+    assert abs(chance - 1 / n_labs()) < 1e-9, 'chance is one lab in n'
+    return ('<div style="grid-column:1/-1; display:flex; align-items:last baseline; gap:18px;">'
+            "<span style=\"font-family: 'Archivo', 'Helvetica Neue', Helvetica, sans-serif; font-size:72px; font-weight:700; letter-spacing:-0.045em; "
+            f'line-height:.9; color:#14171a;">{100 * acc:.1f}%</span>'
+            f"<span style=\"{TXT} color:#454c50;\">names the lab<br>chance {100 * chance:.0f}%</span></div>")
+
+
 def source():
-    """03a, making the source of the eleven labs' data clear: where the eleven labs' images come from, on stage where
-    the labs first appear, in the grid's empty twelfth slot above the channel key. The repository names JUMP cpg0016 [7]; the same
-    icon marks the public images on 05's repository view."""
-    return (f'<div class="src03" style="position:absolute; left:1041px; top:440px; white-space:nowrap; {TXT} color:#454c50;">'
-            # 17 Nov night (review fix 5): the count waited for the guess, so the first view names the source only;
-            # "11 labs" arrives on the click, in the second view's "JUMP Cell Painting: 11 labs, 1.8B cells"
-            f'<div style="display:flex; align-items:center; gap:8px; font-weight:700; color:#14171a;">{icon("cells", "#14171a", 24)}public</div>'
-            '<div>JUMP data</div></div>')
+    """03a, where the eleven labs' images come from: one line above the controls row, so the source reads before the subset
+    the checks pick out of it (U2OS, Cell Painting, DMSO). The repository names JUMP cpg0016 [7]; the same icon marks the public
+    images on 05's repository view."""
+    return (f'<div class="src03" style="position:absolute; left:56px; top:196px; white-space:nowrap; display:flex; align-items:center; gap:8px; {TXT} color:#454c50;">'
+            # the count waited for the guess, so the first view names the source only; "11 labs" arrives on the click
+            f'{icon("cells", "#14171a", 24)}<span><b style="font-weight:700; color:#14171a;">public</b> JUMP data</span></div>')
 
 
 def whynow():
@@ -76,11 +83,12 @@ def whynow():
     line = '<i style="flex:1; height:2.2px; border-radius:2px; background:#454c50;"></i>'
     meet = (f'<span class="wn wn-m" style="flex:1; display:flex; align-items:center; margin-left:8px;">{line}{tip("M4 3l6 5-6 5")}'
             f'<i style="width:14px; height:14px; border-radius:50%; background:#0f8f6c; flex-shrink:0; margin:0 5px;"></i>{tip("M8 3L2 8l6 5")}{line}</span>')
-    return (f'<div class="wn wn-k" style="position:absolute; right:56px; top:118px; font-family: \'IBM Plex Mono\', Menlo, monospace; font-size:22px; '
-            'letter-spacing:0.08em; text-transform:uppercase; color:#454c50;">why now</div>'
-            f'<div class="wn wn-l" style="position:absolute; left:56px; top:196px; width:650px; {TXT}">'
-            f'<div style="{head}">{icon("cells", "#14171a", 24)}More public cell data{meet}</div>'
-            f'<div style="color:#454c50; white-space:nowrap;">JUMP Cell Painting: {n_labs()} labs, {CELLS_PUBLIC} cells</div></div>'
+    # no kicker: the two forces meeting say why now. The pool's size goes to the reader's line, above the title, since the
+    # numbered tiles and the matrix rows already count the labs on stage
+    return (f'<div class="wn wn-l" style="position:absolute; left:56px; top:196px; width:650px; {TXT}">'
+            "<div class=\"pdf\" style=\"position:absolute; left:0; bottom:100%; font-family: 'IBM Plex Mono', Menlo, monospace; font-size:12px; "
+            f'line-height:16px; color:#666e72; white-space:nowrap;">JUMP Cell Painting: {n_labs()} labs, {CELLS_PUBLIC} cells</div>'
+            f'<div style="{head}">{icon("cells", "#14171a", 24)}More public cell data{meet}</div></div>'
             f'<div class="wn wn-r" style="position:absolute; left:720px; top:196px; {TXT}">'
             f'<div style="{head}">{icon("ai-reads", "#14171a", 24)}AI thirsty for large data pools</div></div>')
 
@@ -106,7 +114,7 @@ def same_scale(html):
 def build():
     html, scale = same_scale(open('figures/templates/slide03.html').read())
     html = inline_assets(html)
-    for mark, piece in (('{{matrix}}', matrix()), ('{{source}}', source()), ('{{whynow}}', whynow()), ('{{scale}}', scale)):
+    for mark, piece in (('{{stat}}', stat()), ('{{matrix}}', matrix()), ('{{source}}', source()), ('{{whynow}}', whynow()), ('{{scale}}', scale)):
         assert html.count(mark) == 1, mark
         html = html.replace(mark, piece)
     return html
