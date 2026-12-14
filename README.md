@@ -8,9 +8,9 @@
 
 ## 1. The idea
 
-Every result in biology is a difference from a control, and nobody checks the control against anyone else's. A plate can pass every local QC rule while its DMSO wells look like a different lab's. Normal is a comparison you cannot make alone.
+Every result in biology is a difference from a control, and nobody checks the control against anyone else's. A plate can pass every local QC rule while its DMSO wells look like a different lab's. Normal is a comparison no lab can make alone.
 
-Datum Line places a lab's control wells on a map of every lab running the same line, from images it already takes, and says where its cells sit, how far they have moved and which features moved. It starts as a map; the product is a membership to the repository: screening teams first, for a check on every batch, then AI teams by API, for raw images any lab, agent or company can trust.
+Datum Line places a lab's control wells on a map of every lab running the same line, from images it already takes, and says where its cells sit, how far they have moved and which features moved. It starts as a map; the product is a membership to the repository: screening teams first, for a check on every batch, then AI teams by API, for raw images any lab, agent or company can trust. Three questions open onto that one map: a scientist's (*do my cells look normal?*), a model team's (*did it learn the cells, or the lab?*) and a dataset's (*does this data convert?*).
 
 **The name.** A datum line is the line a surveyor measures from: mean sea level on a map. *Datum* is Latin for "a thing given", and the singular of data. Here the datum is one lab's controls, and the line is the field's shared "normal" they are measured from. The line is also the cell line.
 
