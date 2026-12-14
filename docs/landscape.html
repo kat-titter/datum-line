@@ -69,6 +69,7 @@ ul,ol{padding-left:22px} li{margin-bottom:6px} li::marker{color:var(--acc)}
 code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 </style></head><body><main class="d-land"><header class="mast"><div class="eyebrow"><span>Datum Line &#183; Competitive and collaborative landscape</span><span class="acc">AI &#215; Bio</span></div>
 <h1>Identity, yes. <span class="acc">Behaviour, no.</span></h1><p class="sub">Who checks cells today, what nobody sells, and <span class="grn">who we make stronger</span>.</p><div class="byline"><a class="back" href="./">&#8592; all documents</a> &#183; Kat Titterton &#183; San Francisco</div></header><p>Everyone adjacent certifies something about cells. Nobody certifies that cells <em>behave</em> like the field's version of the same line. Identity services prove what a line is. Instruments and AI platforms measure cells against the lab's own controls. Batch correction removes the lab-to-lab signal on purpose. Datum's product is the one thing none of them can sell: membership to a neutral, cross-lab repository of what normal looks like, refreshed with every batch a lab shares.</p>
+<p><strong>Normal is a comparison no lab can make alone. Datum Line makes it together: every lab&#8217;s control wells on one open map, so a scientist, a model and a dataset are all measured from the same line.</strong> Without that map, three questions go unanswered: a scientist&#8217;s (do my cells look normal?), a model team&#8217;s (did it learn the cells, or the lab?) and a dataset&#8217;s (does this data convert?). The fourth column of the table below is what each tool compares cells with today.</p>
 <h2>The map</h2>
 <div class="tw"><table>
 <thead>
@@ -248,10 +249,32 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 <li><strong>What they don&#8217;t do:</strong> say whether a lab&#8217;s control cells sit where everyone else&#8217;s do, or which data fit a given model.</li>
 <li><strong>Relationship to Datum:</strong> complements. A pooled model is only as good as the agreement between the labs feeding it. Datum Line&#8217;s proposed in-house mode keeps the same rule: only control-well summaries leave a company; the raw images stay.</li>
 </ul>
+<h2>Models that read cells, labs that run themselves; none describes a check against other labs</h2>
+<p>Two public efforts on virtual cells and three kinds of newcomer now sit around cell data: models that read unstained cells, labs that run themselves, and models that work beside scientists. Each answers a real question. None of the pages read for this table, on 14 Dec 2026, describes a check of one lab&#8217;s control cells against other labs.</p>
+<div class="tw"><table>
+<thead>
+<tr><th>Effort</th><th>The question it answers</th><th>Does not cover</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Biohub&#8217;s Virtual Biology Initiative, with DOE, NIH, Google DeepMind, Isomorphic Labs and Meta [35]</strong></td><td>Can open data, built at national scale, train models that predict and treat disease? $1.8B in funding, data and computing, announced 7 Oct 2026; the technology it funds includes microscopy that images millions to billions of cells in living tissue.</td><td>a stated check that cells from different labs agree; the release names shared standards and identifiers for the data</td></tr>
+<tr><td><strong>Arc Institute&#8217;s Virtual Cell Challenge [36]</strong></td><td>Can a model predict a gene knockdown&#8217;s effect in cell lines it has never seen perturbed? Six cell lines and no training set in 2026; over 1,200 teams submitted in the first round.</td><td>images, or the labs behind the data; every measurement is the institute&#8217;s own</td></tr>
+<tr><td><strong>CellVoyant FateView [37]</strong></td><td>From one white-light image, which markers do these cells carry and how will they differentiate? An online tool for developers of cell-based therapies, launched Jan 2026.</td><td>what a forecast is compared against; the page read describes no reference data</td></tr>
+<tr><td><strong>Stately Bio [38]</strong></td><td>Which cells in a living culture are which, read without labels, for its own stem-cell therapies? A $12M seed, May 2025.</td><td>a reference shared between labs; the release compares against flow cytometry and immunofluorescence</td></tr>
+<tr><td><strong>Precigenetics [39]</strong></td><td>What is a living cell&#8217;s chemistry doing over time, read without fluorescent labels? A full spectrum at every pixel; toxicity screens come first.</td><td>other labs or instruments; it reads cells on a room-scale optical system of its own</td></tr>
+<tr><td><strong>Automated labs: Lila Sciences, Medra [40][41]</strong></td><td>Can a lab run experiments end to end with few or no hands at the bench? Lila had raised $550M by Oct 2025 and plans to sell access to its models and automated labs; Medra raised a $52M Series A in Dec 2025.</td><td>whether its cells look like anyone else&#8217;s; neither page read describes a check against other labs</td></tr>
+<tr><td><strong>Models that work in the lab: GPT-Rosalind, Claude Science [42][43]</strong></td><td>Can a model plan, troubleshoot and analyse real lab work? OpenAI reports 63.2% for GPT-Rosalind on LabWorkBench, a test of real wet-lab protocols, against 55.8% for GPT-5.5; Claude Science connects a lab&#8217;s own models, datasets and pipelines.</td><td>the cells themselves: a model reads the data it is handed, and neither page read mentions microscope images</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>What they prove:</strong> images of living cells are multiplying, and more of the bench is run by machines.</li>
+<li><strong>What they don&#8217;t do:</strong> say whether one lab&#8217;s cells sit where another&#8217;s do.</li>
+<li><strong>Relationship to Datum:</strong> complements. A model trained on one company&#8217;s cells is safe only on cells like them: on public data a classifier names the lab behind a DMSO well 99.9% of the time, against 9.1% by chance, so every lab is its own distribution. A lab with nobody at the bench still has to ask whether its cells look normal. Proposed: the map answers both from control wells, as a range check for any image model and as a call a pipeline makes on every run.</li>
+</ul>
 <h2>Standards bodies and reference materials</h2>
 <p>The standards world already made identity a norm, and it did so with a neutral partner. ATCC developed its mouse STR profiling with NIST and tested it across ten independent labs [4]. <a href="https://www.atcc.org/about-us/what-we-do/standards">ATCC standards</a> The US cost of irreproducible preclinical work was estimated at about US$28B a year, with reagents and reference materials, including misidentified lines, the largest category [17]. <a href="https://journals.plos.org/plosbiology/article?id=10.1371%2Fjournal.pbio.1002165">PLoS Biology</a> · <a href="https://www.sciencenews.org/article/irreproducible-life-sciences-research-us-costs-28-billion">Science News</a></p>
 <ul>
 <li><strong>Relationship to Datum:</strong> the path to a behavioural standard runs through the same kind of body. Plan for a standards partner, not a standards fight.</li>
+<li><strong>The rules are moving toward cells:</strong> the FDA&#8217;s direct final rule replacing &#8220;animal&#8221; with &#8220;nonclinical&#8221; in its drug and biologic regulations, so that methods using no animals are covered, is set to take effect on 4 Feb 2027 and adds no new requirement [44]; NIH&#8217;s Standardized Organoid Modeling Center aims to cut variability between labs, because most organoid models are made by trial and error and are hard to reproduce across labs [45]. An assay that stands in for an animal study has to give one answer in two labs.</li>
 <li><strong>Open question:</strong> whether a phenotypic reference material, a physical control line run by every lab, belongs in the product.</li>
 </ul>
 <h2>Why neutrality is the moat, and who moves next</h2>
@@ -291,6 +314,11 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 <td>A cross-company model network, or a data factory</td>
 <td>add quality control inside its network, or make all data at one site</td>
 <td>a check inside one network or one site; it cannot place the labs outside it, and the field-wide map stays neutral and open</td>
+</tr>
+<tr>
+<td>A national open data effort, such as the Virtual Biology Initiative [35]</td>
+<td>add a cross-lab check to its own data commons</td>
+<td>welcome: the check then exists, held by a neutral party, which is the aim. Offer the method and the public evidence, and build on its standards; a separate organization is needed only for what the commons leaves out, such as an outside lab&#8217;s next batch</td>
 </tr>
 </tbody>
 </table></div>
@@ -345,6 +373,11 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 <td>they can't be neutral about their own drift; partner as a data channel instead</td>
 </tr>
 <tr>
+<td>A neutral, funded effort adds the check itself</td>
+<td>$1.8B is committed to open foundational data for AI models, with shared standards and common identifiers [35]; its release describes no cross-lab check, and it could add one</td>
+<td>then the field has its check, which is the aim: offer the method and the evidence, and build on its standards. The first tests run on public data before any money is raised, so they are useful either way</td>
+</tr>
+<tr>
 <td>Nobody pays until someone requires it</td>
 <td>QC is a cost centre</td>
 <td>sell first where results must transfer: CROs, multi-site programs, tech transfer</td>
@@ -352,7 +385,7 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 </tbody>
 </table></div>
 <h2>Sources</h2>
-<p>Sources 1 to 17 were checked through web search on 22 Sept 2026; sources 22 to 34 were read on their own pages on 6 Dec 2026. Vendor claims are the vendors' own pages.</p>
+<p>Sources 1 to 17 were checked through web search on 22 Sept 2026; sources 22 to 34 were read on their own pages on 6 Dec 2026, and sources 35 to 45 on 14 Dec 2026. Vendor claims are the vendors' own pages.</p>
 <ol>
 <li><a href="https://www.atcc.org/services/cell-authentication">ATCC cell authentication services</a></li>
 <li><a href="https://www.atcc.org/resources/technical-documents/cell-line-authentication-test-recommendations">ATCC cell line authentication test recommendations</a></li>
@@ -388,4 +421,15 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 <li>UCSF: a gift to help scientists predict how drugs behave in the body (OpenADMET), Sep 2026. <a href="https://www.ucsf.edu/news/2026/09/432621/gift-help-scientists-predict-how-drugs-behave-body">ucsf.edu</a>; <a href="https://openadmet.org/">openadmet.org</a></li>
 <li>Polaris: Datasets 101 and certified datasets. <a href="https://polaris-hub.vercel.app/datasets-101">polaris-hub.vercel.app/datasets-101</a>; <a href="https://polarishub.io/">polarishub.io</a></li>
 <li>IHI: LIGAND-AI project factsheet. <a href="https://www.ihi.europa.eu/projects-results/project-factsheets/ligand-ai">ihi.europa.eu</a>; SGC launch release, 20 Jan 2026: <a href="https://www.thesgc.org/news/ihi-project-ligand-ai-launches-advance-artificial-intelligence-ai-driven-drug-discovery">thesgc.org</a></li>
+<li>Biohub, U.S. Department of Energy and partners: International cross-sector collaboration commits nearly $2 billion to build foundational data for AI models to predict and treat disease, 7 Oct 2026. <a href="https://www.newswise.com/doescience/international-cross-sector-collaboration-commits-nearly-2-billion-to-build-foundational-data-for-ai-models-to-predict-and-treat-disease">newswise.com</a></li>
+<li>Arc Institute: The 2026 Virtual Cell Challenge: predicting perturbation responses in cell contexts a model has never seen, 20 Aug 2026. <a href="https://arcinstitute.org/news/virtual-cell-challenge-2026">arcinstitute.org</a></li>
+<li>SelectScience: CellVoyant launches new online predictive cell analytics platform to fast-track drug development, 6 Jan 2026. <a href="https://www.selectscience.net/article/cellvoyant-launches-new-online-predictive-cell-analytics-platform-to-fast-track-drug-development">selectscience.net</a></li>
+<li>Stately Bio: Stately Bio raises $12M seed to develop next generation regenerative medicines with ML-powered cellular imaging platform, press release, 2 May 2025. <a href="https://www.vcaonline.com/news/2025050201/stately-bio-raises-12m-seed-to-develop-next-generation-regenerative-medicines-with-ml-powered-cellular-imaging-platform/">vcaonline.com</a></li>
+<li>R&amp;D World: Why the techbio Precigenetics aims to swap cell autopsies with live-cell measurement, 22 Apr 2026. <a href="https://www.rdworldonline.com/why-the-techbio-precigenetics-aims-to-swap-cell-autopsies-with-live-cell-measurement/">rdworldonline.com</a></li>
+<li>Reuters: AI lab Lila Sciences tops $1.3 billion valuation with new Nvidia backing, 14 Oct 2025. <a href="https://finance.yahoo.com/news/exclusive-ai-lab-lila-sciences-101645837.html">finance.yahoo.com</a></li>
+<li>Medra: Medra raises $52 million Series A to build physical AI scientists, press release. Business Wire release 20251211748411 (11 Dec 2025 by its number). <a href="https://www.businesswire.com/news/home/20251211748411/en">businesswire.com</a></li>
+<li>OpenAI: Introducing new capabilities to GPT-Rosalind, 3 Jun 2026, updated 11 Sep 2026. <a href="https://openai.com/index/introducing-new-capabilities-to-gpt-rosalind">openai.com</a></li>
+<li>Anthropic: Claude Science, an AI workbench for scientists, is now available, 30 Jun 2026, edited 3 Dec 2026. <a href="https://anthropic.com/news/claude-science-ai-workbench">anthropic.com</a></li>
+<li>U.S. Food and Drug Administration: Nonclinical testing terminology, direct final rule. Federal Register 91 FR 59988, 22 Sep 2026. <a href="https://www.federalregister.gov/documents/2026/09/22/2026-19350/nonclinical-testing-terminology">federalregister.gov</a></li>
+<li>National Institutes of Health: NIH Standardized Organoid Modeling (SOM) Center. <a href="https://www.nih.gov/som">nih.gov/som</a></li>
 </ol></main></body></html>

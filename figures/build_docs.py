@@ -66,6 +66,20 @@ POOLED = e8['pooled_within_lab_and_compound']
 WORDS = {4: 'four', 5: 'five', 6: 'six', 7: 'seven', 9: 'nine', 11: 'eleven'}
 
 
+# ------------------------------------------------------------------ one line, three questions, one rule (14 Dec 2026)
+# The documents described one object in five different lines: the README's question, the product vision's repository, the FRO
+# page's ruler, the data-fit page's question and the benchmark's. Each document now opens from the same sentence, each question
+# has its place, and the rule about who holds the map is said in the same words everywhere. The brand page keeps the wording.
+LINE = ('Normal is a comparison no lab can make alone. Datum Line makes it together: every lab&#8217;s control wells on one open map, '
+        'so a scientist, a model and a dataset are all measured from the same line.')
+DOORS = [   # (who asks, the question, what the map gives back, what the asker brings)
+    ('The scientist', 'Do my cells look normal?', 'a check on every batch, beside every lab&#8217;s normal', 'control wells already imaged'),
+    ('The model team', 'Did it learn the cells, or the lab?', 'a benchmark with whole labs held out, and which data fits its model', 'membership, by use'),
+    ('The dataset', 'Does this data convert?', 'a signed, dated record that travels with it', 'the norm: buyers, funders and journals ask for it'),
+]
+RULE = 'The holder of a reference must not profit from the answer.'
+
+
 def swap(text, old, new):
     assert text.count(old) == 1, f'expected once: {old[:60]}'
     return text.replace(old, new)
@@ -180,6 +194,13 @@ b = swap(b, 'one idea per surface.</p>', 'one idea per surface.</p>\n'
          '<em>Datum</em> is Latin for &#8220;a thing given&#8221;, and the singular of data. The datum is yours, one lab&#8217;s point; '
          'the line is the field&#8217;s shared &#8220;normal&#8221; it is measured from, and also the cell line.</p>')
 b = swap(b, 'eight dashes bottom left, 10 × 4', 'ten dashes bottom left, 9 × 4')
+# 14 Dec 2026: the sentence every document opens from, the three questions and the rule, kept here so the wording has one home
+b = swap(b, '<p>Precise, spare, a little dry. Say the number, say where it came from, stop.</p>',
+         '<p>Precise, spare, a little dry. Say the number, say where it came from, stop.</p>\n'
+         f'<p><strong>The line, in these words.</strong> {LINE}</p>\n'
+         '<div class="tw"><table>\n<thead>\n<tr>\n<th>Who asks</th>\n<th>The question, in these words</th>\n<th>What the map gives back</th>\n</tr>\n</thead>\n<tbody>\n'
+         + ''.join(f'<tr>\n<td>a {who[4:]}</td>\n<td>&#8220;{q}&#8221;</td>\n<td>{gets}</td>\n</tr>\n' for who, q, gets, _ in DOORS)
+         + f'<tr>\n<td>the rule</td>\n<td>&#8220;{RULE}&#8221;</td>\n<td>a nonprofit holds the map</td>\n</tr>\n</tbody>\n</table></div>')
 b = swap(b, '"It passed every check", not "Plate-level QC"', '"Eleven labs. Eleven normals.", not "Inter-laboratory variation"')
 b = swap(b, 'a stamp for the certificate', 'a pin for a place on the map, a receipt for a membership')       # the path icons of slides 06 and 10 (parts.PATH_ICONS)
 # ------------------------------------------------------------------ landscape, roadmap, product vision
@@ -354,6 +375,14 @@ w = swap(w, 'chance: the certificate needs one stain', 'chance: the check needs 
 w = swap(w, '<span class="num">6</span>Industry position</h2>', '<span class="num">6</span>The repository and its members</h2>')
 w = swap(w, 'Datum Line is the behaviour half, held by nobody who sells cells, media or instruments.</p>',
          'Datum Line is the behaviour half: one repository of every lab&#8217;s control images, held by nobody who sells cells, media or instruments, and joined as a member.</p>')
+# 14 Dec 2026: the sentence every document opens from, and the three questions the one map answers, each with the result behind it
+w = swap(w, 'and joined as a member.</p>', 'and joined as a member.</p>\n'
+         f'<p>{LINE} Three questions open onto that one map. A scientist asks whether her cells look normal, and gets a check on every batch: '
+         f'in the replay, {N_OUT} of {N_ALL} batches are outside, in {LABS_OUT} of {LABS} labs (section 3, results/e9). '
+         'A model team asks whether its model learned the cells or the lab, and gets a test with whole labs held out: aligned on the map, a model names the compound '
+         f'in a lab it never saw {LIFT["mean"] * 100:.1f} AUC points better, in {LIFT["labs_higher"]} labs (results/e21). '
+         'A dataset&#8217;s buyer asks whether the data converts, and gets a record that travels with it (proposed, not built). '
+         f'One rule holds all three: {RULE[0].lower() + RULE[1:]}</p>')
 w = block(w, '<b>Who pays.</b>', '<b>Who joins.</b> Academic labs and cores share their control wells and join free, on every new line (at stake: the paper). Pharma and CRO screening '
           'teams join first as paying members, for a check on every batch and every transfer (at stake: the screen; one line checked late cost about $2.6M in the author&#8217;s '
           'experience: 3 runs a week for 17 weeks at about $50k a run). AI teams join by API, for aligned raw images from every lab, and pay the most. Cell banks and vendors '
@@ -395,6 +424,18 @@ assert not re.search(r'\[[1-4]\]', r), 'a marker for a removed reference is stil
 for _old, _new in (('[5]', '[1]'), ('[6]', '[2]'), ('[7]', '[3]')):
     assert _old in r, _old
     r = r.replace(_old, _new)
+# 14 Dec 2026: the roadmap opens from the same sentence as every document, then says what this page adds
+r = swap(r, '<p>The cheapest tests are also the ones that could end the plan,',
+         f'<p><strong>{LINE}</strong> This page is the order in which that map gets built, and why a nonprofit builds it: {RULE[0].lower() + RULE[1:]} '
+         'The scientist&#8217;s question (do my cells look normal?) is answered first, at phase 1, when three labs upload one line; the model team&#8217;s '
+         '(did it learn the cells, or the lab?) at phase 2, with the planted-failure set; the dataset&#8217;s (does this data convert?) is a proposal in the '
+         'product vision and not yet a phase.</p>\n<p>The cheapest tests are also the ones that could end the plan,')
+# the one choice the three questions leave open: which of them leads. A recommendation, like the rows around it
+r = swap(r, '<tr>\n<td>Instrument makers as a channel</td>',
+         '<tr>\n<td>Lead with the benchmark, or with the paid check</td>\n<td>revenue from paid checks arrives later</td>\n'
+         '<td>the benchmark starts from public data and about 60 plates with planted faults (section 3), and one open call asks for benchmarks and evaluations of biological AI models '
+         '(<a href="funders.html">funder brief</a>); the check stays free to the labs whose controls keep it honest</td>\n'
+         '<td>the benchmark first; the check free to labs that share</td>\n</tr>\n<tr>\n<td>Instrument makers as a channel</td>')
 
 # ------------------------------------------------------------------ landscape: slide 08 written out from its own list, never a scorecard
 from slide08 import ROWS as TOOLS
@@ -507,6 +548,104 @@ def pooled_efforts(l):
 
 l = pooled_efforts(l)
 
+# ------------------------------------------------------------------ landscape: what arrived since September, checked 14 Dec 2026
+# Same form as the pooled-data table: each effort gets the question it answers and what it does not cover, from its own page read
+# that day. Public page: nobody is named as a partner or a channel. A figure that came only from a search result is left out
+# (NIH's contract total, Medra's total raised).
+_DEC_REFS = [   # (key, entry); numbered after the page's existing sources, in order of first citation
+    ('vbi', 'Biohub, U.S. Department of Energy and partners: International cross-sector collaboration commits nearly $2 billion to build foundational data for AI models '
+            'to predict and treat disease, 7 Oct 2026. <a href="https://www.newswise.com/doescience/international-cross-sector-collaboration-commits-nearly-2-billion-to-build-foundational-data-for-ai-models-to-predict-and-treat-disease">newswise.com</a>'),
+    ('arc', 'Arc Institute: The 2026 Virtual Cell Challenge: predicting perturbation responses in cell contexts a model has never seen, 20 Aug 2026. '
+            '<a href="https://arcinstitute.org/news/virtual-cell-challenge-2026">arcinstitute.org</a>'),
+    ('cellvoyant', 'SelectScience: CellVoyant launches new online predictive cell analytics platform to fast-track drug development, 6 Jan 2026. '
+                   '<a href="https://www.selectscience.net/article/cellvoyant-launches-new-online-predictive-cell-analytics-platform-to-fast-track-drug-development">selectscience.net</a>'),
+    ('stately', 'Stately Bio: Stately Bio raises $12M seed to develop next generation regenerative medicines with ML-powered cellular imaging platform, press release, 2 May 2025. '
+                '<a href="https://www.vcaonline.com/news/2025050201/stately-bio-raises-12m-seed-to-develop-next-generation-regenerative-medicines-with-ml-powered-cellular-imaging-platform/">vcaonline.com</a>'),
+    ('precigenetics', 'R&amp;D World: Why the techbio Precigenetics aims to swap cell autopsies with live-cell measurement, 22 Apr 2026. '
+                      '<a href="https://www.rdworldonline.com/why-the-techbio-precigenetics-aims-to-swap-cell-autopsies-with-live-cell-measurement/">rdworldonline.com</a>'),
+    ('lila', 'Reuters: AI lab Lila Sciences tops $1.3 billion valuation with new Nvidia backing, 14 Oct 2025. '
+             '<a href="https://finance.yahoo.com/news/exclusive-ai-lab-lila-sciences-101645837.html">finance.yahoo.com</a>'),
+    ('medra', 'Medra: Medra raises $52 million Series A to build physical AI scientists, press release. Business Wire release 20251211748411 (11 Dec 2025 by its number). <a href="https://www.businesswire.com/news/home/20251211748411/en">businesswire.com</a>'),
+    ('rosalind', 'OpenAI: Introducing new capabilities to GPT-Rosalind, 3 Jun 2026, updated 11 Sep 2026. '
+                 '<a href="https://openai.com/index/introducing-new-capabilities-to-gpt-rosalind">openai.com</a>'),
+    ('claudesci', 'Anthropic: Claude Science, an AI workbench for scientists, is now available, 30 Jun 2026, edited 3 Dec 2026. '
+                  '<a href="https://anthropic.com/news/claude-science-ai-workbench">anthropic.com</a>'),
+    ('fda', 'U.S. Food and Drug Administration: Nonclinical testing terminology, direct final rule. Federal Register 91 FR 59988, 22 Sep 2026. '
+            '<a href="https://www.federalregister.gov/documents/2026/09/22/2026-19350/nonclinical-testing-terminology">federalregister.gov</a>'),
+    ('nihsom', 'National Institutes of Health: NIH Standardized Organoid Modeling (SOM) Center. <a href="https://www.nih.gov/som">nih.gov/som</a>'),
+]
+def since_september(l):
+    """Add the sentence the documents open from, the table of what arrived since September with its sources, and the rules that
+    moved toward cells; returns the landscape."""
+    sources = l[l.index('<h2>Sources</h2>'):]
+    old_list = sources[sources.index('<ol>'):sources.index('</ol>')]
+    first_new_ref = old_list.count('<li') + 1
+    ref = {k: first_new_ref + i for i, (k, _) in enumerate(_DEC_REFS)}
+    cite = lambda *keys: ''.join(f'[{ref[k]}]' for k in keys)
+    efforts = [   # (effort, the question it answers, does not cover)
+        (f'Biohub&#8217;s Virtual Biology Initiative, with DOE, NIH, Google DeepMind, Isomorphic Labs and Meta {cite("vbi")}',
+         'Can open data, built at national scale, train models that predict and treat disease? $1.8B in funding, data and computing, announced 7 Oct 2026; '
+         'the technology it funds includes microscopy that images millions to billions of cells in living tissue.',
+         'a stated check that cells from different labs agree; the release names shared standards and identifiers for the data'),
+        (f'Arc Institute&#8217;s Virtual Cell Challenge {cite("arc")}',
+         'Can a model predict a gene knockdown&#8217;s effect in cell lines it has never seen perturbed? Six cell lines and no training set in 2026; '
+         'over 1,200 teams submitted in the first round.',
+         'images, or the labs behind the data; every measurement is the institute&#8217;s own'),
+        (f'CellVoyant FateView {cite("cellvoyant")}',
+         'From one white-light image, which markers do these cells carry and how will they differentiate? An online tool for developers of cell-based therapies, launched Jan 2026.',
+         'what a forecast is compared against; the page read describes no reference data'),
+        (f'Stately Bio {cite("stately")}',
+         'Which cells in a living culture are which, read without labels, for its own stem-cell therapies? A $12M seed, May 2025.',
+         'a reference shared between labs; the release compares against flow cytometry and immunofluorescence'),
+        (f'Precigenetics {cite("precigenetics")}',
+         'What is a living cell&#8217;s chemistry doing over time, read without fluorescent labels? A full spectrum at every pixel; toxicity screens come first.',
+         'other labs or instruments; it reads cells on a room-scale optical system of its own'),
+        (f'Automated labs: Lila Sciences, Medra {cite("lila", "medra")}',
+         'Can a lab run experiments end to end with few or no hands at the bench? Lila had raised $550M by Oct 2025 and plans to sell access to its models and automated labs; Medra raised a $52M Series A in Dec 2025.',
+         'whether its cells look like anyone else&#8217;s; neither page read describes a check against other labs'),
+        (f'Models that work in the lab: GPT-Rosalind, Claude Science {cite("rosalind", "claudesci")}',
+         'Can a model plan, troubleshoot and analyse real lab work? OpenAI reports 63.2% for GPT-Rosalind on LabWorkBench, a test of real wet-lab protocols, against 55.8% for GPT-5.5; Claude Science connects a lab&#8217;s own models, datasets and pipelines.',
+         'the cells themselves: a model reads the data it is handed, and neither page read mentions microscope images'),
+    ]
+    section = ('<h2>Models that read cells, labs that run themselves; none describes a check against other labs</h2>\n'
+               '<p>Two public efforts on virtual cells and three kinds of newcomer now sit around cell data: models that read unstained cells, '
+               'labs that run themselves, and models that work beside scientists. Each answers a real question. None of the pages read for this table, on 14 Dec 2026, describes a check of one lab&#8217;s control cells against other labs.</p>\n'
+               '<div class="tw"><table>\n<thead>\n<tr><th>Effort</th><th>The question it answers</th><th>Does not cover</th></tr>\n</thead>\n<tbody>\n'
+               + ''.join(f'<tr><td><strong>{e}</strong></td><td>{q}</td><td>{n}</td></tr>\n' for e, q, n in efforts)
+               + '</tbody>\n</table></div>\n<ul>\n'
+               '<li><strong>What they prove:</strong> images of living cells are multiplying, and more of the bench is run by machines.</li>\n'
+               '<li><strong>What they don&#8217;t do:</strong> say whether one lab&#8217;s cells sit where another&#8217;s do.</li>\n'
+               f'<li><strong>Relationship to Datum:</strong> complements. A model trained on one company&#8217;s cells is safe only on cells like them: on public data a classifier names the lab behind a DMSO well {ACC} of the time, against {CHANCE} by chance, so every lab is its own distribution. A lab with nobody at the bench '
+               'still has to ask whether its cells look normal. Proposed: the map answers both from control wells, as a range check for any image model and as a call a pipeline makes on every run.</li>\n</ul>\n')
+    l = swap(l, '<h2>Standards bodies and reference materials</h2>', section + '<h2>Standards bodies and reference materials</h2>')
+    l = swap(l, '<li><strong>Open question:</strong> whether a phenotypic reference material',
+             f'<li><strong>The rules are moving toward cells:</strong> the FDA&#8217;s direct final rule replacing &#8220;animal&#8221; with &#8220;nonclinical&#8221; in its drug and biologic regulations, so that methods using no animals are covered, '
+             f'is set to take effect on 4 Feb 2027 and adds no new requirement {cite("fda")}; NIH&#8217;s Standardized Organoid Modeling Center aims to cut variability between labs, because most organoid models are made by trial and error and are hard to '
+             f'reproduce across labs {cite("nihsom")}. An assay that stands in for an animal study has to give one answer in two labs.</li>\n'
+             '<li><strong>Open question:</strong> whether a phenotypic reference material')
+    sources_end = l.index('</ol>', l.index('<h2>Sources</h2>'))
+    l = l[:sources_end] + ''.join(f'<li>{e}</li>\n' for _, e in _DEC_REFS) + l[sources_end:]
+    l = swap(l, 'were read on their own pages on 6 Dec 2026. ',
+             f'were read on their own pages on 6 Dec 2026, and sources {first_new_ref} to {first_new_ref + len(_DEC_REFS) - 1} on 14 Dec 2026. ')
+    # the sentence every document opens from, before the table whose fourth column says what each tool compares cells with today
+    l = swap(l, 'refreshed with every batch a lab shares.</p>',
+             f'refreshed with every batch a lab shares.</p>\n<p><strong>{LINE}</strong> Without that map, three questions go unanswered: a scientist&#8217;s (do my cells look normal?), a model team&#8217;s (did it learn the cells, or the lab?) and a dataset&#8217;s (does this data convert?). The fourth column of the table below is what each tool compares cells with today.</p>')
+    # the strongest case against a separate organization: a neutral, funded effort adds the check itself. It gets a row in "who could move" and in the risks.
+    l = swap(l, '<td>a check inside one network or one site; it cannot place the labs outside it, and the field-wide map stays neutral and open</td>\n</tr>',
+             '<td>a check inside one network or one site; it cannot place the labs outside it, and the field-wide map stays neutral and open</td>\n</tr>\n'
+             f'<tr>\n<td>A national open data effort, such as the Virtual Biology Initiative {cite("vbi")}</td>\n<td>add a cross-lab check to its own data commons</td>\n'
+             '<td>welcome: the check then exists, held by a neutral party, which is the aim. Offer the method and the public evidence, and build on its standards; '
+             'a separate organization is needed only for what the commons leaves out, such as an outside lab&#8217;s next batch</td>\n</tr>')
+    l = swap(l, '<tr>\n<td>Nobody pays until someone requires it</td>',
+             f'<tr>\n<td>A neutral, funded effort adds the check itself</td>\n<td>$1.8B is committed to open foundational data for AI models, with shared standards and common identifiers {cite("vbi")}; '
+             'its release describes no cross-lab check, and it could add one</td>\n'
+             '<td>then the field has its check, which is the aim: offer the method and the evidence, and build on its standards. The first tests run on public data before any money is raised, '
+             'so they are useful either way</td>\n</tr>\n<tr>\n<td>Nobody pays until someone requires it</td>')
+    return l
+
+
+l = since_september(l)
+
 # ------------------------------------------------------------------ product vision: a membership to the repository
 def product_vision(v0):
     """The product vision, written whole around membership to the repository, which is the product:
@@ -529,11 +668,25 @@ def product_vision(v0):
                                            + f'</div>\n<div class="loopback">{back}</div></figure>\n')
     habit = v0[v0.index('<h2><span class="num">01</span>The habit loop</h2>'):v0.index('<h2><span class="num">03</span>The revenue loop</h2>')]
     habit = habit.replace('<span class="num">01</span>The habit loop', '<span class="num">03</span>The habit loop').replace('<span class="num">02</span>Six magic moments', '<span class="num">04</span>Six magic moments')
-    habit = habit.replace('<span class="fn">Fig. 1</span>', '<span class="fn">Fig. 2</span>')
+    habit = habit.replace('<span class="fn">Fig. 1</span>', '<span class="fn">Fig. 3</span>')      # 14 Dec 2026: the three questions are Fig. 1, so the path, the habit and the membership loop move down one
     habit = swap(habit, '<strong>The certificate as currency</strong>', '<strong>The check as currency</strong>')
     habit = swap(habit, 'ordered by when a new customer meets it', 'ordered by when a new member meets it')
+    # 14 Dec 2026: the vision opens on the question a scientist asks, says the one sentence, and shows the three questions the map answers
+    shown = [f'public data: {N_OUT} of {N_ALL} batches off the map (results/e9)',                  # what stands behind each question today
+             f'public data: +{LIFT["mean"] * 100:.1f} AUC points in a lab the model never saw (results/e21)',
+             'proposed, not built (section 06)']
+    doors = ('<figure><div class="fighead"><span class="fn">Fig. 1</span> One map answers three questions, and a nonprofit holds it</div>\n<div class="doors3">'
+             + ''.join(f'<div class="ph{" hot" if k == 0 else ""}"><span class="who">{who}</span><b>&#8220;{q}&#8221;</b>'
+                       f'<span class="ln">gets {gets}</span><span class="ln">brings {brings}</span><span class="ev">{shown[k]}</span></div>' for k, (who, q, gets, brings) in enumerate(DOORS))
+             + '</div>\n<div class="loopback">&#8595; one map: every lab&#8217;s control wells in one frame, open, refreshed with every batch a lab shares</div>\n'
+             f'<figcaption>The rule: {RULE[0].lower() + RULE[1:]} A nonprofit holds the map (<a href="fro.html">the FRO page</a>). Pink is one lab&#8217;s own question; '
+             'the last line of each card is what stands behind it today.</figcaption></figure>\n')
     body = (
         '<h2>Vision</h2>\n'
+        '<p>Every scientist with cell images asks the same question most days: do my cells look normal? The honest reply is: compared with whom? '
+        'A lab can only compare against its own images, and the public ones do not line up from lab to lab (section 01). '
+        f'<strong>{LINE}</strong></p>\n'
+        + doors +
         '<p>Every lab that images cells should know where its cells sit among everyone else&#8217;s, and every dataset made from cells should carry that answer with it. '
         'Datum Line is one shared repository of raw cell images from every lab, on one map, and the product is a membership to it. Labs join free by sharing the '
         'control images they already take, and keep a share of what their data earns. Teams that use the data pay: screening teams first, for a check on every batch '
@@ -547,7 +700,7 @@ def product_vision(v0):
         f'and the authors call the profiles &#8220;{SITES["quote"]}&#8221; [{SITES["ref"]}]. On the public JUMP data, a classifier names the lab from untreated wells '
         f'alone at {ACC} against {CHANCE} chance. Whoever makes cell data comparable sets its exchange rate.</p>\n'
         '<h2><span class="num">02</span>The path</h2>\n'
-        + loop(1, 'A starting point, not an end state', [('Map', 'open &#183; today', True), ('Members', 'screening teams &#183; next', False),
+        + loop(2, 'A starting point, not an end state', [('Map', 'open &#183; today', True), ('Members', 'screening teams &#183; next', False),
                                                       ('API', 'AI teams &#183; then', False), ('Journals &#8230;', 'raw images with every paper; the rest left open', False)],
                'each stage pays for the next, and none is promised a date')
         + table(['Stage', 'What it is', 'Who pays', 'What has to be true', 'Status'], [
@@ -558,14 +711,14 @@ def product_vision(v0):
              'the map holds for the line', 'next: the first paying member, a screening team; prices proposed on board A15'],
             ['<strong>API</strong>', 'aligned raw images from every lab, each traced to the lab that made it', 'AI labs and model builders, by use, and the most; each lab gets a share',
              'labs choose to share; the map makes labs agree', 'then'],
-            ['<strong>&#8230;</strong>', 'what the map makes possible next: journals asking for raw control images with every paper, alerts when a lot drifts across labs, a graded benchmark, models trained on every lab&#8217;s controls', '', '', 'open']])
+            ['<strong>&#8230;</strong>', 'what the map makes possible next: journals asking for raw control images with every paper, alerts when a lot drifts across labs, a graded benchmark, models trained on every lab&#8217;s controls; a range check for any image model, which says whether a lab&#8217;s cells sit inside what the model has seen; and the check as a call a pipeline or an agent makes on every run', '', '', 'open']])
         + habit
         + '<h2><span class="num">05</span>Membership</h2>\n'
         '<p>Membership is access to the repository for a period, not ownership of the data. A lab that shares joins free; everyone else pays by how they use it. '
         'The check on every batch is what screening teams pay for first; aligned images from every lab are what AI teams pay the most for. '
         'A biotech&#8217;s first step costs nothing: a backup of its raw images, off-site and immutable, the kind one cyber insurer asks for, encrypted with its own key; '
         'its control wells join the map when it chooses.</p>\n'
-        + loop(3, 'Every membership pays the labs that made the data', [('A lab shares', 'its untreated wells, opt-in, credited by name on the map', False),
+        + loop(4, 'Every membership pays the labs that made the data', [('A lab shares', 'its untreated wells, opt-in, credited by name on the map', False),
                                                                 ('The map checks', 'where the cells sit, which lab they look like, what moved', False),
                                                                 ('Members subscribe', 'screening teams per cell line, AI teams by API', True),
                                                                 ('The lab keeps a share', 'of every membership, for as long as its data is used', False)],
@@ -581,7 +734,7 @@ def product_vision(v0):
             ['<strong>The check</strong>', f'the comparison a lab cannot make alone: on the public data, {N_OUT} of {N_ALL} batches sat off the map, in {LABS_OUT} of {LABS} labs (results/e9)'],
             ['<strong>Aligned data</strong>', f'it converts: on the map, agreement between labs on the same drugs goes from {raw:.2f} to {field:.2f} (board A14)'],
             ['<strong>Early access</strong>', f'a window before data goes public, which consortia already sell: a year, at the virtual-cell initiative [{DEALS[2][2]}]'],
-            ['<strong>The benchmark</strong>', 'AI labs and model builders graded on planted faults, with a cell-count baseline on every task (board A16)']])
+            ['<strong>The benchmark</strong>', 'one question asked of any model: did it learn the cells, or the lab? AI labs and model builders graded on planted faults, with a cell-count baseline on every task (board A16), and on whole labs held out (results/e21)']])
         + '<p><b>What never gets sold.</b> A lab&#8217;s treated data, its results, its name without consent, a ranking of instruments, or a verdict for hire. '
         'Membership buys access and the check; it never buys a better verdict. Prices and shares are proposals (boards A15 and A22) until the first partner labs and the first members set them.</p>\n'
         '<h2><span class="num">06</span>Trust, without the token</h2>\n'
@@ -626,12 +779,19 @@ def product_vision(v0):
             ['AI teams train on public data for free', 'JUMP and other public sets are open to anyone', 'the open map stays free; members pay for what public data lacks: every lab aligned, new batches as labs share them, the lab behind every image'],
             ['public data must stay free', 'NIH-funded labs must share the data behind their findings', 'charge members for the check, alignment and compute, never for access to data a lab owes the public'],
             ['buyers want designed data at scale', 'the deals above buy factories and consortia, not leftovers', 'place factory and consortium data on the map too; the benchmark grades their models'],
-            ['a platform builds its own map', 'phenomics companies hold the most images', 'no one can check their own drift against themselves; the reference has to be neutral and open']])
+            ['a platform builds its own map', 'phenomics companies hold the most images', 'no one can check their own drift against themselves; the reference has to be neutral and open'],
+            # 14 Dec 2026: the one mover the neutrality answer does not cover
+            ['a neutral, funded effort adds the check itself', 'the $1.8B initiative above is building open data with shared standards and common identifiers, and could add a cross-lab check (<a href="landscape.html">landscape</a>, source 35)', 'then the field has its check, which is the aim: offer the method and the public evidence, and build on its standards; what a pool of its own data leaves out is an outside lab&#8217;s next batch']])
         + '<h2>References</h2>\n<ol>\n<li value="7">Chandrasekaran SN, et al. JUMP Cell Painting dataset. <em>bioRxiv</em>, 2023.</li>\n'
         + ''.join(f'<li value="{k}">{v}</li>\n' for k, v in REFS.items()) + '</ol>\n')
     a = v0.index('</header>') + len('</header>')
     b = v0.index('</main>')
     v = v0[:a] + body + v0[b:]
+    v = swap(v, '</head>', '<style>.doors3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 0}'
+             '@media (max-width:640px){.doors3{grid-template-columns:1fr}}'
+             ".doors3 .who{font-family:'IBM Plex Mono',Menlo,monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}"
+             '.doors3 .hot .who{color:var(--acc)}.doors3 b{font-size:17px}.doors3 .ln{flex-grow:0}'
+             ".doors3 .ev{font-family:'IBM Plex Mono',Menlo,monospace;font-size:13px;line-height:1.45;color:var(--mute);margin-top:4px}</style></head>")      # the three cards of Fig. 1, stacked at phone width
     v = swap(v, '<h1>Where do <span class="acc">my cells</span> sit?</h1>', '<h1>One repository, <span class="acc">every lab&#8217;s cells</span>.</h1>')
     v = swap(v, '<p class="sub">A habit worth having, and <span class="grn">the loop that pays for it</span>.</p>',
              '<p class="sub">Free for labs that share, a membership for teams that use the data, and <span class="grn">a place where cell data converts</span>.</p>')
@@ -755,7 +915,9 @@ def data_fit(head):
         + '<h2><span class="num">05</span>A shared &#8220;normal&#8221; makes the test fair</h2>\n'
         '<p>The three conditions hold only when the cells behind each source of data are the same cells, behaving the same way. Today every lab&#8217;s control '
         'cells sit in their own place, so a difference between two sources can be a difference between two labs. Datum Line&#8217;s map is the common ground: each '
-        'lab&#8217;s control wells, placed on one shared &#8220;normal&#8221;.</p>\n'
+        'lab&#8217;s control wells, placed on one shared &#8220;normal&#8221;. This is the model team&#8217;s door into the map. The reference that tells a scientist '
+        'whether her cells look normal also answers the question a model team should ask of any lift: did it learn the cells, or the lab?</p>\n'      # 14 Dec 2026: the second of the three questions the map answers
+
         + table(['Comparison', 'Status', 'What is known'],
                 [['between labs, one assay', 'measured',
                   f'Aligned on DMSO control wells alone, a lab&#8217;s known drugs agree {percent_change(a12["raw"], a12["field"])}% more with every other lab&#8217;s '
