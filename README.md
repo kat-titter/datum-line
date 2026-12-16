@@ -34,21 +34,21 @@ The **five-minute talk** has ten views, including all reveals. The suggested pac
 | 02 | Introduce the founder and her experience in high-content imaging | 20 s | 0:30 |
 | 03 | Can we pool two batches with similar numbers of nuclei per image field? | 35 s | 1:05 |
 | 04 | Compare the two flag rates and explain why a scientist would review Batch 11 | 30 s | 1:35 |
-| 05 | Show the same cell line in 11 labs. Select a DMSO field to enlarge it | 45 s | 2:20 |
+| 05 | Show the 11 JUMP labs. Lab 2 appears twice so viewers can compare its batches | 45 s | 2:20 |
 | 06 | Compare the paired images and quantify the effect of [AMG 900](explainers/amg900/index.html) on nuclear area | 40 s | 3:00 |
 | 07 | Explain what improved after alignment and what the pilot still needs to test | 45 s | 3:45 |
 | 08 | Compare the proposed review with existing checks | 25 s | 4:10 |
-| 09 | Walk through the funding request and 18-month timeline | 35 s | 4:45 |
+| 09 | Explain the 18-month pilot and the follow-on request for five years of FRO funding | 35 s | 4:45 |
 | 10 | Invite a sponsor and partner lab to test the next delivery | 15 s | 5:00 |
 
-Click to advance, or use **Space**, **Right Arrow** or **Page Down**. Use **Left Arrow** or **Page Up** to go back. Press **D** to toggle short methods. Select **Appendix** or press **A** to open the supporting views. Press **Escape** to return to the talk. **Home** and **End** move to the first and last views of whichever deck is open.
+On slide 05, select a field to enlarge it and select it again to close. Elsewhere, click to advance, or use **Space**, **Right Arrow** or **Page Down**. Use **Left Arrow** or **Page Up** to go back. Press **D** to toggle short methods. Select **Appendix** or press **A** to open the supporting views. Press **Escape** to return to the talk. **Home** and **End** move to the first and last views of whichever deck is open.
 
 The [PDF](datum-line-deck.pdf) has **20 pages**. Pages 1–10 follow the talk. Pages 11–20 cover the [appendix](https://kat-titter.github.io/datum-line/#A0), starting with its index.
 
 | Appendix | Supporting material |
 | --- | --- |
 | [A0](https://kat-titter.github.io/datum-line/#A0) | Index |
-| [A1](https://kat-titter.github.io/datum-line/#A1) | The partner’s delivery and the pooling question |
+| [A1](https://kat-titter.github.io/datum-line/#A1) | Matched Lab 2 control images, five weeks apart |
 | [A2](https://kat-titter.github.io/datum-line/#A2) | Drug agreement in Batch 11 relative to baseline |
 | [A3](https://kat-titter.github.io/datum-line/#A3) | Plate map and a DMSO image from well A02 |
 | [A4](https://kat-titter.github.io/datum-line/#A4) | How accurately a classifier identifies the lab |
@@ -72,6 +72,8 @@ JUMP calls the data-generating center a **source**. The deck calls it a lab. Eac
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Batch 7, 2021-07-26 | 164.45 ± 3.90 | 18 | 928 | 72 | 8.3% | 0.860 |
 | Batch 11, 2021-08-30 | 165.02 ± 6.09 | 5 | 512 | 20 | 60.0% | 0.628 |
+
+[Compare the original fields in the deck](https://kat-titter.github.io/datum-line/#A1). Both are DMSO controls from well C04, site 1 of the all-vehicle plate in each batch. Pink marks Lab 2 in the plots and image labels. In the micrographs themselves, pink shows DNA and green shows the cell body. Both fields share one display scale per channel. [Image sources and processing](analysis/control-drift/README.md#matched-control-images) include the original TIFF links.
 
 The estimated count increased by **0.57 nuclei per field (+0.34%)**. The [plate-level comparison](analysis/control-drift/README.md#plate-counts) was inconclusive. The model scored four wells per plate in each split. Its flag rates are medians over 100 splits. We picked the pair retrospectively. The proposed review of Batch 11 uses this example to illustrate a decision. A 60% flag rate has no established status as a cutoff.
 
@@ -211,7 +213,7 @@ The published application [US 2025/0284864 A1](https://patents.google.com/patent
 
 ## 8. Colophon
 
-The typefaces are Archivo, IBM Plex Mono and Source Serif 4. Pink `#be1e74` marks the lab, batch or observation under review. Green `#0f8f6c` marks the reference. The [brand guide](docs/brand.html) explains the design.
+The typefaces are Archivo, IBM Plex Mono and Source Serif 4. For lab comparisons, pink `#be1e74` identifies Lab 2 in every batch. Green `#0f8f6c` identifies the reference labs. The [brand guide](docs/brand.html) explains the design.
 
 Kat Titterton, San Francisco
 

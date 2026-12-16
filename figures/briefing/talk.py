@@ -14,6 +14,8 @@ def res(label,filename):
     return (label,base+'results/'+filename)
 def docs(name):return web+'docs/'+name+'.html'
 def arc(i):return web+'archive.html#A'+str(i)
+pair_link=('Compare images','#A1')
+source_link=('Source fields',repo+'blob/main/figures/assets/lab2/fields.json')
 white=('White paper',docs('whitepaper'))
 prod=('Product vision',docs('product-vision'))
 data=('JUMP dataset',jump)
@@ -28,18 +30,18 @@ R18=res('Cell images','e18-median-cell.json')
 views={
 1:[
  ('Founder','','The patent summaries link to all four grants.',[]),
- ('Question','','Lab 2 imaged U2OS cells in DMSO, the solvent used to deliver a drug. The control wells contain no test drug.',[data,white]),
- ('Batch comparison',decision.count_note,decision.count_detail,[res('Plate counts','cell-count-1053600681.csv'),('Statistics',analysis+'#plate-counts')])],
+ ('Batch images','Each field spans 647 µm. Both use the same intensity scale.','Plates 1086293386 and 1086290477. Staining, imaging and cell state can all change the signal. Each field is one example.',[('Batch 7',web+'figures/assets/lab2/batch-7.jpg'),('Batch 11',web+'figures/assets/lab2/batch-11.jpg'),source_link]),
+ ('Batch comparison',decision.count_note,decision.count_detail,[pair_link,res('Plate counts','cell-count-1053600681.csv'),('Statistics',analysis+'#plate-counts')])],
 2:[
- ('Control wells','Lab 2, plate 1053597806. DMSO is the solvent used to deliver a drug.','Illustrative plate from Batch 5. Each green well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
+ ('Control wells','Lab 2, plate 1053597806. DMSO is the solvent used to deliver a drug.','Illustrative plate from Batch 5. Each pink well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
  ('Positive control','Representative cells above each lab’s median response across plates','The crops show representative cells. Each bar summarizes nuclear area across plates at one lab.',[R18,res('Plate summary','e19-rank-order.json'),prod])],
 3:[
- ('DMSO controls','U2OS cells in DMSO, one 627 µm field per lab','DMSO is the solvent control. Each field spans the same width. Differences can reflect cell density, staining or the microscope.',[('Fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
+ ('DMSO controls','U2OS cells in DMSO. Each field spans 627 µm.','Lab 2’s two fields share one intensity scale. Other labs use individual settings. Compare brightness only within the Lab 2 pair.',[pair_link,('Other fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
  ('Lab identification','93,228 wells across five held-out plate groups','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
 4:[
  ('Reference map','Each point is a DMSO well','Lab pairs with similar counts were no closer on this 2D map (rank correlation 0.01). The distances at right use all features.',[R2,('Count test',analysis+'#counts-and-texture'),white]),
  ('Batch drift','Both traces use lab 2’s first batch as the baseline','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
- ('Control check','Four test wells per plate. Median and 10th–90th percentiles over 100 splits','The model scored 72 and 20 wells per split. Texture accounted for 89.3% of Batch 11’s squared shift from baseline in a separate analysis.',[('Batches',results('by_batch')),res('Texture','e6-what-moved-source_2-first-flag.json'),('Methods',analysis)])],
+ ('Control check','Four test wells per plate. Median and 10th–90th percentiles over 100 splits','The model scored 72 and 20 wells per split. Texture accounted for 89.3% of Batch 11’s squared shift from baseline in a separate analysis.',[pair_link,('Batches',results('by_batch')),res('Texture','e6-what-moved-source_2-first-flag.json'),('Methods',analysis)])],
 5:[
  ('Lab identification','38,063 held-out wells, 601 shown','We held out entire plates when testing the linear classifier. Adding squared features raised balanced accuracy to 44.3%.',[res('Map data','e22-points.csv'),R20,white]),
  ('DMSO alignment',alignment.caption,alignment.details,[res('JUMP data','e12-points.csv'),('Statistics',analysis+'#agreement-across-labs'),white]),
@@ -99,7 +101,7 @@ def edit(m):
     if k in (7,8):t=business.transform(t,k)
     if k==10:t=other.index(t,link,web,analysis)
     if k==9:
-        t=t.replace('There&#8217;s a tile for your lab.','Bring a batch you question').replace('Let&#8217;s map &#8220;normal&#8221; together.','Test the next one with us').replace('Have control images? Talk to me.','Talk to Kat Titterton').replace('to start a nonprofit FRO, 18 months','for the first 18 months').replace('font-size:72px; font-weight:700;','font-size:64px; font-weight:700;')
+        t=t.replace('There&#8217;s a tile for your lab.','There’s a tile for your lab').replace('Let&#8217;s map &#8220;normal&#8221; together.','Let’s map “normal” together').replace('Have control images? Talk to me.','Talk to Kat Titterton').replace('to start a nonprofit FRO, 18 months','for the first 18 months').replace('font-size:72px; font-weight:700;','font-size:64px; font-weight:700;')
         t=t.replace('>kat-titter.github.io/datum-line</a>',f'>kat-titter.github.io/datum-line&nbsp;{ARROW}</a>')
         t=t.replace('</template>',f'<div style="position:absolute;right:56px;bottom:30px;z-index:9;font:500 20px Archivo,sans-serif"><a href="#A0" style="color:#3fe0a0;text-underline-offset:5px">Appendix&nbsp;{ARROW}</a></div></template>')
         return t.replace('</template>','<style>:host{position:relative}[aria-hidden=true][style*="bottom:22px"],.pdfv{display:none!important} .band a.doc{font-size:21px!important;letter-spacing:0!important;text-transform:none!important;text-decoration:underline!important;text-underline-offset:4px}</style></template>')
@@ -110,7 +112,7 @@ def edit(m):
         card=t[a:b].replace('Co-inventor at Axiom Bio</span>',f'Co-inventor at AxiomBio {ARROW}</span>')
         assert 'U.S. patents granted' in card and ARROW in card
         t=t[:a]+f'<a href="{docs("patents")}" aria-label="Patent summaries and grants" target="_blank" rel="noopener" style="flex:1; display:flex; text-decoration:none; color:inherit;">{card}</a>'+t[b:]
-        t=t.replace('</template>','<style>.benches,.step-0 .s,.step-1 .s2,.step-2 .s1{display:none!important}.s.s1 h2{margin-top:105px!important}.mycell{transform:translateY(32px)!important}</style></template>')
+        t=t.replace('</template>','<style>.benches,.step-0 .s,.step-1 .s2,.step-2 .s1{display:none!important}.flow.step-1 .s.s1{inset:0!important;display:block!important;opacity:1!important}</style></template>')
     if k==4:
         t=anomaly.add(t).replace('Lab 2 · DMSO drift','Lab 2 DMSO drift')
     if k==5:

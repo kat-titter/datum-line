@@ -1,5 +1,7 @@
 """Selected run comparison, calibration evidence and a worked decision example."""
 from pathlib import Path
+from base64 import b64encode
+from functools import lru_cache
 import csv, json, re
 from dataclasses import dataclass
 from statistics import mean, stdev
@@ -82,52 +84,93 @@ count_note=f'Mean ± 1 SD across plates. Exploratory Welch test, <i>p</i> = {tes
 count_detail=(f'95% CI for the change, {interval.low:.2f} to +{interval.high:.2f} nuclei per field. '
               'The test assumes independent plates in two selected batches. It cannot establish equivalence.').replace('-','−')
 
-# Common geometry keeps the dates, batches, and zero baseline in place on 03 and 05.
-LEFT=198
-RIGHT=738
-ROWS=(127,256)
+# Two examples from all-DMSO plates. The radiometric transfer function and
+# physical width are identical across the two fields. Values are batch means.
+IMAGES=ROOT/'figures/assets/lab2'
+PAIR=json.loads((IMAGES/'fields.json').read_text())
+assert PAIR['source']=='source_2' and PAIR['treatment']=='DMSO'
+for batch,field in zip((early,late),PAIR['fields'],strict=True):
+    assert field['batch']==batch.metric['batch']
+    assert field['well']=='C04' and field['site']==1
+    assert any(p['batch']==field['batch'] and p['plate']==field['plate'] and p['n_wells']=='384'
+               for p in csv.DictReader((ROOT/'results/cell-count-1053600681.csv').read_text().splitlines()))
+
+@lru_cache(maxsize=2)
+def field_uri(index):
+    return 'data:image/jpeg;base64,'+b64encode((IMAGES/PAIR['fields'][index]['render']).read_bytes()).decode('ascii')
+
+def photo(index,x,y,size,large=False):
+    field=PAIR['fields'][index]
+    width=size*100/PAIR['field_width_um']
+    r=x+size-15
+    bottom=y+size-15
+    caption=f"Lab 2, {field['batch']}, plate {field['plate']}, C04 site 1. DMSO. Full field, {PAIR['field_width_um']:.1f} µm."
+    return (f'<g class="source-field"><title>{caption}</title>'
+            f'<image x="{x}" y="{y}" width="{size}" height="{size}" href="{field_uri(index)}"/>'
+            f'<path d="M{r-width} {bottom}H{r}" stroke="#fff" stroke-width="4"/>'
+            f'<text x="{r}" y="{bottom-10}" fill="white" text-anchor="end" font-size="{20 if large else 17}" '
+            f'stroke="#080b0b" stroke-width="3" paint-order="stroke">100 µm</text></g>')
+
+def stain_key(x,y):
+    return (f'<rect x="{x}" y="{y-17}" width="18" height="18" rx="4" fill="#ef74ad"/>'
+            +text(x+27,y,'Nuclei')
+            +f'<rect x="{x+129}" y="{y-17}" width="18" height="18" rx="4" fill="#3fe0a0"/>'
+            +text(x+156,y,'Cell body'))
+
+def large_pair():
+    body=[]
+    for j,(x,b) in enumerate([(112,early),(664,late)]):
+        body+=[text(x,155,b.name,26,PINK,600),text(x+392,155,b.date,22,GRAY,400,'end'),
+               photo(j,x,174,392,True)]
+    body.extend([stain_key(112,607),text(1056,607,'DMSO, well C04, site 1',anc='end')])
+    return ('<div class="s s1" style="position:absolute;inset:0;z-index:5">'
+            +'<svg width="1168" height="638" role="img" aria-label="Two DMSO control fields five weeks apart in Lab 2, on one shared scale." '
+            +'style="position:absolute;left:56px;top:0;font-family:Archivo,Helvetica,sans-serif">'
+            +text(0,117,'Lab 2’s controls, five weeks apart',44,INK,600)+''.join(body)+'</svg></div>')
+
+# Keep the images, batch labels and axes fixed while changing the readout.
+LEFT=743
+RIGHT=1126
+ROWS=(122,262)
+LAB_COLOR='#d84b92'
+
 def axis(maximum,unit,percent_ticks=False):
     x=lambda v:LEFT+(RIGHT-LEFT)*v/maximum
-    g=[text(LEFT-22,47,'Lab 2',22,INK,600,'end')]
+    g=[text(26,46,'Lab 2',24,PINK,600),text(100,46,'DMSO controls',24,INK,600)]
+    for j,(px,b) in enumerate([(26,early),(301,late)]):
+        g.extend([photo(j,px,67,262),text(px+131,361,b.name,22,PINK,600,'middle')])
+    g.extend([stain_key(26,403),text(563,403,'Shared intensity scale',21,GRAY,400,'end')])
     for i in range(5):
         v=maximum*i/4
         tick=f'{v:.0%}' if percent_ticks else f'{v:.0f}'
-        g.extend([f'<path d="M{x(v)} 61V324" stroke="#d5dbdc" stroke-width="1.5"/>',
-                  f'<path d="M{x(v)} 324v7" stroke="#666e72" stroke-width="2"/>',
+        g.extend([f'<path d="M{x(v)} 324v7" stroke="#666e72" stroke-width="2"/>',
                   text(x(v),357,tick,anc='middle')])
-    g.extend([f'<path d="M{LEFT} 61V324H{RIGHT}" fill="none" stroke="#666e72" stroke-width="2"/>',
+    g.extend([f'<path d="M{LEFT} 62V324H{RIGHT}" fill="none" stroke="#666e72" stroke-width="2"/>',
               text((LEFT+RIGHT)/2,403,unit,22,INK,600,'middle')])
     for b,y in zip((early,late),ROWS):
-        g.extend([text(LEFT-22,y-4,b.name,26,INK,600,'end'),
-                  f'<text x="{LEFT-22}" y="{y+29}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="20" fill="{GRAY}">{b.date}</text>'])
+        g.extend([text(LEFT-16,y-3,b.name,23,PINK,600,'end'),
+                  f'<text x="{LEFT-16}" y="{y+24}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="19" fill="{GRAY}">{b.date}</text>'])
     return g,x
 
-def bar(x,y,value,lo,hi,color):
+def bar(x,y,value,lo,hi):
     a,z=x(lo),x(hi)
-    whisk=f'M{a:.2f} {y}H{z:.2f} M{a:.2f} {y-12}v24 M{z:.2f} {y-12}v24'
-    return (f'<rect x="{LEFT}" y="{y-25}" width="{x(value)-LEFT:.2f}" height="50" fill="{color}"/>'
-            f'<path d="{whisk}" stroke="#000" stroke-width="3" fill="none"/>')
+    whisk=f'M{a:.2f} {y}H{z:.2f} M{a:.2f} {y-10}v20 M{z:.2f} {y-10}v20'
+    return (f'<rect x="{LEFT}" y="{y-17}" width="{x(value)-LEFT:.2f}" height="34" fill="{LAB_COLOR}"/>'
+            f'<path d="{whisk}" stroke="#000" stroke-width="2.6" fill="none"/>')
 
 def contrast(t):
-    # Nuclei_Number_Object_Number is an image-level index averaged into a well
-    # profile. The CSV column called cells_per_well is not a whole-well total.
     s,x=axis(200,'Estimated nuclei per image field')
     descriptions=[]
-    for b,y,c in zip((early,late),ROWS,('#53b99b','#e55d9f')):
-        s+=[bar(x,y,b.count,b.count-b.sd,b.count+b.sd,c),
-            text(795,y-2,f'{b.count:.2f} ± {b.sd:.2f}',30,INK,600),
-            text(795,y+32,f'{len(b.plates)} plates, {b.wells} DMSO wells',22,GRAY)]
+    for b,y in zip((early,late),ROWS):
+        s+=[bar(x,y,b.count,b.count-b.sd,b.count+b.sd),
+            text(LEFT+12,y-31,f'{b.count:.2f} ± {b.sd:.2f}',24,INK,600),
+            text(LEFT+12,y+46,f'{len(b.plates)} plates, {b.wells} DMSO wells',22,GRAY)]
         descriptions.append(f'{b.name}, {b.date}, {len(b.plates)} plates, {b.wells} DMSO wells, {b.count:.2f} ± {b.sd:.2f} estimated nuclei per image field.')
-    alt='Lab 2. Equal plate weights. Whiskers show one sample standard deviation across plates. '+' '.join(descriptions)
-    a=t.index('<div class="s s2"')
+    alt='Lab 2. DMSO images share the same intensity scale. Whiskers show one sample standard deviation across plates. '+' '.join(descriptions)
+    a=t.index('<div class="s s1"')
     b=t.index('<div class="team"',a)
-    headline=title('Can we pool these two batches?',f'{late.name} averaged {diff:.2f} more nuclei per field (+{percent:.2f}%)',False)
-    t=t[:a]+'<div class="s s2" style="position:absolute;inset:0;z-index:5">'+headline+card(s,alt,False)+'</div>'+t[b:]
-    t=t.replace('Do my cells<br>','Can we pool<br>').replace('look &#8220;normal&#8221;?', 'this batch?')
-    a=t.index('<div data-stage="key" class="normal-def"')
-    b=t.index('<div class="s s2"',a)
-    t=t[:a]+'<p style="margin:34px 0 0;font:400 28px/1.35 Archivo,sans-serif;color:#454c50">A partner lab just sent a new screen.</p></div>'+t[b:]
-    return t
+    headline=title('Do these cells look “normal”?',f'The count rose by {diff:.2f} nuclei per field (+{percent:.2f}%)',False)
+    return t[:a]+large_pair()+'<div class="s s2" style="position:absolute;inset:0;z-index:5">'+headline+card(s,alt,False)+'</div>'+t[b:]
 
 def threshold(t):
     s=[text(32,51,'Source of the threshold',23,INK,600),text(420,51,'Error from a 5% flag rate (percentage points)',23,INK,600),
@@ -155,17 +198,17 @@ def decision(t):
     last=date.fromisoformat(dates[13])
     X=lambda d:112+978*(date.fromisoformat(d)-first).days/(last-first).days
     Y=lambda v:315-(float(v)-.6)*615
-    g=[text(32,46,'Drug response agreement with the first batch',24,INK,600)]
+    g=[text(32,46,'Lab 2',24,PINK,600),text(108,46,'Drug response agreement with the first batch',24,INK,600)]
     for n in range(5):
         v=.6+n/10
         g.extend([horizontal(92,Y(v),1120),text(77,Y(v)+7,f'{v:.1f}',anc='end')])
     g.append('<path d="M92 69V315H1120" fill="none" stroke="#666e72" stroke-width="2"/>')
     points=[(X(dates[int(r['run'])]),Y(r['agreement'])) for r in ordered]
     coords=' '.join(f'{x:.1f},{y:.1f}' for x,y in points)
-    g.append(f'<polyline points="{coords}" fill="none" stroke="#85969b" stroke-width="3.5"/>')
+    g.append(f'<polyline points="{coords}" fill="none" stroke="#d875a9" stroke-width="3.5"/>')
     for (x,y),r in zip(points,ordered):
         special=r in (early.metric,late.metric)
-        c=GREEN if r==early.metric else PINK if special else '#62767b'
+        c=PINK if special else '#dc82b1'
         name=r['batch'].split('_')[-1]
         g.append(f'<circle cx="{x}" cy="{y}" r="{9 if special else 5}" fill="{c}"><title>Batch {name}, {dates[int(r["run"])]}, {r["agreement"]}</title></circle>')
         if special:
@@ -183,5 +226,5 @@ def decision(t):
     start=re.search(r'</style>\s*<div[^>]*>',t).end()
     rate=float(late.metric['median'])
     heading=title(f'<span style="color:#ef74ad">{rate:.0%} flagged</span> &nbsp;→&nbsp; Review before pooling',
-                  'Batch 11 had the lowest drug agreement in Lab 2')
+                  'Drug agreement was lowest in Batch 11')
     return t[:start]+heading+card(g,'Lab 2, 12 batches compared with the first batch. Drug response agreement was 0.860 for Batch 7 and 0.628 for Batch 11, the lowest value.')+'</div></template>'

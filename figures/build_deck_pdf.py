@@ -15,6 +15,8 @@ links = '\n'.join(re.findall(r'<link[^>]*>', re.search(r'<head>(.*?)</head>', t,
 meta = json.loads(re.search(r'const META=(\[.*?\]);', t, flags=re.S).group(1))
 templates = re.findall(r'<template id="t\d+">.*?</template>', t, flags=re.S)
 assert len(templates) == len(meta)
+# Populate reused micrographs in the templates before cloning slide states.
+fields = ''.join(re.findall(r'<script id="dl-fields">.*?</script>', t, re.S))
 
 pages = []
 for i, m in enumerate(meta):
@@ -34,6 +36,7 @@ page = f'''<!doctype html><html><head><meta charset="utf-8"><title>Datum Line</t
 <style>@page {{ size: 1280px 720px; margin: 0; }} html, body {{ margin: 0; background: #fff; }}
 .pg {{ width: 1280px; height: 720px; overflow: hidden; page-break-after: always; break-after: page; }}</style></head><body>
 {''.join(templates)}
+{fields}
 <script>
 const META = {json.dumps(meta)};
 const PAGES = {json.dumps(pages)};

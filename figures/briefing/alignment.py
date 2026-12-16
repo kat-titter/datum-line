@@ -50,11 +50,11 @@ def txt(x,y,s,anchor='middle',color=ink,wt=400):
 def path(d,color=gray,lw=2):
     return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{lw}"/>'
 
-def start(x,y):
-    return path(f'M{x:.2f} {y-8}v16',pink,4.5)
+def start(x,y,color=gray):
+    return path(f'M{x:.2f} {y-8}v16',color,4.5)
 
-def end(x,y):
-    return f'<path d="M{x:.2f} {y}l-11 -8v16Z" fill="{green}"/>'
+def end(x,y,color=gray):
+    return f'<path d="M{x:.2f} {y}l-11 -8v16Z" fill="{color}"/>'
 
 def make_graph():
     g=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1132 406" width="1132" height="406" role="img" aria-label="All 11 lab means rose after alignment. Each lab is compared with the average response to the same drugs in the other labs." style="font:22px Archivo,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums">']
@@ -70,10 +70,11 @@ def make_graph():
         y=57+j*25
         a,b=X(t['raw']),X(t['field'])
         assert b-a>15
+        color=pink if i==2 else green
         tooltip=f"Lab {i}. {t['gain']}/{t['n']} batches improved. Mean similarity {t['raw']:.3f} to {t['field']:.3f} (Δ {t['diff']:+.3f})."
         g+=[f'<g><title>{html.escape(tooltip)}</title><rect x="0" y="{y-12}" width="1120" height="25" fill="transparent"/>',
-            txt(36,y+7,i),txt(127,y+7,t['n'],color=gray),start(a,y),
-            path(f'M{a+2:.2f} {y}H{b-9:.2f}',green,3.5),end(b,y),'</g>']
+            txt(36,y+7,i,color=pink if i==2 else ink,wt=700 if i==2 else 400),txt(127,y+7,t['n'],color=pink if i==2 else gray),start(a,y,color),
+            path(f'M{a+2:.2f} {y}H{b-9:.2f}',color,3.5),end(b,y,color),'</g>']
     g+=[start(371,387),txt(387,394,'Before alignment',anchor='start',color=gray),
         end(598,387),txt(612,394,'After alignment',anchor='start',color=gray)]
     return ''.join(g)+'</svg>'

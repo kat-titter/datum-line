@@ -69,13 +69,13 @@ def _milestones():
     labs = json.loads((ROOT / 'results/e9-replay.json').read_text())['labs']
     batches = sum(len(s['batches']) for s in labs.values())
     steps = (f'Recruit {partners} partner labs', 'First paid pilot', 'Pool more data sources',
-             'Test alerts against repeats', 'Compare two assays on the same cells')
+             'Verify alerts in repeat runs', 'Compare two assays on the same cells')
     title = (f'Raising ${total:.1f}M for 18 months<br><span style="color:{GREEN};">'
              'to test the benchmark with partner labs</span>')
     cap = f'position:absolute;top:22px;{MONO}font-size:22px;letter-spacing:.08em;color:{TEXT};'
     label = f'position:absolute;top:166px;{SANS}font-size:22px;line-height:1.2;text-wrap:balance;'
-    timeline = ['<div style="position:absolute;top:270px;left:56px;width:1168px;height:294px;">',
-                '<div style="position:absolute;left:230px;top:0;width:825px;height:100%;'
+    timeline = ['<div style="position:absolute;top:220px;left:56px;width:1168px;height:274px;">',
+                '<div style="position:absolute;left:230px;top:0;width:938px;height:100%;'
                 'background:white;border-radius:16px;"></div>',
                 f'<span style="{cap}left:0;">TODAY</span>',
                 f'<span style="{cap}left:252px;">BY MONTH 18</span>',
@@ -87,17 +87,21 @@ def _milestones():
                 f'Proof of concept with public JUMP data<span style="display:block;font-weight:400;'
                 f'color:{TEXT};margin-top:5px;">{len(labs)} labs, {batches} batches</span></div>']
     for i, label_text in enumerate(steps):
-        x = 252 + 156 * i
+        x = 252 + 178 * i
         bg, fg, color = (PINK, 'white', PINK) if i == 1 else ('white', GREEN, INK)
         timeline.append(f'<div class="r" style="position:absolute;left:{x}px;top:0;animation-delay:{.15 + i * .18:.2f}s;">'
                         f'<span style="position:absolute;top:92px;width:48px;height:48px;border-radius:50%;'
                         f'box-sizing:border-box;display:flex;align-items:center;justify-content:center;'
                         f'background:{bg};border:2px solid {PINK if i == 1 else GREEN};{SANS}'
                         f'font-size:22px;font-weight:700;color:{fg};">{i+1}</span>'
-                        f'<span style="{label}left:0;width:{160 if i == 4 else 136}px;'
+                        f'<span style="{label}left:0;width:{182 if i == 4 else 150}px;'
                         f'font-weight:600;color:{color};">{label_text}</span></div>')
-    timeline.append(f'<span class="r" style="{label}right:0;width:101px;text-align:right;animation-delay:1.05s;'
-                    f'color:{TEXT};">Seek<br>five&#8209;year<br>FRO funding</span></div>')
+    timeline.append(
+        f'</div><div class="r" style="position:absolute;left:56px;top:550px;width:1168px;'
+        f'display:grid;grid-template-columns:252px 1fr;align-items:baseline;animation-delay:1.05s;">'
+        f'<span style="{MONO}font-size:22px;letter-spacing:.08em;color:{TEXT};">NEXT ASK</span>'
+        f'<span style="{SANS}font-size:27px;font-weight:600;color:{GREEN};">'
+        'Five years of FRO funding to expand the benchmark</span></div>')
     return title, ''.join(timeline)
 
 

@@ -17,6 +17,21 @@ Each batch includes one plate with 384 vehicle wells. Each other plate has 32. W
 
 Batch 11 minus Batch 7 was **+0.566 nuclei per field (+0.344% relative to Batch 7)**. A two-sided Welch test on the 18 and five plate means gave *t* = 0.197, 4.95 degrees of freedom, *p* = 0.852, and a 95% confidence interval for the difference of −6.85 to +7.98 nuclei per field. This exploratory comparison assumes independent plates within the two selected batches. Shared preparation can weaken that assumption. We cannot infer equivalence or the variation between independently repeated batches.
 
+## Matched control images
+
+Slides 3 and 4 and [Appendix A1](https://kat-titter.github.io/datum-line/#A1) show full fields from the [JUMP Cell Painting dataset](https://github.com/jump-cellpainting/datasets), hosted by the [Cell Painting Gallery](https://registry.opendata.aws/cellpainting-gallery/) under CC0. We matched the unique all-DMSO plate in each batch, well C04 and site 1. The [JUMP metadata](https://github.com/jump-cellpainting/datasets/tree/016e865fa0691244e0860943e41c7d6a88ed2580/metadata) assign both wells to vehicle control `JCP2022_033924`.
+
+| Batch | Date | Plate manifest | Raw nuclei | Raw cell body | Display |
+| --- | --- | --- | --- | --- | --- |
+| 7 | 2021-07-26 | [1086293386](https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/workspace/load_data_csv/20210726_Batch_7/1086293386/load_data.csv) | [DNA](https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/images/20210726_Batch_7/images/1086293386/1086293386_C04_T0001F001L01A01Z01C01.tif) | [AGP](https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/images/20210726_Batch_7/images/1086293386/1086293386_C04_T0001F001L01A04Z01C04.tif) | [Composite](../../figures/assets/lab2/batch-7.jpg) |
+| 11 | 2021-08-30 | [1086290477](https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/workspace/load_data_csv/20210830_Batch_11/1086290477/load_data.csv) | [DNA](https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/images/20210830_Batch_11/images/1086290477/1086290477_C04_T0001F001L01A01Z01C01.tif) | [AGP](https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/images/20210830_Batch_11/images/1086290477/1086290477_C04_T0001F001L01A04Z01C04.tif) | [Composite](../../figures/assets/lab2/batch-11.jpg) |
+
+The examples show the same physical area, 996 × 996 pixels at 0.65 µm per pixel. Both use the same intensity mapping for each channel. The upper bound is the larger of the two 99.8th percentiles for each channel. A shared inverse hyperbolic sine transform keeps the dimmer field visible. The [source record](../../figures/assets/lab2/fields.json) includes bounds, channel colors, raw URLs and SHA-256 checksums. The gallery on slide 5 centers every field at 626.8 µm wide. Other labs use individual display settings, so only the Lab 2 pair shares the intensity scale.
+
+These fields illustrate the comparison. The batch counts summarize all available DMSO wells and the flags use separate subsamples. A field cannot tell us whether a fluorescence change came from cell state, staining or microscope settings.
+
+To regenerate the figures from the repository root, install Node.js 18 or later, curl and ImageMagick. Use the same pinned JUMP metadata as the analysis, with `plate.csv.gz`, `well.csv.gz`, `microscope_config.csv` and `COMMIT` in `metadata/`. Then run [the renderer](../../figures/lab2_fields.mjs) with `node figures/lab2_fields.mjs`. The web and PDF builds use the checked-in composites.
+
 ## Counts and texture
 
 Did labs with similar counts cluster on the control map? We compared the 55 pairwise distances between lab centers on the [two-dimensional map](../../results/e2-embedding.csv) with absolute gaps in each lab’s median batch count. We excluded the deliberately oversampled example plate. A two-sided test shuffling lab labels 99,999 times gave Spearman ρ = 0.011 and *p* = 0.934. The map offers little evidence of clustering by count. This analysis uses lab summaries, so it cannot determine the density of a particular displayed field.
