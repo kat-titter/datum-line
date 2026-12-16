@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Datum Line &#183; Competitive and collaborative landscape</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"><style>
+<title>Datum Line &nbsp; Competitive and collaborative landscape</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"><style>
 :root{--bg:#f6f7f7;--ink:#14171a;--mute:#666e72;--soft:#454c50;--rule:#dfe3e5;--acc:#be1e74;--grn:#0f8f6c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--ink:#f6f7f7;--mute:#949c9f;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0}}
 :root[data-theme="dark"]{--bg:#14171a;--ink:#f6f7f7;--mute:#949c9f;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0}
@@ -67,325 +67,136 @@ em{color:var(--mute)}
 .mk{text-align:center}.yes{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--grn);color:#fff;align-items:center;justify-content:center;font-size:13px;font-family:'IBM Plex Mono',monospace}.no{color:#b7bec1;font-size:18px}
 ul,ol{padding-left:22px} li{margin-bottom:6px} li::marker{color:var(--acc)}
 code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
-</style></head><body><main class="d-land"><header class="mast"><div class="eyebrow"><span>Datum Line &#183; Competitive and collaborative landscape</span><span class="acc">AI &#215; Bio</span></div>
-<h1>Identity, yes. <span class="acc">Behaviour, no.</span></h1><p class="sub">Who checks cells today, what nobody sells, and <span class="grn">who we make stronger</span>.</p><div class="byline"><a class="back" href="./">&#8592; all documents</a> &#183; Kat Titterton &#183; San Francisco</div></header><p>Everyone adjacent certifies something about cells. Nobody certifies that cells <em>behave</em> like the field's version of the same line. Identity services prove what a line is. Instruments and AI platforms measure cells against the lab's own controls. Batch correction removes the lab-to-lab signal on purpose. Datum's product is the one thing none of them can sell: membership to a neutral, cross-lab repository of what normal looks like, refreshed with every batch a lab shares.</p>
-<p><strong>Normal is a comparison no lab can make alone. Datum Line makes it together: every lab&#8217;s control wells on one open map, so a scientist, a model and a dataset are all measured from the same line.</strong> Without that map, three questions go unanswered: a scientist&#8217;s (do my cells look normal?), a model team&#8217;s (did it learn the cells, or the lab?) and a dataset&#8217;s (does this data convert?). The fourth column of the table below is what each tool compares cells with today.</p>
-<h2>The map</h2>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Category</th>
-<th>Examples</th>
-<th>What it certifies</th>
-<th>Reference it compares to</th>
-<th>Neutral holder?</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Identity and contamination testing</td>
-<td><a href="https://www.atcc.org/services/cell-authentication">ATCC</a>, core facilities, CROs</td>
-<td>the line is what it claims; no mycoplasma</td>
-<td>a DNA fingerprint database</td>
-<td>no: ATCC also sells the cells</td>
-</tr>
-<tr>
-<td>Live-cell and label-free instruments</td>
-<td><a href="https://www.sartorius.com/en/products/live-cell-imaging-analysis/live-cell-analysis-software/incucyte-advanced-label-free-classification-analysis-software">Sartorius Incucyte</a></td>
-<td>live vs dead, morphology classes</td>
-<td>the lab's own control wells</td>
-<td>no: sells the instrument</td>
-</tr>
-<tr>
-<td>Phenomics and AI drug discovery</td>
-<td><a href="https://www.rxrx.ai/phenom">Recursion</a>, <a href="https://ardigen.com/phenotypic-profiling-ardigen-phenaid/">Ardigen phenAID</a></td>
-<td>a compound's effect or mechanism</td>
-<td>batch-corrected controls, or annotated reference compounds</td>
-<td>no: sells drug programs or services</td>
-</tr>
-<tr>
-<td>Open consortia and methods</td>
-<td><a href="https://www.biorxiv.org/content/10.1101/2023.03.23.534023v1">JUMP</a>, <a href="https://www.nature.com/articles/s41467-024-50613-5">batch correction</a></td>
-<td>nothing; they publish data and tools</td>
-<td>removes site and batch by design</td>
-<td>yes, but no product and no refresh</td>
-</tr>
-<tr>
-<td>Datum</td>
-<td>you are here</td>
-<td>your cells still sit with the field, this quarter</td>
-<td>every lab running the same line, conditioned on covariates</td>
-<td>yes, by construction</td>
-</tr>
-</tbody>
-</table></div>
-<p>The last column is the wedge. The holder of a reference must not profit from the answer.</p>
-<h2>Six questions, six tools</h2>
-<p>Slide 08, written out: each tool, the question it answers well, and what it does not see, Datum Line&#8217;s own gaps included. Use all of them; the last one did not exist.</p>
-<div class="tw"><table>
-<thead>
-<tr><th>Tool</th><th>The question it answers</th><th>Does not see</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>DNA fingerprint (STR)</strong></td><td>Is it the line the label says?</td><td>how the cells behave</td></tr>
-<tr><td><strong>vendor certificate</strong></td><td>Was it fine when it shipped?</td><td>anything after shipping</td></tr>
-<tr><td><strong>plate controls</strong></td><td>Did this plate work?</td><td>a whole lab drifting</td></tr>
-<tr><td><strong>in-house platforms</strong></td><td>Is my own data consistent?</td><td>lab differences; it removes them</td></tr>
-<tr><td><strong>data factories</strong></td><td>Where do I get cell data at scale?</td><td>other labs&#8217; &#8220;normal&#8221;</td></tr>
-<tr><td><strong>Datum Line</strong></td><td>Do my cells look &#8220;normal&#8221;, next to every other lab?</td><td>unstained images, not yet; identity and contamination from images, proposed and not yet measured</td></tr>
-</tbody>
-</table></div>
-<p>Phenomics platforms and batch correction remove lab differences deliberately, so biology can be compared across sites; that is correct for discovery and is exactly the coordinate the check needs to keep.</p>
-<h2>Collaborative landscape</h2>
-<p>Most of the board is a partner, not a rival: Datum Line is only valuable if the people who hold cells, images and methods feed the same reference. What each side gives and gets:</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Player</th>
-<th>Gives Datum Line</th>
-<th>Gets from Datum Line</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>JUMP Cell Painting Consortium and the Broad Imaging Platform</td>
-<td>the day-one reference: eleven labs' U2OS controls, CC0</td>
-<td>a QC use for the consortium's data; a cross-lab check the consortium set out to enable</td>
-<td>consortium finished; data public since Nov 2022 and in use [22]; no agreement</td>
-</tr>
-<tr>
-<td>Academic labs and cores</td>
-<td>control-well images of shared lines</td>
-<td>free membership: a check on every batch, and a baseline on day one for a new line</td>
-<td>first ask of the pitch</td>
-</tr>
-<tr>
-<td>Pharma and CRO screening groups</td>
-<td>transfer runs across sites</td>
-<td>a pass or flag before the screen, not four months into it</td>
-<td>first paying members</td>
-</tr>
-<tr>
-<td>Cell banks and vendors</td>
-<td>lot and passage metadata</td>
-<td>early warning when a lot drifts across labs; a neutral stamp to ship with a lot</td>
-<td>channel, later</td>
-</tr>
-<tr>
-<td>STR providers</td>
-<td>identity result</td>
-<td>a behaviour line beside identity on one report</td>
-<td>complement</td>
-</tr>
-<tr>
-<td>Instrument makers</td>
-<td>image formats, acquisition metadata</td>
-<td>a reason to keep brightfield control wells; training data from the red-teamed reference</td>
-<td>channel, later</td>
-</tr>
-<tr>
-<td>ML groups (batch correction, foundation models)</td>
-<td>methods</td>
-<td>a benchmark that grades methods on keeping the lab coordinate and catching planted failures</td>
-<td>collaborators wanted</td>
-</tr>
-</tbody>
-</table></div>
-<p>None of these are partners yet. The deck names coauthor institutions only ("Published with"), never as partners.</p>
+
+.d-land li{overflow-wrap:anywhere}
+.d-land .tw{overscroll-behavior-inline:contain}
+.d-land td,.d-land th{overflow-wrap:break-word}
+.d-land .tw table{font-variant-numeric:tabular-nums}
+@media screen and (max-width:520px){.d-land .tw table:has(th:nth-child(3)){min-width:530px}.d-land h2{line-height:1.2}}
+@media print{.d-land li{break-inside:avoid}.d-land .tw{overflow:visible}.d-land th{letter-spacing:.025em}.d-land tr{break-inside:avoid}.d-land thead{display:table-header-group}.d-land thead + tbody tr:first-child{break-before:avoid}}
+</style><style>
+    .docnav{display:flex;gap:.55em 1.65em;flex-wrap:wrap;margin:34px 0 0;padding:18px 0 0;border-top:1px solid var(--rule);font:13px/1.45 'IBM Plex Mono',monospace}
+    .docnav a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+    @media(prefers-color-scheme:light){:root{--grn:#0c7559}}
+    @media print{.docnav{display:none}:root{--grn:#0c7559}h1,h2,h3{break-after:avoid}p,li{orphans:3;widows:3}a{overflow-wrap:anywhere}}
+    </style></head><body><main class="d-land"><header class="mast"><div class="eyebrow"><span>Datum Line &nbsp; Competitive and collaborative landscape</span><span class="acc">Confidence with Controls</span></div>
+<h1>What would a sponsor <span class="grn">pay for?</span></h1>
+<p class="sub">Which checks matter when a screen changes labs?</p><div class="byline"><a class="back" href="./">&#8592; all documents</a> &nbsp; Kat Titterton &nbsp; San Francisco</div></header>
+<p class="lead" id="transfer-comparison">A partner lab sends another batch of cell images. The plates passed its checks. The scientist receiving them needs to decide whether to pool the batch with the last screen, review specific plates or hold the delivery.</p>
+<p>The first comparison is with the sponsor’s existing quality control (QC). Genedata Screener already compares new results with historical plate and sample metrics [12]. Genedata reports that Evotec uses real-time monitoring and alerts [48]. A sponsor with enough local history may already have what it needs.</p>
+<p>Datum Line would compare the partner’s solvent-only wells with prior deliveries and a matched group of outside labs. The buyer would receive a list of plates to review, the features that moved and the evidence for combining the screens. The test is whether those comparisons change the right decisions.</p>
+<p>See the <a href="whitepaper.html">scientific evidence</a> and the <a href="product-vision.html">proposed handoff report</a>.</p>
+<h2>What a team can use today</h2>
+<div class="tw"><table><thead><tr><th scope="col">Alternative</th><th scope="col">What it measures</th><th scope="col">Test at handoff</th></tr></thead><tbody><tr><td>Cell count [16]</td><td>Change in estimated cells per well</td><td>Does the image profile flag a problem that counts miss?</td></tr>
+<tr><td>Genedata Screener [12, 48]</td><td>Assay trends against prior runs</td><td>Does an outside reference improve on the sponsor’s existing alerts?</td></tr>
+<tr><td>Local control normalization</td><td>Differences from vehicle wells on this plate or in this batch</td><td>Does the comparison still work on a new instrument?</td></tr>
+<tr><td>Typical variation normalization (TVN) [49]</td><td>Variation learned from controls across batches</td><td>Does sharing controls outperform the same method on local history?</td></tr>
+<tr><td>MorphoHELM [46, 47]</td><td>How well image features recover biology as technical variation changes</td><td>Which representation holds up when the partner lab changes?</td></tr>
+<tr><td>Datum Line, proposed</td><td>Drift relative to local history and comparable outside labs</td><td>Does an independent review catch more confirmed problems at the same review budget?</td></tr>
+</tbody></table></div>
+
+<h2>Local history is a strong alternative</h2>
+<p><b>One review per lab.</b> In a retrospective comparison of 118 follow-up runs from 11 JUMP labs, cell count and vehicle-profile drift each picked the run with the lowest agreement to the first run’s drug responses in <b>5 of 11 labs</b>. The two rules chose the same run in seven labs. Excluding four runs with failed positive controls changed the result to six labs for profile drift and five for count. Low agreement warrants review. It does not prove the assay failed.</p>
+<p><b>A separate calibration test.</b> We asked how close each threshold came to flagging 5% of solvent-only wells. All methods scored the same 6,584 dimethyl sulfoxide (DMSO) wells per split. Only the source of the threshold varied. Lower error is better.</p>
+<div class="tw"><table><thead><tr><th scope="col">Where the threshold came from</th><th scope="col">Error (percentage points)</th></tr></thead><tbody><tr><td>First run at this lab</td><td>3.28</td></tr>
+<tr><td>Other labs’ first runs, matched for plate count</td><td>3.33</td></tr>
+<tr><td>Other labs’ first runs, all plates</td><td>1.25</td></tr>
+<tr><td>Earlier runs at this lab</td><td>1.24</td></tr>
+<tr><td>Local statistical model (F distribution)</td><td>1.15</td></tr>
+</tbody></table></div>
+
+<p class="note">Each split weights the 11 labs equally. We averaged absolute flag-rate errors across labs in each split and report the median across 100 splits. For matched samples we averaged absolute errors over 100 draws of outside plates per split. All methods shared two principal components fitted across labs. See the <a href="https://github.com/kat-titter/datum-line/blob/main/analysis/control-drift/triage.csv">review results</a> and <a href="https://github.com/kat-titter/datum-line/blob/main/analysis/control-drift/calibration.csv">calibration results</a>.</p>
+<p>The full outside pool improved calibration relative to one local run. <b>The advantage disappeared at equal plate counts.</b> Local history and a statistical model performed about as well as the large pool. This test measures how often vehicle wells trigger alerts. It cannot tell us whether a real drug effect survived correction.</p>
+<p>A useful next test would hold the number of plates and wells constant, vary the number of contributing labs and evaluate new sites with a frozen model. Score the same incoming batches with the sponsor’s existing rules, cell count, local history and the external reference. Keep the original drift measurement visible. Use blinded reference compounds and independent repeats to check whether the corrected data retain useful responses.</p>
+<h2>Who pays for the next delivery?</h2>
+<p>Ask the sponsor and its contract research organization (CRO) to record their usual decision before seeing a report. Give both approaches the same review budget. Have a reviewer who did not build the score adjudicate disputed runs and audit a random sample of unflagged deliveries.</p>
+<p>Count additional confirmed problems caught per 100 deliveries, unnecessary repeats, analyst hours and confirmed hits retained per 100 follow-ups. Agree on the minimum benefit before the first comparison. If the local workflow performs as well, the sponsor has little reason to subscribe.</p>
+<p>Recurring value would come from checking each new delivery against a documented reference, tracking changes in hardware and processing, and rerunning the same tests when a model changes. A paid second delivery tests whether the record is useful enough to keep.</p>
+<h2>Six questions at transfer</h2>
+<div class="tw"><table><thead><tr><th scope="col">Question</th><th scope="col">Evidence to request</th></tr></thead><tbody><tr><td>Is this the intended cell line?</td><td>Short tandem repeat (STR) profile and authentication record [1–4]</td></tr>
+<tr><td>Was contamination checked?</td><td>Test results, dates and the supplier’s lot certificate [1–3]</td></tr>
+<tr><td>Did the plate perform as expected?</td><td>Control separation, cell counts and the lab’s usual plate checks</td></tr>
+<tr><td>Did the baseline change?</td><td>DMSO profiles before correction, local history and an external comparison</td></tr>
+<tr><td>Did the biological response transfer?</td><td>Blinded, repeated drug responses across sites and plate layouts</td></tr>
+<tr><td>Can the data be pooled for this model?</td><td>A test on an unseen site with and without the delivery, using the same evaluation set</td></tr>
+</tbody></table></div>
+
+<h2>Potential collaborators</h2>
+<p>These are proposed roles. Listing an organization or using its public data does not imply a partnership.</p>
+<div class="tw"><table><thead><tr><th scope="col">Group</th><th scope="col">Contribution</th><th scope="col">Reason to participate</th></tr></thead><tbody><tr><td>JUMP and the Broad Imaging Platform</td><td>Public U2OS control data from 11 labs [13, 22]</td><td>An independent test of cross-site transfer</td></tr>
+<tr><td>Academic labs and imaging cores</td><td>Control images, acquisition settings and plate maps</td><td>An initial comparison for a new cell line or instrument</td></tr>
+<tr><td>Sponsors and CROs</td><td>Repeated deliveries and independently reviewed outcomes</td><td>Fewer unnecessary repeats and faster resolution of disputed batches</td></tr>
+<tr><td>Cell banks and STR providers</td><td>Lot, passage and authentication records</td><td>Evidence on how cell behaviour changes after release</td></tr>
+<tr><td>Instrument makers</td><td>Acquisition metadata and reference images</td><td>Comparison across instrument models and settings</td></tr>
+<tr><td>Model developers</td><td>Frozen encoders and analysis methods</td><td>A repeatable test on sites excluded from training</td></tr>
+</tbody></table></div>
+
 <h2>Identity and contamination testing</h2>
-<p>This is the closest existing habit, and it answers a different question. ATCC's human STR service fingerprints a line's DNA and compares it with a reference profile; it also sells PCR mycoplasma testing [1][2]. <a href="https://www.atcc.org/services/cell-authentication">ATCC services</a> · <a href="https://www.atcc.org/resources/technical-documents/cell-line-authentication-test-recommendations">STR method</a></p>
-<ul>
-<li><strong>What it proves:</strong> the cells are the line on the label, and they are clean.</li>
-<li><strong>What it can't see:</strong> two correctly identified, mycoplasma-free cultures of the same line that behave differently. ATCC's own guidance cites low- and high-passage LNCaP cells responding divergently to the same hormones, which is exactly the gap. <a href="https://www.atcc.org/resources/technical-documents/cell-line-authentication-test-recommendations">ATCC</a></li>
-<li><strong>Habit worth borrowing:</strong> ATCC tells labs to re-test on receipt, after ten passages, after banking and "when in doubt". Labs already accept a recurring check. <a href="https://www.atcc.org/blogs/2022/cell-authentication-protects-research">ATCC blog</a></li>
-<li><strong>Relationship to Datum:</strong> complement, not competitor. Identity first, behaviour second. Pitch Datum as the second line on the authentication record a lab already files.</li>
-<li><strong>Neutrality:</strong> ATCC distributes the cells it authenticates, which is fine for identity and a conflict for behaviour.</li>
-</ul>
-<h2>Live-cell and label-free imaging instruments</h2>
-<p>Instrument makers already sell label-free AI. Sartorius, the clearest example checked here, references the lab's own wells. Sartorius's Incucyte AI Cell Health module classifies live and dead cells from unlabelled images with a pretrained network. Its Advanced Label-Free Classification add-on trains a classifier on the plate's own live and dead control wells. The 2024B release added normalising to specific wells [5][6][7]. <a href="https://www.sartorius.com/en/products/live-cell-imaging-analysis/live-cell-analysis-software/incucyte-ai-cell-health-analysis-software-module">AI Cell Health</a> · <a href="https://www.sartorius.com/en/products/live-cell-imaging-analysis/live-cell-analysis-software/incucyte-advanced-label-free-classification-analysis-software">Label-free classification</a> · <a href="https://www.sartorius.com/en/products/live-cell-imaging-analysis/live-cell-analysis-software/incucyte-software-v2024b">v2024B</a></p>
-<ul>
-<li><strong>What they prove:</strong> what happened on this plate, relative to this plate.</li>
-<li><strong>What they can't see:</strong> board A1's bug. If the control wells drifted, the classifier learned the drift.</li>
-<li><strong>Threat:</strong> highest capability to copy the analytics. Lowest credibility as the holder, because the answer "your cells drifted" can land on their own instrument.</li>
-<li><strong>Relationship to Datum:</strong> channel partner. Brightfield and phase images from installed instruments are the cheapest possible input to the check. The long game is to be the reference every instrument vendor reads from.</li>
-</ul>
-<h2>Phenomics and AI drug discovery platforms</h2>
-<p>These companies have the most images and the best models, and they treat lab-to-lab variation as noise to remove. Recursion trains the Phenom models on its own microscopy and released OpenPhenom-S/16, trained on RxRx3 and JUMP. The model card tells users to batch-correct embeddings with TVN, fit on control images across batches, before the features work [8][9]. <a href="https://ir.recursion.com/news-releases/news-release-details/recursion-announces-release-openphenom-s16-google-clouds-model">Recursion release</a> · <a href="https://huggingface.co/recursionpharma/OpenPhenom">OpenPhenom model card</a></p>
-<p>Ardigen's phenAID compares client Cell Painting data with annotated reference profiles to predict activity and mechanism, and hosts a JUMP data explorer [10][11]. <a href="https://ardigen.com/phenotypic-profiling-ardigen-phenaid/">phenAID</a> · <a href="https://ardigen.com/phenotypic-profiling-ardigen-phenaid/jump-cp-consortium/">JUMP explorer</a></p>
-<ul>
-<li><strong>What they prove:</strong> what a compound does, after the lab signal is scrubbed out.</li>
-<li><strong>What they can't see:</strong> the scrubbed signal. Appendix A3 shows that centring a plate on its own controls drops lab identity from 99.9% to 24%; that is the coordinate the check needs.</li>
-<li><strong>Threat:</strong> Recursion could publish a reference. It would be tied to its own lines, conditions and incentives.</li>
-<li><strong>Relationship to Datum:</strong> members and data partners. Their models get better inputs when the plates feeding them are aligned across labs, read by API.</li>
-<li><strong>Adjacent, not listed as competitors:</strong> Axiom Bio builds liver-toxicity prediction on primary hepatocyte imaging. <a href="https://www.biopharmatrend.com/news/axiom-bio-seed-funding-ai-drug-toxicity-1219/">biopharmatrend</a> It is a drug-safety product, not a cell-state reference.</li>
-</ul>
-<h2>Open consortia, public data and batch-correction methods</h2>
-<p>The open world built the evidence and then, by design, threw away the product. JUMP brought ten pharma companies, six technology companies and two non-profits together to image U2OS cells under one protocol [13]. <a href="https://www.biorxiv.org/content/10.1101/2023.03.23.534023v1">JUMP</a> A published benchmark of batch correction on that data tested ten methods and found Harmony and Seurat RPCA best at removing batch effects [14]. <a href="https://www.nature.com/articles/s41467-024-50613-5">Arevalo 2024</a> In ML, WILDS includes cross-experiment cell imaging (RxRx1) among its distribution-shift benchmarks [15]. <a href="https://proceedings.mlr.press/v139/koh21a.html">WILDS</a></p>
-<ul>
-<li><strong>What they prove:</strong> the effect is real and large.</li>
-<li><strong>What they don't do:</strong> run a service, refresh a reference, or stand behind an answer for a specific lab.</li>
-<li><strong>Relationship to Datum:</strong> foundation and first allies. Build on JUMP, cite it, and offer the repository to the efforts that followed it: new plates checked against the map JUMP built.</li>
-</ul>
-<h2>Pooled data efforts are multiplying; none of these checks a lab against the field</h2>
-<p>Since JUMP finished [22], cell imaging consortia, cross-company model networks and open data projects have multiplied. Each answers a real question. None of the pages read for this table, on 6 Dec 2026, describes an ongoing check of one lab&#8217;s control cells against other labs, or a measure of which data fit a given model.</p>
-<div class="tw"><table>
-<thead>
-<tr><th>Effort</th><th>The question it answers</th><th>Does not cover</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>OASIS: HESI and the Broad, since July 2023 [23][24]</strong></td><td>Can Cell Painting, transcriptomics and proteomics together predict liver safety? About 1,500 shared compounds, sold pre-plated.</td><td>a check on one lab&#8217;s own batches; it is a study with a fixed compound list</td></tr>
-<tr><td><strong>VISTA: the Broad and Toronto, with Ono and GSK [25]</strong></td><td>Which approved drugs correct the cell phenotypes of rare-disease variants, tested in pooled image screens?</td><td>other labs&#8217; controls; its images come from one platform</td></tr>
-<tr><td><strong>EU-OPENSCREEN Cell Painting, four sites [26]</strong></td><td>What do known bioactive compounds do to two common cell lines, imaged at four sites under one optimised protocol? Over 100,000 compounds were planned for 2025.</td><td>labs outside its sites, and an ongoing check after the dataset is published</td></tr>
-<tr><td><strong>Apheris networks [27][28][29][30]</strong></td><td>Can companies train one better model on data none of them can share? Structure (nine pharma companies; five fine-tuned OpenFold3 with only model parameters leaving each), ADMET (from Feb 2026) and antibody developability (with Ginkgo Datapoints, members named Sep 2026); a virtual-cell network is listed.</td><td>no stated check that members&#8217; assays agree before training; the antibody consortium makes all of its data with one provider, to one set of protocols</td></tr>
-<tr><td><strong>Lilly TuneLab [31]</strong></td><td>Can a biotech use models trained on Lilly&#8217;s drug disposition and safety data without exposing its own? Partners contribute training data in return.</td><td>cell images; no stated check of how a partner&#8217;s data compare with Lilly&#8217;s</td></tr>
-<tr><td><strong>OpenADMET [32]</strong></td><td>Can open data, open models and blind challenges make ADMET prediction hold up in live projects? $15M from the OpenAI Foundation, Sep 2026, after an ARPA-H start.</td><td>cell images, or drift between the labs that use the models</td></tr>
-<tr><td><strong>Polaris [33]</strong></td><td>Is this dataset clean and this benchmark sound? It certifies datasets against curation checks, reviewed in the open.</td><td>whether two labs&#8217; data agree; it checks a dataset, not the labs behind it</td></tr>
-<tr><td><strong>LIGAND-AI: IHI, led by Pfizer and the SGC, Jan 2026 [34]</strong></td><td>Which small molecules bind which human proteins? Over 2,000 proteins screened, over 2 trillion open datapoints, 18 partners, more than &#8364;60M over five years.</td><td>cells or images; it measures binding</td></tr>
-</tbody>
-</table></div>
-<ul>
-<li><strong>What they prove:</strong> companies will pool, under rules that keep raw data at home.</li>
-<li><strong>What they don&#8217;t do:</strong> say whether a lab&#8217;s control cells sit where everyone else&#8217;s do, or which data fit a given model.</li>
-<li><strong>Relationship to Datum:</strong> complements. A pooled model is only as good as the agreement between the labs feeding it. Datum Line&#8217;s proposed in-house mode keeps the same rule: only control-well summaries leave a company; the raw images stay.</li>
-</ul>
-<h2>Models that read cells, labs that run themselves; none describes a check against other labs</h2>
-<p>Two public efforts on virtual cells and three kinds of newcomer now sit around cell data: models that read unstained cells, labs that run themselves, and models that work beside scientists. Each answers a real question. None of the pages read for this table, on 14 Dec 2026, describes a check of one lab&#8217;s control cells against other labs.</p>
-<div class="tw"><table>
-<thead>
-<tr><th>Effort</th><th>The question it answers</th><th>Does not cover</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>Biohub&#8217;s Virtual Biology Initiative, with DOE, NIH, Google DeepMind, Isomorphic Labs and Meta [35]</strong></td><td>Can open data, built at national scale, train models that predict and treat disease? $1.8B in funding, data and computing, announced 7 Oct 2026; the technology it funds includes microscopy that images millions to billions of cells in living tissue.</td><td>a stated check that cells from different labs agree; the release names shared standards and identifiers for the data</td></tr>
-<tr><td><strong>Arc Institute&#8217;s Virtual Cell Challenge [36]</strong></td><td>Can a model predict a gene knockdown&#8217;s effect in cell lines it has never seen perturbed? Six cell lines and no training set in 2026; over 1,200 teams submitted in the first round.</td><td>images, or the labs behind the data; every measurement is the institute&#8217;s own</td></tr>
-<tr><td><strong>CellVoyant FateView [37]</strong></td><td>From one white-light image, which markers do these cells carry and how will they differentiate? An online tool for developers of cell-based therapies, launched Jan 2026.</td><td>what a forecast is compared against; the page read describes no reference data</td></tr>
-<tr><td><strong>Stately Bio [38]</strong></td><td>Which cells in a living culture are which, read without labels, for its own stem-cell therapies? A $12M seed, May 2025.</td><td>a reference shared between labs; the release compares against flow cytometry and immunofluorescence</td></tr>
-<tr><td><strong>Precigenetics [39]</strong></td><td>What is a living cell&#8217;s chemistry doing over time, read without fluorescent labels? A full spectrum at every pixel; toxicity screens come first.</td><td>other labs or instruments; it reads cells on a room-scale optical system of its own</td></tr>
-<tr><td><strong>Automated labs: Lila Sciences, Medra [40][41]</strong></td><td>Can a lab run experiments end to end with few or no hands at the bench? Lila had raised $550M by Oct 2025 and plans to sell access to its models and automated labs; Medra raised a $52M Series A in Dec 2025.</td><td>whether its cells look like anyone else&#8217;s; neither page read describes a check against other labs</td></tr>
-<tr><td><strong>Models that work in the lab: GPT-Rosalind, Claude Science [42][43]</strong></td><td>Can a model plan, troubleshoot and analyse real lab work? OpenAI reports 63.2% for GPT-Rosalind on LabWorkBench, a test of real wet-lab protocols, against 55.8% for GPT-5.5; Claude Science connects a lab&#8217;s own models, datasets and pipelines.</td><td>the cells themselves: a model reads the data it is handed, and neither page read mentions microscope images</td></tr>
-</tbody>
-</table></div>
-<ul>
-<li><strong>What they prove:</strong> images of living cells are multiplying, and more of the bench is run by machines.</li>
-<li><strong>What they don&#8217;t do:</strong> say whether one lab&#8217;s cells sit where another&#8217;s do.</li>
-<li><strong>Relationship to Datum:</strong> complements. A model trained on one company&#8217;s cells is safe only on cells like them: on public data a classifier names the lab behind a DMSO well 99.9% of the time, against 9.1% by chance, so every lab is its own distribution. A lab with nobody at the bench still has to ask whether its cells look normal. Proposed: the map answers both from control wells, as a range check for any image model and as a call a pipeline makes on every run.</li>
-</ul>
-<h2>Standards bodies and reference materials</h2>
-<p>The standards world already made identity a norm, and it did so with a neutral partner. ATCC developed its mouse STR profiling with NIST and tested it across ten independent labs [4]. <a href="https://www.atcc.org/about-us/what-we-do/standards">ATCC standards</a> The US cost of irreproducible preclinical work was estimated at about US$28B a year, with reagents and reference materials, including misidentified lines, the largest category [17]. <a href="https://journals.plos.org/plosbiology/article?id=10.1371%2Fjournal.pbio.1002165">PLoS Biology</a> · <a href="https://www.sciencenews.org/article/irreproducible-life-sciences-research-us-costs-28-billion">Science News</a></p>
-<ul>
-<li><strong>Relationship to Datum:</strong> the path to a behavioural standard runs through the same kind of body. Plan for a standards partner, not a standards fight.</li>
-<li><strong>The rules are moving toward cells:</strong> the FDA&#8217;s direct final rule replacing &#8220;animal&#8221; with &#8220;nonclinical&#8221; in its drug and biologic regulations, so that methods using no animals are covered, is set to take effect on 4 Feb 2027 and adds no new requirement [44]; NIH&#8217;s Standardized Organoid Modeling Center aims to cut variability between labs, because most organoid models are made by trial and error and are hard to reproduce across labs [45]. An assay that stands in for an animal study has to give one answer in two labs.</li>
-<li><strong>Open question:</strong> whether a phenotypic reference material, a physical control line run by every lab, belongs in the product.</li>
-</ul>
-<h2>Why neutrality is the moat, and who moves next</h2>
-<p>The model is not the moat; the reference is, and only a neutral party can hold it. <a href="https://www.nature.com/articles/s41467-026-68725-5">Seal et al. (Nature Communications, 2026)</a> show that simple cell counts match rich profiles on many standard tasks, so feature extraction will commoditise [16]. A reference compounds instead: each lab that joins makes every other lab's estimate tighter.</p>
-<div class="loop"><div class="stage" style="border-color:var(--acc)"><span class="fn">1</span><b style="font-weight:500;font-size:15px">Lab joins<br>sends control images</b></div><div class="arr">&#8594;</div><div class="stage" style="border-color:var(--ink)"><span class="fn">2</span><b style="font-weight:500;font-size:15px">Reference covers<br>more conditions</b></div><div class="arr">&#8594;</div><div class="stage" style="border-color:var(--ink)"><span class="fn">3</span><b style="font-weight:500;font-size:15px">The check is<br>more precise</b></div><div class="arr">&#8594;</div><div class="stage" style="border-color:var(--ink)"><span class="fn">4</span><b style="font-weight:500;font-size:15px">Journals, CROs, sponsors<br>start asking for it</b></div></div><div class="loopback">&#8634; back to 1: every lab that joins tightens the reference for the others</div>
-<p>The loop only turns if nobody fears the holder. That rules out anyone who sells cells, media, instruments or drug programs.</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Who could move</th>
-<th>Likely move</th>
-<th>Datum's answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Sartorius or another instrument vendor</td>
-<td>in-instrument "field comparison"</td>
-<td>limited to its own installed base; can't certify its own drift</td>
-</tr>
-<tr>
-<td>Recursion</td>
-<td>publish a reference from RxRx data</td>
-<td>its lines and conditions; a drug company grading everyone else</td>
-</tr>
-<tr>
-<td>ATCC</td>
-<td>add phenotype to authentication</td>
-<td>sells the cells; natural partner for identity plus behaviour</td>
-</tr>
-<tr>
-<td>OASIS, VISTA or the Broad</td>
-<td>publish reference profiles from a study</td>
-<td>welcome: a study&#8217;s profiles are not a refreshed check on every lab&#8217;s batches; build on them</td>
-</tr>
-<tr>
-<td>A cross-company model network, or a data factory</td>
-<td>add quality control inside its network, or make all data at one site</td>
-<td>a check inside one network or one site; it cannot place the labs outside it, and the field-wide map stays neutral and open</td>
-</tr>
-<tr>
-<td>A national open data effort, such as the Virtual Biology Initiative [35]</td>
-<td>add a cross-lab check to its own data commons</td>
-<td>welcome: the check then exists, held by a neutral party, which is the aim. Offer the method and the public evidence, and build on its standards; a separate organization is needed only for what the commons leaves out, such as an outside lab&#8217;s next batch</td>
-</tr>
-</tbody>
-</table></div>
-<p>Short-term loss that buys a structural win: give the reference's summary statistics away to the open community, and sell membership: the check on every batch and the aligned images.</p>
-<h2>The market, bottom up</h2>
-<p>No public count exists of organisations running high-content imaging on cell lines, so the model below starts from assumptions and says so. What the public record gives: the high-content screening market is reported at about US$1.8B in 2025 by one analyst and US$3.4B in 2024 by another, with instruments the largest segment [L1, L2]; the JUMP consortium that produced the public map was ten pharmaceutical companies, the Broad Institute and Ksilink, with six supporting technology companies [L3]; and a 2024 systematic review traces a decade of Cell Painting adoption across academia and industry without a count of sites [L4]. At a few hundred thousand dollars per system and a five-to-seven-year life, the instrument revenue alone implies an installed base in the thousands of systems. The first row below is therefore conservative: it counts organisations that screen continuously on cell lines, not every core that owns an instrument. Labs come in two kinds: some run a few lines deep (a primary line and a co-culture, say), some run panels of hundreds to thousands of genotypes wide. A price per line fits the first; a site licence fits the second; both are rows. Cores and academic labs are free in this model; they are the map, not the revenue.</p>
-<div class="tw"><table><thead><tr><th>Assumption</th><th>Low</th><th>Base</th><th>High</th></tr></thead><tbody><tr><td>organisations screening a few lines deep</td><td>200</td><td>400</td><td>800</td></tr><tr><td>lines each runs per quarter</td><td>2</td><td>4</td><td>8</td></tr><tr><td>price per line per quarter, $k</td><td>5</td><td>10</td><td>15</td></tr><tr><td>organisations screening panels of hundreds to thousands of lines</td><td>10</td><td>25</td><td>50</td></tr><tr><td>site licence per year, $k</td><td>50</td><td>150</td><td>300</td></tr><tr><td>companies buying cell data they did not make</td><td>50</td><td>150</td><td>300</td></tr><tr><td>purchased datasets each places on the map per year</td><td>2</td><td>4</td><td>8</td></tr><tr><td>price per dataset membership, $k</td><td>10</td><td>25</td><td>50</td></tr><tr><td>benchmark partners</td><td>4</td><td>10</td><td>20</td></tr><tr><td>membership per partner per year, $k</td><td>50</td><td>100</td><td>200</td></tr><tr><th>Per-line checks and site licences, per year</th><th>$8.5M</th><th>$67.8M</th><th>$399M</th></tr><tr><th>Dataset memberships on purchased data, per year</th><th>$1M</th><th>$15M</th><th>$120M</th></tr><tr><th>Benchmark membership, per year</th><th>$200k</th><th>$1M</th><th>$4M</th></tr><tr><th>Serviceable, per year, at full adoption</th><th>$9.7M</th><th>$83.8M</th><th>$523M</th></tr></tbody></table></div>
-<p>A tenth of the base case is about $8.4M a year, the five-year bar. The anchor on the value side is one screen run on cells that had moved: about US$2.6M of work to redo. Prices are the proposal in the business model section; the two rows that matter most, organisations and lines per organisation, are replaced by counts from the first three partner labs and from the instrument installed base as soon as either exists. The same table is board A22 in the deck.</p>
+<p>ATCC compares a human cell line’s STR fingerprint with a reference and offers mycoplasma testing [1–3]. Two cultures can match the same fingerprint and respond differently after passaging. ATCC describes such a difference in LNCaP cells. A drift alert would complement those tests. It cannot authenticate a line or diagnose contamination.</p>
+<p><a href="https://www.atcc.org/services/cell-authentication">ATCC services</a> &nbsp; <a href="https://www.atcc.org/resources/technical-documents/cell-line-authentication-test-recommendations">STR method</a> &nbsp; <a href="https://www.atcc.org/blogs/2022/cell-authentication-protects-research">ATCC blog</a></p>
+<h2>Live-cell and label-free instruments</h2>
+<p>Sartorius offers a pretrained live/dead classifier and an option to train on a plate’s own control wells [5–7]. The relevant test is whether a change in instrument or acquisition settings alters a sponsor’s decision about the same sample. Existing brightfield images may support that check after independent validation.</p>
+<p><a href="https://www.sartorius.com/en/products/live-cell-imaging-analysis/live-cell-analysis-software/incucyte-advanced-label-free-classification-analysis-software">Sartorius Incucyte</a> &nbsp; <a href="https://www.sartorius.com/en/products/live-cell-imaging-analysis/live-cell-analysis-software/incucyte-ai-cell-health-analysis-software-module">AI Cell Health</a> &nbsp; <a href="https://www.sartorius.com/en/products/live-cell-imaging-analysis/live-cell-analysis-software/incucyte-advanced-label-free-classification-analysis-software">Label-free classification</a> &nbsp; <a href="https://www.sartorius.com/en/products/live-cell-imaging-analysis/live-cell-analysis-software/incucyte-software-v2024b">v2024B</a></p>
+<h2>Phenomics platforms and batch correction</h2>
+<p><a href="https://www.rxrx.ai/phenom">Recursion</a> released OpenPhenom-S/16 [8, 9]. A published RxRx3 comparison uses controls to estimate the axes, scale and covariance of batch variation [49]. This gives a team a practical baseline for testing the incremental value of an external reference. <a href="https://ardigen.com/phenotypic-profiling-ardigen-phenaid/">Ardigen phenAID</a> compares image profiles with annotated compounds to help interpret a response [10, 11].</p>
+<p><a href="https://ir.recursion.com/news-releases/news-release-details/recursion-announces-release-openphenom-s16-google-clouds-model">Recursion release</a> &nbsp; <a href="https://huggingface.co/recursionpharma/OpenPhenom">OpenPhenom model card</a> &nbsp; <a href="https://ardigen.com/phenotypic-profiling-ardigen-phenaid/jump-cp-consortium/">JUMP explorer</a></p>
+<h2>Open data and independent benchmarks</h2>
+<p><a href="https://www.biorxiv.org/content/10.1101/2023.03.23.534023v1">JUMP</a> enables comparisons of U2OS images from different sites [13]. In a ten-method <a href="https://www.nature.com/articles/s41467-024-50613-5">batch correction study</a>, Harmony and Seurat RPCA consistently ranked among the top three across five scenarios [14]. <a href="https://proceedings.mlr.press/v139/koh21a.html">WILDS</a> includes a test across microscopy experiments [15].</p>
+<p><a href="https://arxiv.org/abs/2605.15383">MorphoHELM</a> evaluates replicate retrieval and biological enrichment as batch effects change [46, 47]. Its main normalization uses all wells for the first plate-level scaling step. A service that sees only DMSO at a new lab should report a separate result for that restriction.</p>
+<p><a href="https://www.nature.com/articles/s41467-026-68725-5">Seal et al. (Nature Communications, 2026)</a> showed why a count-only comparison matters. Changes in cell number predict many benchmark labels. Rich image profiles did better on a selected set of 24 protein-target assays [16]. The endpoint determines which features earn their cost.</p>
+<h2>Consortia and pooled data</h2>
+<p>These programs offer different ways to test transfer. The last column lists a question for a sponsor evaluating a new data source.</p>
+<div class="tw"><table><thead><tr><th scope="col">Effort</th><th scope="col">Public work</th><th scope="col">Question for the sponsor</th></tr></thead><tbody><tr><td>OASIS [23, 24]</td><td>HESI and the Broad combine imaging, transcriptomics and proteomics for liver safety across about 1,500 shared compounds.</td><td>Which effects reproduce in an independent lab?</td></tr>
+<tr><td>VISTA [25]</td><td>The Broad and Toronto use pooled imaging to look for drugs that reverse rare-disease phenotypes.</td><td>Does a signal survive a change of imaging platform?</td></tr>
+<tr><td>EU-OPENSCREEN [26]</td><td>Four sites profiled 2,464 compounds in HepG2. One also profiled U2OS.</td><td>Does a reference from three sites improve the result at the fourth?</td></tr>
+<tr><td>Apheris [27–30]</td><td>Networks support collaborative modelling in structural biology, drug disposition and antibody development while keeping data local.</td><td>Which checks can run at each site before training?</td></tr>
+<tr><td>Lilly TuneLab [31]</td><td>Partners can apply models trained on Lilly data to their own drug discovery projects.</td><td>Does a new partner’s data improve predictions?</td></tr>
+<tr><td>OpenADMET [32]</td><td>Open data and blinded challenges test predictions of drug disposition and toxicity.</td><td>Can a similar blinded test measure the value of new images?</td></tr>
+<tr><td>Polaris [33]</td><td>Public curation checks support dataset and benchmark certification.</td><td>Which records document how the originating assay performed?</td></tr>
+<tr><td>LIGAND-AI [34]</td><td>A multi-partner project plans large-scale protein binding measurements.</td><td>Can those measurements independently verify an imaging result?</td></tr>
+</tbody></table></div>
+<h2>Cell models, imaging and automated labs</h2><div class="tw"><table><thead><tr><th scope="col">Effort</th><th scope="col">Public work</th><th scope="col">Relevant comparison</th></tr></thead><tbody><tr><td>Virtual Biology Initiative [35]</td><td>Biohub and collaborators announced $1.8B in funding, data and computing for foundational biology data.</td><td>Shared identifiers and standards for comparing sites</td></tr>
+<tr><td>Arc Institute [36]</td><td>The Virtual Cell Challenge tests perturbation predictions in unseen cell contexts.</td><td>Transfer to a cell context absent from training</td></tr>
+<tr><td>CellVoyant, Stately Bio, Precigenetics [37–39]</td><td>These teams use live-cell measurements for differentiation, cell identification or chemical profiling.</td><td>Performance on a new instrument at another site</td></tr>
+<tr><td>Lila Sciences and Medra [40, 41]</td><td>Automated labs integrate experimental execution and analysis.</td><td>The number of unnecessary stops for each genuine issue detected</td></tr>
+<tr><td>GPT-Rosalind and Claude Science [42, 43]</td><td>Software supports scientific analysis and laboratory workflows.</td><td>Whether a model can trace a decision back to the underlying wells</td></tr>
+</tbody></table></div>
+
+<h2>Standards and reference materials</h2>
+<p>ATCC and NIST tested mouse STR profiling across ten labs [4]. A behavioural reference would need its own inter-lab validation. One open question is whether the same physical material must travel between labs to separate changes in cells from changes in measurement.</p>
+<p>A 2015 study estimated US losses from irreproducible preclinical research at $28B per year [17]. That estimate spans many causes. It cannot establish a budget for imaging QC. The FDA’s 2026 terminology rule [44] and NIH’s organoid standardization work [45] provide context for comparing cell models. Neither establishes demand for this service.</p>
+<p><a href="https://www.atcc.org/about-us/what-we-do/standards">ATCC standards</a> &nbsp; <a href="https://journals.plos.org/plosbiology/article?id=10.1371%2Fjournal.pbio.1002165">PLoS Biology</a> &nbsp; <a href="https://www.sciencenews.org/article/irreproducible-life-sciences-research-us-costs-28-billion">Science News</a></p>
+<h2>Who else could offer the comparison?</h2>
+<p>Independent evaluation depends on who sets the threshold, who sees the outcomes and who benefits from a pass. A nonprofit could publish the scoring rules, freeze the reference for each comparison and charge the same fee regardless of the result. Other providers could adopt the same safeguards.</p>
+<div class="tw"><table><thead><tr><th scope="col">Potential provider</th><th scope="col">What it could offer</th><th scope="col">What a buyer should verify</th></tr></thead><tbody><tr><td>Instrument vendor</td><td>Monitoring across installations</td><td>Coverage of other vendors’ instruments</td></tr>
+<tr><td>Recursion or another imaging platform</td><td>A reference from existing profiles</td><td>How closely those cell lines and conditions match the new lab</td></tr>
+<tr><td>ATCC or another cell bank</td><td>A phenotype record alongside identity</td><td>Follow-up after the cells leave the bank</td></tr>
+<tr><td>Broad, OASIS or VISTA</td><td>A public reference and test panel</td><td>Update frequency and coverage beyond the study</td></tr>
+<tr><td>Industry network or national initiative [35]</td><td>Shared benchmarks and independent review</td><td>Whether outside labs can participate and results can be audited</td></tr>
+</tbody></table></div>
+
+<p>If an existing network can run the same test and support outside labs, contributing the method there may cost less than operating another service.</p>
+<h2>Market scenarios</h2>
+<p>The table models full adoption by assumed groups of buyers. Published estimates of the broader screening market range from $1.8B in 2025 to $3.4B in 2024 [L1, L2]. They include instruments. Neither those estimates nor the consortium and adoption studies [L3, L4] tell us how many sponsors would buy a handoff review.</p>
+<p>The scenarios charge teams screening a few lines by cell line and quarter. Large panels use an annual site licence. Separate rows model purchased datasets and benchmark participation. Academic contributors pay no fee in this model.</p>
+<div class="tw"><table><thead><tr><th>Assumption</th><th>Low</th><th>Base</th><th>High</th></tr></thead><tbody><tr><td>organisations screening a few lines deep</td><td>200</td><td>400</td><td>800</td></tr><tr><td>lines each runs per quarter</td><td>2</td><td>4</td><td>8</td></tr><tr><td>price per line per quarter, $k</td><td>5</td><td>10</td><td>15</td></tr><tr><td>organisations screening panels of hundreds to thousands of lines</td><td>10</td><td>25</td><td>50</td></tr><tr><td>site licence per year, $k</td><td>50</td><td>150</td><td>300</td></tr><tr><td>companies buying cell data they did not make</td><td>50</td><td>150</td><td>300</td></tr><tr><td>purchased datasets each places on the map per year</td><td>2</td><td>4</td><td>8</td></tr><tr><td>price per dataset membership, $k</td><td>10</td><td>25</td><td>50</td></tr><tr><td>benchmark partners</td><td>4</td><td>10</td><td>20</td></tr><tr><td>membership per partner per year, $k</td><td>50</td><td>100</td><td>200</td></tr><tr><th>Per-line checks and site licences, per year</th><th>$8.5M</th><th>$67.8M</th><th>$399M</th></tr><tr><th>Dataset memberships on purchased data, per year</th><th>$1M</th><th>$15M</th><th>$120M</th></tr><tr><th>Benchmark membership, per year</th><th>$200k</th><th>$1M</th><th>$4M</th></tr><tr><th>Annual total if all assumed buyers subscribe</th><th>$9.7M</th><th>$83.8M</th><th>$523M</th></tr></tbody></table></div>
+<p>At 10% adoption, the base scenario yields about $8.4M a year. The estimate assumes no double-counting across contracts. The illustrative $2.6M cost of repeating a screen assumes the whole screen must be rerun. Actual savings depend on how many plates the review changes. Test both the price and the number of eligible handoffs against actual purchasing decisions.</p>
 <h2>What the plan costs</h2>
-<p>Eighteen months, planned line by line and asked at 2&#215;, on the rule that most things take two to three times the time and money they should. Planned $0.9M; asked about $1.8M. No lab of our own: partner labs image the controls they already take, and the benchmark runs where the cells already are or at a CRO. The benchmark playground is inside the plan as milestone three, not a later ask. Board A21 in the deck carries the same lines.</p>
-<div class="tw"><table><thead><tr><th>Line</th><th>What</th><th>Planned</th></tr></thead><tbody><tr><td>executive director, to run it</td><td>18 months</td><td>$180k</td></tr><tr><td>scientific lead</td><td>18 months</td><td>$180k</td></tr><tr><td>ML engineer</td><td>from month 7</td><td>$160k</td></tr><tr><td>payroll overhead</td><td>20% of salaries</td><td>$104k</td></tr><tr><td>benchmark playground</td><td>~60 plates &#183; planted faults</td><td>$120k</td></tr><tr><td>partner-lab bench time</td><td>3 labs &#183; controls they already image &#183; reagent top-ups &#183; shipping</td><td>$30k</td></tr><tr><td>compute and storage</td><td>images &#183; models &#183; hosting &#183; API</td><td>$45k</td></tr><tr><td>legal, IP, insurance, accounting</td><td>incorporation to first contract</td><td>$45k</td></tr><tr><td>travel and partner visits</td><td>2 benchmark partners &#183; 3 labs</td><td>$20k</td></tr><tr><th>As planned</th><th></th><th>$0.88M</th></tr><tr><th>Asked, at 2&#215;</th><th></th><th>$1.77M</th></tr></tbody></table></div>
+<p>The proposed 18-month plan budgets about $0.88M. Doubling that estimate for contingencies gives a funding request of about $1.77M. The plan assumes access to partner labs or a CRO. The benchmark is included in the budget.</p>
+<div class="tw"><table><thead><tr><th>Line</th><th>What</th><th>Planned</th></tr></thead><tbody><tr><td>executive director, to run it</td><td>18 months</td><td>$180k</td></tr><tr><td>scientific lead</td><td>18 months</td><td>$180k</td></tr><tr><td>ML engineer</td><td>from month 7</td><td>$160k</td></tr><tr><td>payroll overhead</td><td>20% of salaries</td><td>$104k</td></tr><tr><td>benchmark playground</td><td>~60 plates &nbsp; planted faults</td><td>$120k</td></tr><tr><td>partner-lab bench time</td><td>3 labs &nbsp; controls they already image &nbsp; reagent top-ups &nbsp; shipping</td><td>$30k</td></tr><tr><td>compute and storage</td><td>images &nbsp; models &nbsp; hosting &nbsp; API</td><td>$45k</td></tr><tr><td>legal, IP, insurance, accounting</td><td>incorporation to first contract</td><td>$45k</td></tr><tr><td>travel and partner visits</td><td>2 benchmark partners &nbsp; 3 labs</td><td>$20k</td></tr><tr><th>As planned</th><th></th><th>$0.88M</th></tr><tr><th>Asked, at 2&#215;</th><th></th><th>$1.77M</th></tr></tbody></table></div>
 <h2>Partner labs</h2>
-<p>No partner lab is named until an agreement is public. U2OS is the on-ramp to the public map; a lab on any other line starts that line's map from its first batch, and it becomes a cross-lab map when a second lab on the same line joins.</p>
-<h2>Risks and answers</h2>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Risk</th>
-<th>Why it's real</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cold start: no reference without labs, no labs without a reference</td>
-<td>network products stall at zero</td>
-<td>seed from JUMP's public controls; first members work on lines JUMP already covers (U2OS)</td>
-</tr>
-<tr>
-<td>The signal is the instrument, not the cells</td>
-<td>partly: every feature family names the lab, but labs on one microscope model are still told apart (99.99%)</td>
-<td>the same line run on many instruments is precisely the design that separates them; make it experiment one</td>
-</tr>
-<tr>
-<td>Label-free doesn't carry the signal</td>
-<td>all evidence so far is fluorescence</td>
-<td>test brightfield on plates that already carry both; say it's a bet until then</td>
-</tr>
-<tr>
-<td>Shelf life is thin</td>
-<td>one lab, 219 plates, and drift still rising at four months</td>
-<td>re-measure at every partner; the refresh interval becomes a published number</td>
-</tr>
-<tr>
-<td>Labs won't share</td>
-<td>data fear</td>
-<td>only DMSO control images are shared; no compounds, no results; or, proposed, the check runs in-house and only control-well summaries leave</td>
-</tr>
-<tr>
-<td>A big vendor copies it</td>
-<td>they have images and distribution</td>
-<td>they can't be neutral about their own drift; partner as a data channel instead</td>
-</tr>
-<tr>
-<td>A neutral, funded effort adds the check itself</td>
-<td>$1.8B is committed to open foundational data for AI models, with shared standards and common identifiers [35]; its release describes no cross-lab check, and it could add one</td>
-<td>then the field has its check, which is the aim: offer the method and the evidence, and build on its standards. The first tests run on public data before any money is raised, so they are useful either way</td>
-</tr>
-<tr>
-<td>Nobody pays until someone requires it</td>
-<td>QC is a cost centre</td>
-<td>sell first where results must transfer: CROs, multi-site programs, tech transfer</td>
-</tr>
-</tbody>
-</table></div>
+<p>U2OS has an existing public reference. A lab starting with another cell line can track its own history first. External comparison needs another lab using comparable conditions and enough independent observations to estimate uncertainty.</p>
+<h2>Risks and decisions</h2>
+<div class="tw"><table><thead><tr><th scope="col">Risk</th><th scope="col">How to test it</th></tr></thead><tbody><tr><td>Too little history</td><td>Start with an assay already represented in public data. Report insufficient coverage where appropriate.</td></tr>
+<tr><td>Instrument changes look like biological drift</td><td>Compare matched samples across instruments. Test biological responses independently.</td></tr>
+<tr><td>Brightfield images lose important information</td><td>Compare paired brightfield and fluorescent images on the same held-out batches.</td></tr>
+<tr><td>An old reference becomes misleading</td><td>Test by acquisition date and report when the reference was last validated.</td></tr>
+<tr><td>Partners cannot share images</td><td>Run the comparison locally and exchange only approved control summaries.</td></tr>
+<tr><td>An existing provider offers the same service</td><td>Compare costs and outcomes on the same incoming batches. Use the existing service if it performs as well.</td></tr>
+<tr><td>The buyer does not renew</td><td>Record decisions, repeats avoided and time spent. A second purchase tests the value of continuing.</td></tr>
+</tbody></table></div>
 <h2>Sources</h2>
-<p>Sources 1 to 17 were checked through web search on 22 Sept 2026; sources 22 to 34 were read on their own pages on 6 Dec 2026, and sources 35 to 45 on 14 Dec 2026. Vendor claims are the vendors' own pages.</p>
+<p>Vendor pages describe advertised features. Case studies describe individual deployments. The comparisons and pricing scenarios above are proposals for evaluation.</p>
 <ol>
 <li><a href="https://www.atcc.org/services/cell-authentication">ATCC cell authentication services</a></li>
 <li><a href="https://www.atcc.org/resources/technical-documents/cell-line-authentication-test-recommendations">ATCC cell line authentication test recommendations</a></li>
@@ -398,7 +209,7 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 <li><a href="https://huggingface.co/recursionpharma/OpenPhenom">OpenPhenom model card</a></li>
 <li><a href="https://ardigen.com/phenotypic-profiling-ardigen-phenaid/">Ardigen phenAID</a></li>
 <li><a href="https://ardigen.com/phenotypic-profiling-ardigen-phenaid/jump-cp-consortium/">Ardigen JUMP-CP explorer</a></li>
-<li><a href="https://www.biopharmatrend.com/news/axiom-bio-seed-funding-ai-drug-toxicity-1219/">Axiom Bio launch coverage</a></li>
+<li>Genedata Screener. <a href="https://www.genedata.com/screener/assay-data-management">Assay Performance Monitoring</a>. Historical session, plate and sample metrics.</li>
 <li><a href="https://www.biorxiv.org/content/10.1101/2023.03.23.534023v1">Chandrasekaran et al. 2023, JUMP dataset</a></li>
 <li><a href="https://www.nature.com/articles/s41467-024-50613-5">Arevalo et al. 2024, batch correction</a></li>
 <li><a href="https://proceedings.mlr.press/v139/koh21a.html">Koh et al. 2021, WILDS</a></li>
@@ -432,4 +243,8 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 <li>Anthropic: Claude Science, an AI workbench for scientists, is now available, 30 Jun 2026, edited 3 Dec 2026. <a href="https://anthropic.com/news/claude-science-ai-workbench">anthropic.com</a></li>
 <li>U.S. Food and Drug Administration: Nonclinical testing terminology, direct final rule. Federal Register 91 FR 59988, 22 Sep 2026. <a href="https://www.federalregister.gov/documents/2026/09/22/2026-19350/nonclinical-testing-terminology">federalregister.gov</a></li>
 <li>National Institutes of Health: NIH Standardized Organoid Modeling (SOM) Center. <a href="https://www.nih.gov/som">nih.gov/som</a></li>
-</ol></main></body></html>
+<li>Hayir E, Crawford L and Lu AX. <a href="https://arxiv.org/abs/2605.15383">MorphoHELM</a>. Benchmark for microscopy representations, 2026 preprint.</li>
+<li>Microsoft Research. <a href="https://github.com/microsoft/MorphoHELM">MorphoHELM evaluation code</a>. Normalization profiles, retrieval and enrichment tasks.</li>
+<li>Genedata. <a href="https://www.genedata.com/resources/learn/details/case-study/real-time-monitoring-of-high-throughput-assay-performance-at-evotec">Real-time monitoring of high-throughput assay performance at Evotec</a>. Vendor case study.</li>
+<li><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1012463">Building, benchmarking, and exploring perturbative maps of transcriptional and morphological data</a>. PLOS Computational Biology. See the RxRx3 normalization methods.</li>
+</ol><nav class="docnav" aria-label="Related documents"><a href="./">All documents</a><a href="../">Deck</a><a href="whitepaper.html">Science</a><a href="product-vision.html">Product</a><a href="patents.html">Patent record</a><a href="landscape.pdf">PDF</a></nav></main></body></html>

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Datum Line &#183; Product vision</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"><style>
+<title>Datum Line &nbsp; Product vision</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"><style>
 :root{--bg:#f6f7f7;--ink:#14171a;--mute:#666e72;--soft:#454c50;--rule:#dfe3e5;--acc:#be1e74;--grn:#0f8f6c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--ink:#f6f7f7;--mute:#949c9f;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0}}
 :root[data-theme="dark"]{--bg:#14171a;--ink:#f6f7f7;--mute:#949c9f;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0}
@@ -67,219 +67,97 @@ em{color:var(--mute)}
 .mk{text-align:center}.yes{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--grn);color:#fff;align-items:center;justify-content:center;font-size:13px;font-family:'IBM Plex Mono',monospace}.no{color:#b7bec1;font-size:18px}
 ul,ol{padding-left:22px} li{margin-bottom:6px} li::marker{color:var(--acc)}
 code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
-</style><style>.doors3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 0}@media (max-width:640px){.doors3{grid-template-columns:1fr}}.doors3 .who{font-family:'IBM Plex Mono',Menlo,monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.doors3 .hot .who{color:var(--acc)}.doors3 b{font-size:17px}.doors3 .ln{flex-grow:0}.doors3 .ev{font-family:'IBM Plex Mono',Menlo,monospace;font-size:13px;line-height:1.45;color:var(--mute);margin-top:4px}</style></head><body><main class="d-vision"><header class="mast"><div class="eyebrow"><span>Datum Line &#183; Product vision</span><span class="acc">AI &#215; Bio</span></div>
-<h1>One repository, <span class="acc">every lab&#8217;s cells</span>.</h1><p class="sub">Free for labs that share, a membership for teams that use the data, and <span class="grn">a place where cell data converts</span>.</p><div class="byline"><a class="back" href="./">&#8592; all documents</a> &#183; Kat Titterton &#183; San Francisco</div></header><h2>Vision</h2>
-<p>Every scientist with cell images asks the same question most days: do my cells look normal? The honest reply is: compared with whom? A lab can only compare against its own images, and the public ones do not line up from lab to lab (section 01). <strong>Normal is a comparison no lab can make alone. Datum Line makes it together: every lab&#8217;s control wells on one open map, so a scientist, a model and a dataset are all measured from the same line.</strong></p>
-<figure><div class="fighead"><span class="fn">Fig. 1</span> One map answers three questions, and a nonprofit holds it</div>
-<div class="doors3"><div class="ph hot"><span class="who">The scientist</span><b>&#8220;Do my cells look normal?&#8221;</b><span class="ln">gets a check on every batch, beside every lab&#8217;s normal</span><span class="ln">brings control wells already imaged</span><span class="ev">public data: 6 of 129 batches off the map (results/e9)</span></div><div class="ph"><span class="who">The model team</span><b>&#8220;Did it learn the cells, or the lab?&#8221;</b><span class="ln">gets a benchmark with whole labs held out, and which data fits its model</span><span class="ln">brings membership, by use</span><span class="ev">public data: +1.5 AUC points in a lab the model never saw (results/e21)</span></div><div class="ph"><span class="who">The dataset</span><b>&#8220;Does this data convert?&#8221;</b><span class="ln">gets a signed, dated record that travels with it</span><span class="ln">brings the norm: buyers, funders and journals ask for it</span><span class="ev">proposed, not built (section 06)</span></div></div>
-<div class="loopback">&#8595; one map: every lab&#8217;s control wells in one frame, open, refreshed with every batch a lab shares</div>
-<figcaption>The rule: the holder of a reference must not profit from the answer. A nonprofit holds the map (<a href="fro.html">the FRO page</a>). Pink is one lab&#8217;s own question; the last line of each card is what stands behind it today.</figcaption></figure>
-<p>Every lab that images cells should know where its cells sit among everyone else&#8217;s, and every dataset made from cells should carry that answer with it. Datum Line is one shared repository of raw cell images from every lab, on one map, and the product is a membership to it. Labs join free by sharing the control images they already take, and keep a share of what their data earns. Teams that use the data pay: screening teams first, for a check on every batch they run; AI teams the most, for aligned images from every lab by API. The arrow after that is left open on purpose.</p>
-<p>The habit comes first, the way Strava&#8217;s segments place a run among everyone who ran the same stretch of road. Here the road is the cell line, and the field is every lab that ran it. Everything below serves one rule: <strong>uploading must be effortless, and the answer must be worth looking at.</strong></p>
-<h2><span class="num">01</span>Why now</h2>
-<p><b>Cell data has a price.</b> One vendor pays its experts more than $1.5M a day, about $85 an hour on average, at a $10B valuation. [10] Roche and Genentech paid Recursion a second $30M milestone for an accepted whole-genome map of microglial immune cells; $213M from the partnership to date. [11] A $1.8B virtual-cell data initiative, part new money and part existing funding; Meta, Google DeepMind and Isomorphic put in $300M together and get a year of exclusive access first. [12]</p>
-<p><b>Cell data does not convert.</b> EU-OPENSCREEN ran one Cell Painting protocol at 4 sites, with cells, serum and dye lots supplied centrally. Within a site, 84 to 94% of compounds replicate; across sites, 54 to 68% pair, and the authors call the profiles &#8220;not directly comparable between imaging sites&#8221; [13]. On the public JUMP data, a classifier names the lab from DMSO wells alone at 99.9% against 9.1% chance. Whoever makes cell data comparable sets its exchange rate.</p>
-<h2><span class="num">02</span>The path</h2>
-<figure><div class="fighead"><span class="fn">Fig. 2</span> A starting point, not an end state</div>
-<div class="loop4"><div class="ph hot"><b>Map</b><span class="ln">open &#183; today</span></div><div class="arr">&#8594;</div><div class="ph"><b>Members</b><span class="ln">screening teams &#183; next</span></div><div class="arr">&#8594;</div><div class="ph"><b>API</b><span class="ln">AI teams &#183; then</span></div><div class="arr">&#8594;</div><div class="ph"><b>Journals &#8230;</b><span class="ln">raw images with every paper; the rest left open</span></div></div>
-<div class="loopback">each stage pays for the next, and none is promised a date</div></figure>
-<div class="tw"><table>
-<thead>
-<tr><th>Stage</th><th>What it is</th><th>Who pays</th><th>What has to be true</th><th>Status</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>Map</strong></td><td>every lab&#8217;s DMSO wells placed on one map; the box, the code and the public reference</td><td>nobody: open, and never crippled</td><td>labs upload the controls they already image</td><td>today: 11 labs, 129 batches, 1,871 plates of public data</td></tr>
-<tr><td><strong>Members</strong></td><td>the repository, and a check on every batch: where the cells sit, which lab they look like, what moved</td><td>teams that screen all year, $5&#8211;15k per cell line per quarter; companies that buy cell data, $10&#8211;50k per dataset</td><td>the map holds for the line</td><td>next: the first paying member, a screening team; prices proposed on board A15</td></tr>
-<tr><td><strong>API</strong></td><td>aligned raw images from every lab, each traced to the lab that made it</td><td>AI labs and model builders, by use, and the most; each lab gets a share</td><td>labs choose to share; the map makes labs agree</td><td>then</td></tr>
-<tr><td><strong>&#8230;</strong></td><td>what the map makes possible next: journals asking for raw control images with every paper, alerts when a lot drifts across labs, a graded benchmark, models trained on every lab&#8217;s controls; a range check for any image model, which says whether a lab&#8217;s cells sit inside what the model has seen; and the check as a call a pipeline or an agent makes on every run</td><td></td><td></td><td>open</td></tr>
-</tbody>
-</table></div>
-<h2><span class="num">03</span>The habit loop</h2>
-<figure><div class="fighead"><span class="fn">Fig. 3</span> Every upload makes the next answer worth opening</div>
-<div class="loop4"><div class="ph"><b>Trigger</b><span class="ln">a plate is imaged; a new line or lot</span></div><div class="arr">&#8594;</div><div class="ph"><b>Action</b><span class="ln">none: the folder syncs</span></div><div class="arr">&#8594;</div><div class="ph hot"><b>Reward</b><span class="ln">where you landed, what moved, who else</span></div><div class="arr">&#8594;</div><div class="ph"><b>Investment</b><span class="ln">your trajectory; a tighter baseline</span></div></div>
-<div class="loopback">&#8634; back to Trigger: the reference grows, the next reading is sharper</div></figure>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Step</th>
-<th>In Datum Line</th>
-<th>Design rule</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Trigger</td>
-<td>the microscope finishes a plate; a new line or lot arrives</td>
-<td>the trigger is the instrument, not an email</td>
-</tr>
-<tr>
-<td>Action</td>
-<td>nothing: the export folder syncs</td>
-<td>any click is a leak; the reference starves on friction</td>
-</tr>
-<tr>
-<td>Reward</td>
-<td>where you landed, which features moved, who else moved</td>
-<td>real uncertainty: nobody knows their position until they look</td>
-</tr>
-<tr>
-<td>Investment</td>
-<td>your history becomes a trajectory; your baseline tightens</td>
-<td>leaving costs your own past, which is honest switching cost</td>
-</tr>
-</tbody>
-</table></div>
-<h2><span class="num">04</span>Six magic moments</h2>
-<p>Each moment turns an image the lab already has into something it could not see before, and each is ordered by when a new member meets it.</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>#</th>
-<th>Moment</th>
-<th>What the lab sees</th>
-<th>When</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><strong>Your past, diagnosed</strong></td>
-<td>old plates dragged in on day one appear as a path across the field map: "you left the envelope in March"</td>
-<td>first ten minutes</td>
-</tr>
-<tr>
-<td>2</td>
-<td><strong>Show the cells, not the score</strong></td>
-<td>when a plate moves, its nuclei next to their nearest neighbours from labs in distribution: same size, more texture</td>
-<td>every flag</td>
-</tr>
-<tr>
-<td>3</td>
-<td><strong>The fix</strong></td>
-<td>what the in-distribution labs do differently: seeding density, media or serum lot</td>
-<td>after a flag</td>
-</tr>
-<tr>
-<td>4</td>
-<td><strong>A forecast</strong></td>
-<td>"at your current drift, this line leaves the envelope in about five weeks"</td>
-<td>after three readings</td>
-</tr>
-<tr>
-<td>5</td>
-<td><strong>Someone else's plate saves your screen</strong></td>
-<td>a lot you use is drifting at other labs, before your own plates show it</td>
-<td>once labs share lots</td>
-</tr>
-<tr>
-<td>6</td>
-<td><strong>The check as currency</strong></td>
-<td>a verifiable link for a methods section, a CRO handoff, a grant report</td>
-<td>when results leave the lab</td>
-</tr>
-</tbody>
-</table></div>
-<p>Moments 1 to 4 work for a single lab on day one, against the public reference. Moments 5 and 6 exist only once the network does, and no competitor can copy them without the labs.</p>
-<h2><span class="num">05</span>Membership</h2>
-<p>Membership is access to the repository for a period, not ownership of the data. A lab that shares joins free; everyone else pays by how they use it. The check on every batch is what screening teams pay for first; aligned images from every lab are what AI teams pay the most for. A biotech&#8217;s first step costs nothing: a backup of its raw images, off-site and immutable, the kind one cyber insurer asks for, encrypted with its own key; its control wells join the map when it chooses.</p>
-<figure><div class="fighead"><span class="fn">Fig. 4</span> Every membership pays the labs that made the data</div>
-<div class="loop4"><div class="ph"><b>A lab shares</b><span class="ln">its DMSO wells, opt-in, credited by name on the map</span></div><div class="arr">&#8594;</div><div class="ph"><b>The map checks</b><span class="ln">where the cells sit, which lab they look like, what moved</span></div><div class="arr">&#8594;</div><div class="ph hot"><b>Members subscribe</b><span class="ln">screening teams per cell line, AI teams by API</span></div><div class="arr">&#8594;</div><div class="ph"><b>The lab keeps a share</b><span class="ln">of every membership, for as long as its data is used</span></div></div>
-<div class="loopback">&#8634; every lab that shares widens the map, and a wider map makes every check sharper</div></figure>
-<div class="tw"><table>
-<thead>
-<tr><th>Who joins</th><th>What membership gives</th><th>Price, proposed</th><th>Role</th></tr>
-</thead>
-<tbody>
-<tr><td>labs and core facilities</td><td>the repository and the map; a check on every batch; the leaderboard</td><td>free: sharing controls earns it</td><td>the map</td></tr>
-<tr><td>biotech companies</td><td>their raw images backed up off-site and immutable, private to them; their controls join the map when they choose</td><td>free</td><td>the hook</td></tr>
-<tr><td>teams that run cell screens all year</td><td>a check on every batch they run, against every lab on the same line</td><td>$5&#8211;15k per cell line per quarter</td><td>first revenue</td></tr>
-<tr><td>AI labs and model builders</td><td>aligned raw images from every lab, by API</td><td>the most: priced by use, not yet set</td><td>main revenue</td></tr>
-<tr><td>companies that buy cell data</td><td>each dataset they buy, placed on the map</td><td>$10&#8211;50k per dataset</td><td>data revenue</td></tr>
-<tr><td>benchmark partners</td><td>a test set with faults planted on purpose</td><td>$50&#8211;200k per year</td><td>the standard</td></tr>
-</tbody>
-</table></div>
-<div class="tw"><table>
-<thead>
-<tr><th>What members get</th><th>Why it is worth paying for</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>The check</strong></td><td>the comparison a lab cannot make alone: on the public data, 6 of 129 batches sat off the map, in 3 of 11 labs (results/e9)</td></tr>
-<tr><td><strong>Aligned data</strong></td><td>it converts: on the map, agreement between labs on the same drugs goes from 0.75 to 0.78 (board A14)</td></tr>
-<tr><td><strong>Early access</strong></td><td>a window before data goes public, which consortia already sell: a year, at the virtual-cell initiative [12]</td></tr>
-<tr><td><strong>The benchmark</strong></td><td>one question asked of any model: did it learn the cells, or the lab? AI labs and model builders graded on planted faults, with a cell-count baseline on every task (board A16), and on whole labs held out (results/e21)</td></tr>
-</tbody>
-</table></div>
-<p><b>What never gets sold.</b> A lab&#8217;s treated data, its results, its name without consent, a ranking of instruments, or a verdict for hire. Membership buys access and the check; it never buys a better verdict. Prices and shares are proposals (boards A15 and A22) until the first partner labs and the first members set them.</p>
-<h2><span class="num">06</span>Trust, without the token</h2>
-<p>The open-science half of the product, and the reason a lab would share.</p>
-<div class="tw"><table>
-<thead>
-<tr><th>Promise</th><th>How</th><th>Status</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>Control wells only</strong></td><td>nothing else is shared: no compound, no target, no result; the frame is applied on the lab&#8217;s side</td><td>today</td></tr>
-<tr><td><strong>An in-house mode</strong></td><td>for a company whose images cannot leave: the check runs inside the company, only summaries of its control wells leave, and the raw images stay</td><td>proposed</td></tr>
-<tr><td><strong>A private backup</strong></td><td>raw images a company backs up with us are encrypted with its own key; Datum Line cannot read them</td><td>proposed</td></tr>
-<tr><td><strong>Every lab leaves a fingerprint</strong></td><td>99.9% of DMSO wells name their own lab on plates the model never saw, so a dataset claimed from one lab and made in another is caught</td><td>today</td></tr>
-<tr><td><strong>Signed and timestamped</strong></td><td>every check signed, its fingerprint written to a public log: anyone can verify it, nobody can backdate it; a blockchain is one such log, not a requirement</td><td>proposed</td></tr>
-<tr><td><strong>The lab keeps its data</strong></td><td>sharing is a choice and can be withdrawn; a share of every membership goes to the lab that made the data</td><td>proposed</td></tr>
-<tr><td><strong>Known members</strong></td><td>members verified at sign-up; unusual access flagged; every access in a log the members can read</td><td>proposed</td></tr>
-<tr><td><strong>Open code and data</strong></td><td>the code is MIT on GitHub, the public data is JUMP&#8217;s under CC0, and every number comes from a script anyone can rerun</td><td>today</td></tr>
-<tr><td><strong>Low risk by design</strong></td><td>images of cell lines: no human genetic data and no pathogen data; the map holds DMSO wells only</td><td>today</td></tr>
-</tbody>
-</table></div>
-<p>For a decentralized-science audience this is the point: open data, verifiable records and contributor upside, without a token to speculate on and without betting on anyone&#8217;s results.</p>
-<h2><span class="num">07</span>The game</h2>
-<p>Every batch a lab sends is ranked against every batch the field has seen, on its DMSO wells alone: how typical the cells are, how alike the plates are, how steady the lab is from batch to batch, and cells per well against the field. Nothing in the score touches a treated well or a result, so the only way to climb is better culture and imaging practice. On the public data, lab 5 holds the field&#8217;s longest streak, 33 batches (results/e14). A lab sees its rank, its personal best, its streak and the lab to beat.</p>
-<div class="tw"><table>
-<thead>
-<tr><th>Do</th><th>Don&#8217;t</th><th>Why</th></tr>
-</thead>
-<tbody>
-<tr><td>rank practice, never results</td><td>rank a lab&#8217;s results or its drugs</td><td>the only way up is better culture and imaging</td></tr>
-<tr><td>labs are numbers until they choose a name</td><td>publish a lab&#8217;s name or rank without consent</td><td>shame makes labs hide their worst plates, which teach the field most</td></tr>
-<tr><td>credit for uploading flagged plates</td><td>penalise a batch for sitting off the map</td><td>a failure uploaded is worth more than a success</td></tr>
-<tr><td>explain every flag with cells and a likely fix</td><td>show a bare red dot</td><td>a verdict without a reason reads as judgement</td></tr>
-<tr><td>let the instrument trigger uploads</td><td>send nudges to protect a streak</td><td>the reward is the answer, not the visit</td></tr>
-</tbody>
-</table></div>
-<h2><span class="num">08</span>Metrics</h2>
-<p>North star: the share of a lab&#8217;s plates that upload with no human action. If it is high, the loop turns; if people have to remember, nothing else matters.</p>
-<div class="tw"><table>
-<thead>
-<tr><th>Metric</th><th>What it tells you</th></tr>
-</thead>
-<tbody>
-<tr><td>automatic upload share</td><td>the habit exists without effort</td></tr>
-<tr><td>flagged plates uploaded, not deleted</td><td>labs trust the product with bad news</td></tr>
-<tr><td>labs per line, lines per lab</td><td>the map is widening</td></tr>
-<tr><td>labs sharing to the repository</td><td>labs trust the repository with their data</td></tr>
-<tr><td>paying members, and how many renew</td><td>membership is worth paying for, again</td></tr>
-<tr><td>share of each membership paid to the lab</td><td>contributors are earning, so more will share</td></tr>
-<tr><td>checks cited outside the lab</td><td>the check has become currency</td></tr>
-</tbody>
-</table></div>
-<h2><span class="num">09</span>What could go wrong</h2>
-<div class="tw"><table>
-<thead>
-<tr><th>Risk</th><th>Why it is real</th><th>Answer</th></tr>
-</thead>
-<tbody>
-<tr><td>cold start</td><td>no map without labs, no labs without a map</td><td>seed from JUMP&#8217;s public controls; U2OS first, any other line from its first batch</td></tr>
-<tr><td>labs will not share</td><td>data is a lab&#8217;s edge, and pharma data is intellectual property</td><td>a lab that keeps its images private still gets the check, as a paying member, the way screening teams do; sharing is free, optional and pays the lab</td></tr>
-<tr><td>AI teams train on public data for free</td><td>JUMP and other public sets are open to anyone</td><td>the open map stays free; members pay for what public data lacks: every lab aligned, new batches as labs share them, the lab behind every image</td></tr>
-<tr><td>public data must stay free</td><td>NIH-funded labs must share the data behind their findings</td><td>charge members for the check, alignment and compute, never for access to data a lab owes the public</td></tr>
-<tr><td>buyers want designed data at scale</td><td>the deals above buy factories and consortia, not leftovers</td><td>place factory and consortium data on the map too; the benchmark grades their models</td></tr>
-<tr><td>a platform builds its own map</td><td>phenomics companies hold the most images</td><td>no one can check their own drift against themselves; the reference has to be neutral and open</td></tr>
-<tr><td>a neutral, funded effort adds the check itself</td><td>the $1.8B initiative above is building open data with shared standards and common identifiers, and could add a cross-lab check (<a href="landscape.html">landscape</a>, source 35)</td><td>then the field has its check, which is the aim: offer the method and the public evidence, and build on its standards; what a pool of its own data leaves out is an outside lab&#8217;s next batch</td></tr>
-</tbody>
-</table></div>
+</style><style>.doors3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 0}@media (max-width:640px){.doors3{grid-template-columns:1fr}}.doors3 .who{font-family:'IBM Plex Mono',Menlo,monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.doors3 .hot .who{color:var(--acc)}.doors3 b{font-size:17px}.doors3 .ln{flex-grow:0}.doors3 .ev{font-family:'IBM Plex Mono',Menlo,monospace;font-size:13px;line-height:1.45;color:var(--mute);margin-top:4px}</style><style id="dl-product-evidence">
+.d-vision h1,.d-fit h1,.d-vision h2,.d-fit h2,.d-vision .sub,.d-fit .sub{text-wrap:balance}
+.d-vision h1 span,.d-fit h1 span,.d-vision .sub span,.d-fit .sub span{white-space:normal}
+.d-vision h2,.d-fit h2{line-height:1.16}
+.d-vision p,.d-fit p{text-wrap:pretty}
+.d-vision .doors3 .ph,.d-fit .fit3 .ph{gap:9px}
+.d-vision .doors3 .ln,.d-fit .fit3 .ln{font-size:15px;line-height:1.4}
+.d-vision .measure,.d-fit .measure{font-variant-numeric:tabular-nums}
+.measure td:not(:first-child),.measure th:not(:first-child){text-align:right}
+.d-vision .measure tbody th,.d-fit .measure tbody th{color:var(--ink);text-transform:none;letter-spacing:normal;font:500 15px/1.35 Archivo,sans-serif;border-bottom:1px solid var(--rule);vertical-align:top}
+.d-vision .measure td,.d-fit .measure td{white-space:nowrap}
+.d-vision .fighead,.d-fit .fighead{line-height:1.35}
+.d-vision .tw table,.d-fit .tw table{margin:8px 0 10px}
+.d-vision .tw,.d-fit .tw{margin-bottom:12px}
+.d-vision li,.d-fit li{margin-bottom:9px}
+.d-vision .refs,.d-fit .refs{overflow-wrap:anywhere}
+.d-vision strong,.d-fit strong{color:var(--ink);font-weight:600}
+.d-fit .eq{font-variant-numeric:tabular-nums}
+.d-vision figcaption,.d-fit figcaption{overflow-wrap:anywhere}
+.d-fit .tw table td,.d-fit .tw table th,.d-vision .tw table th{overflow-wrap:normal}
+@media screen and (max-width:560px){
+.d-fit .eq{font-size:17px;justify-content:start}
+.d-fit .eq .gap{display:none}
+.d-fit .eq>span{flex-basis:100%}
+.d-fit .tw th,.d-vision .tw th{font-size:11px;letter-spacing:.02em;padding:8px 6px}
+.d-fit .tw td,.d-vision .tw td{padding:9px 6px;font-size:14px}
+.d-fit .tw table,.d-vision .tw table{min-width:300px}
+}
+@media print{.d-vision .tw,.d-fit .tw{overflow:visible}
+.d-vision .doors3,.d-fit .fit3,.d-vision .abstract,.d-fit .abstract{break-inside:avoid}
+.d-vision p,.d-fit p{widows:2;orphans:2}
+.d-vision .fighead,.d-fit .fighead{break-after:avoid}
+.d-vision .tw,.d-fit .tw{break-before:auto}
+.d-vision .tw td,.d-fit .tw td,.d-vision .measure tbody th,.d-fit .measure tbody th{font-size:10.5pt}
+.d-vision h2,.d-fit h2{margin-top:28px}
+}
+</style><style>
+    .docnav{display:flex;gap:.55em 1.65em;flex-wrap:wrap;margin:34px 0 0;padding:18px 0 0;border-top:1px solid var(--rule);font:13px/1.45 'IBM Plex Mono',monospace}
+    .docnav a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+    @media(prefers-color-scheme:light){:root{--grn:#0c7559}}
+    @media print{.docnav{display:none}:root{--grn:#0c7559}h1,h2,h3{break-after:avoid}p,li{orphans:3;widows:3}a{overflow-wrap:anywhere}}
+    </style></head><body><main class="d-vision"><header class="mast"><div class="eyebrow"><span>Datum Line &nbsp; Product vision</span><span class="acc">Confidence with Controls</span></div>
+<h1>Can we <span class="acc">pool this batch?</span></h1><p class="sub">A proposed check for every delivery from a partner lab</p><div class="byline"><a class="back" href="./">&#8592; all documents</a> &nbsp; Kat Titterton &nbsp; San Francisco</div></header>
+<section class="abstract"><h2 class="lab">The decision</h2><p>A partner lab sends the next set of microscopy plates. The cell counts look familiar. Can the screening team combine this delivery with its last one? Datum Line would show the scientist signing off which plates changed, what moved and what to check before pooling them.</p></section>
+<h2 id="delivery"><span class="num">01</span>What the scientist gets back</h2>
+<p>Start with the partner’s plate map, acquisition settings and images or profiles from negative controls. These wells contain only the solvent, usually dimethyl sulfoxide (DMSO). The partner can run the comparison locally and keep treated images and compound identities on site.</p>
+<p>The proposed report places each plate beside comparable runs from the same cell line and assay. It shows the original control measurements, a list of wells to inspect and the result of a separate check on known drugs. The scientist chooses an action for the intended use.</p>
+<div class="doors3"><div class="ph"><b>Pool</b><span class="ln">The batch meets the agreed checks for this use. Record which plates can join the earlier screen.</span></div><div class="ph"><b>Investigate</b><span class="ln">The controls shifted. Review the affected plates and compare their images with matched earlier plates.</span></div><div class="ph"><b>Hold</b><span class="ln">The reference is too small or the drug check failed. Keep the batch separate until the partner can resolve it.</span></div></div>
+<p>An unusual control can reflect a real biological difference, a change in imaging or a processing error. The report should show the evidence for review and leave the cause open until the lab checks it.</p>
+<h2 id="evidence"><span class="num">02</span>What a cell count can miss</h2>
+<p>In a retrospective analysis of public JUMP Cell Painting data <a class="ref" href="#r7">[7]</a>, two runs in the same lab averaged about 165 cells per well. Their vehicle wells told different stories. The run with more unusual wells also had the least reproducible drug responses in that lab.</p>
+<figure><div class="fighead"><span class="fn">Fig. 1</span> Two batches with nearly identical cell counts</div>
+<div class="tw"><table class="measure"><thead><tr><th scope="col">JUMP lab 2</th><th scope="col">Cells per well</th><th scope="col">Vehicle wells flagged</th><th scope="col">Drug agreement</th></tr></thead><tbody>
+<tr><th scope="row">Run 6</th><td>164.5</td><td>8.3%</td><td>0.860</td></tr>
+<tr><th scope="row">Run 11</th><td>165.0</td><td>60.0%</td><td>0.628</td></tr>
+</tbody></table></div>
+<figcaption>Cell counts are estimates. Flags are the median fraction of scored DMSO wells across 100 splits. Drug agreement is the mean cosine similarity of reference drug profiles to run 1. A value of 1 means the profiles point in the same direction.</figcaption></figure>
+<p>We selected this example after reviewing the data. A model learned the distribution of vehicle profiles in the first run. On each later plate, four DMSO wells set the center and four others were scored. The projection used data from across the study. The drift score and drug comparison can share control information.</p>
+<p><b>Would the signal change which batch gets reviewed?</b> Across 118 follow-up runs, we allowed one review per lab. The largest shift in control profiles and the largest change in cell count each picked the run with the lowest drug agreement in <strong>5 of 11 labs</strong>. This comparison used full profiles, a separate measure from the flag rate in Figure 1. The two rules picked different runs in four labs. Even the lowest agreement can reflect valid biology.</p>
+<p>See the <a href="whitepaper.html">scientific background</a> and <a href="https://github.com/kat-titter/datum-line/tree/main/analysis/control-drift">reproducible control analysis</a> for the tests and limitations.</p>
+<h2 id="new-site"><span class="num">03</span>When a new lab has little history</h2>
+<p>A lab starting a new assay has few plates from which to estimate an alert threshold. Could another lab lend it a baseline? We held the scoring method fixed and changed where the cutoff came from. The target was to flag 5% of vehicle wells. Smaller errors indicate better calibration.</p>
+<figure><div class="fighead"><span class="fn">Fig. 2</span> How close did each method get to a 5% flag rate?</div>
+<div class="tw"><table class="measure"><thead><tr><th scope="col">Source of the cutoff</th><th scope="col">Error in percentage points</th><th scope="col">Middle 90% of splits</th></tr></thead><tbody>
+<tr><th scope="row">First run at this lab</th><td>3.28</td><td>1.99–5.18</td></tr>
+<tr><th scope="row">Other labs, same number of plates</th><td>3.33</td><td>2.67–4.07</td></tr>
+<tr><th scope="row">All other labs’ first runs</th><td>1.25</td><td>0.77–2.09</td></tr>
+<tr><th scope="row">Previous runs at this lab</th><td>1.24</td><td>0.78–1.94</td></tr>
+<tr><th scope="row">Local statistical model</th><td>1.15</td><td>0.69–1.63</td></tr>
+</tbody></table></div>
+<figcaption>Each split scored the same 6,584 vehicle wells. We measured the absolute gap from 5% in each lab, weighted all 11 labs equally and report the median over 100 splits. For equal plate counts, we averaged errors over 100 outside samples per split. The ranges describe sensitivity to sampling.</figcaption></figure>
+<p><strong>The largest external pool helped compared with one local run.</strong> The advantage disappeared when we matched the number of plates. Local history and a statistical threshold based on the current batch performed about as well as the full outside pool.</p>
+<p>All methods shared a two-dimensional projection fitted across labs. The statistical threshold assumes independent Gaussian residuals. The test measures how often a control triggers an alert. It leaves open whether alerts catch bad screens or preserve weak drug effects.</p>
+<p>Offer a new partner a provisional reference alongside a local estimate. Once local history accumulates, compare both at the same review budget. If the local rule works as well, use it. An external reference still gives two teams a common comparison when transferring an assay.</p>
+<h2 id="pilot"><span class="num">04</span>What would justify a second delivery?</h2>
+<p>Start with one sponsor and one partner that sends repeated batches. Replay a disputed delivery to agree on the decision and its cost. Then freeze the rule and score future runs before anyone sees the outcomes.</p>
+<div class="tw"><table><thead><tr><th scope="col">Stage</th><th scope="col">Evidence to keep</th></tr></thead><tbody>
+<tr><td>Before scoring</td><td>Record the team’s usual quality checks and decision. Agree on the review budget and the smallest gain worth paying for.</td></tr>
+<tr><td>At review</td><td>Compare current practice, cell count, local history and a plate-matched external reference. Save the original score alongside any corrected result.</td></tr>
+<tr><td>After review</td><td>Check a blinded panel of reference drugs and independently repeat disputed results. Audit a random sample of unflagged batches to find misses.</td></tr>
+<tr><td>At renewal</td><td>Per 100 deliveries, count additional confirmed failures caught and unnecessary repeats. Per 100 follow-ups, count confirmed hits retained.</td></tr>
+</tbody></table></div>
+<p>The buyer can weigh avoided repeats and missed failures against review time, delays and fees. A paid second delivery would test demand. The <a href="roadmap.html">roadmap</a> treats pricing as a planning scenario until a buyer agrees to pay.</p>
+<h2 id="model"><span class="num">05</span>Which version belongs in a model?</h2>
+<p>A batch that supports one prediction can still hurt another. For a model team, the deliverable would include the accepted plate IDs, the reference and processing versions, any exclusions and the results on an independent test set. An updated image encoder or normalization method triggers a fresh comparison with the last accepted version.</p>
+<p>The <a href="data-fit.html">data evaluation</a> compares the extra predictive value of the next delivery with the cost of acquiring and using it. Whole labs stay out of training for a transfer test. Drug responses reserved for verification stay out of both calibration and threshold selection.</p>
+<h2 id="trust"><span class="num">06</span>What the reference should hold</h2>
+<p>Commercial teams can keep the raw data local. A partner could contribute control summaries with permission and a record of how they were produced. Each decision should remain traceable to the original measurements, the rule used that day, the person who reviewed the warning and the outcome of any repeat.</p>
+<p>The <a href="fro.html">proposed nonprofit</a> would maintain open evaluation rules and independent tests. A sponsor would pay for the recurring comparison and review, with the same acceptance criteria regardless of who paid. A growing record of independently checked decisions would let a team judge each new method against the best local alternative.</p>
+<p>Site effects have also been reported in a four-site Cell Painting study <a class="ref" href="#r13">[13]</a>. The <a href="landscape.html">landscape</a> compares existing tools and potential partners.</p>
 <h2>References</h2>
-<ol>
-<li value="7">Chandrasekaran SN, et al. JUMP Cell Painting dataset. <em>bioRxiv</em>, 2023.</li>
-<li value="10">TechCrunch. Mercor quintuples valuation to $10B with $350M Series C. 27 October 2025.</li>
-<li value="11">Recursion. Recursion reports third quarter 2025 financial results and provides business update. Press release, 5 November 2025.</li>
-<li value="12">Jungco K. Google, Meta join $1.8B push to build AI &#8220;virtual cells&#8221;: here&#8217;s what we know. eWeek, 9 October 2026.</li>
-<li value="13">Wolff C, &#8230;, Schmied C. Morphological profiling data resource enables prediction of chemical compound properties. <em>iScience</em> 28(5):112445, 2025.</li>
-</ol>
-</main></body></html>
+<ol class="refs"><li id="r7" value="7">Chandrasekaran SN, et al. JUMP Cell Painting dataset. <em>bioRxiv</em>, 2023.</li>
+<li id="r13" value="13">Wolff C, &#8230;, Schmied C. Morphological profiling data resource enables prediction of chemical compound properties. <em>iScience</em> 28(5):112445, 2025.</li></ol>
+<nav class="docnav" aria-label="Related documents"><a href="./">All documents</a><a href="../">Deck</a><a href="whitepaper.html">Science</a><a href="patents.html">Patent record</a><a href="product-vision.pdf">PDF</a></nav></main></body></html>

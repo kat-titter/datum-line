@@ -2,17 +2,14 @@
 figures/templates/slide02.html, edited there directly, and its images are filled from figures/assets on every build. Until then
 it was hand-built HTML changed only by string and regex passes (coherence.py, refine.py); build_evidence keeps it out of them."""
 from parts import inline_assets, drop_view, MONO, INK, MUTE
-from coherence import GRANTED_PATENTS
+from patents import GRANTS, GRANTED_PATENTS
 
 
 def patent_refs():
-    """The reader's layer under the publications: a heading and one row of the granted patents' numbers, each linked to its Google
-    Patents page, the titles in each link's hover; one row, since the publications fill the column to its foot."""
-    head = (f'<span class="pdf" style="{MONO} font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color:{MUTE}; '
-            f'margin-top:6px;">Patents, co-inventor, AxiomBio, Inc.</span>')
-    links = ''.join(f'<a href="https://patents.google.com/patent/US{num.replace(",", "")}{kind}/en" target="_blank" rel="noopener" '
-                    f'title="{title} ({year})" style="color:{INK}; text-decoration:none;">US {num}</a>' for num, kind, title, year in GRANTED_PATENTS)
-    return head + f'<div class="pdf" style="display:flex; gap:21px; {MONO} font-size:14px; white-space:nowrap;">{links}</div>'
+    """One link to the evidence page keeps all four records readable in the archive."""
+    return (f'<a class="pdf" style="{MONO} font-size:14px;color:{INK};margin-top:8px" '
+            'href="https://kat-titter.github.io/datum-line/docs/patents.html" target="_blank" rel="noopener">'
+            f'{len(GRANTS)} U.S. grants across {len(set(g.title for g in GRANTS))} titles ↗</a>')
 
 
 def build(talk=False):

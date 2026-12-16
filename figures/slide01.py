@@ -40,7 +40,7 @@ def build():
   <div style="display:flex; align-items:flex-start; height:35px;"><span data-stage="label" style="{MONO} font-size:22px; letter-spacing:0.1em; text-transform:uppercase; color:{INK};">Datum Line</span></div>
   <div style="display:flex; flex-direction:column; gap:30px;">
     <h1 style="margin:0; {SANS} font-size:92px; font-weight:700; letter-spacing:-0.042em; line-height:0.96; color:{INK};"><span style="color:{GREEN};">Confidence</span> <br>with Controls</h1>
-    <p data-stage="headline" style="margin:0; {SANS} font-size:28px; font-weight:500; letter-spacing:-0.015em; line-height:1.2; color:{INK2};">Membership to a shared repository<br>of every lab&#8217;s control cells</p>      <!-- the product is a membership to the data -->
+    <p data-stage="headline" style="margin:0; {SANS} font-size:28px; font-weight:500; letter-spacing:-0.015em; line-height:1.2; color:{INK2};">An independent check before labs<br>combine their screening data</p>
     <p data-stage="headline" style="margin:-12px 0 0; {SANS} font-size:22px; line-height:1.2; color:{INK2};">nonprofit focused research organization (FRO)</p>      <!-- said once, spelled out, so 09's "nonprofit FRO" is known -->
   </div>
   <div style="display:flex; flex-direction:column; gap:12px;">

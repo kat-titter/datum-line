@@ -972,7 +972,7 @@ def hand_written_figures(path='docs/convergent-research-fro.html'):
             'Legal, IP, insurance, accounting': k['legal, IP, insurance, accounting'],
             'Travel and partner visits': k['travel and partner visits'], 'Contingency (+100%)': _total - _sub}
     wrong = [label for label, v in rows.items() if f'<tr><td>{label}</td><td>${v}k</td>' not in page]
-    if f'{ACC} balanced accuracy against {CHANCE} chance' not in page:
+    if f'{ACC} balanced accuracy' not in page or WELLS not in page:
         wrong.append('headline accuracy')
     if f'Use of first {ASK}' not in page:
         wrong.append('ask')
@@ -982,11 +982,16 @@ def hand_written_figures(path='docs/convergent-research-fro.html'):
 hand_written_figures()
 
 
-# write only once every replacement has succeeded, so a failed run leaves the documents untouched
-for path, page in (('docs/whitepaper.html', w), ('docs/brand.html', b),
-                   ('docs/landscape.html', l), ('docs/roadmap.html', r), ('docs/product-vision.html', v)):
-    open(path, 'w').write(undated(dmso_words(page)).replace('\\~', '~'))      # 26 Oct: a Markdown escape showed as "\\~$3M"
-open('docs/data-fit.html', 'w').write(dmso_words(fit))      # new on 5 Dec 2026: it never carried an event date, so undated() has nothing to find
+# Render from the archived source documents before applying the current evidence and product narrative.
+from briefing.documents import prepare
+import patents
 
-
-print('documents rebuilt:', ACC, CHANCE, WELLS, CENTRED, SCALED, PERM, BATCH, SCOPE)
+documents = {name: undated(dmso_words(page)).replace(r"\~", "~") for name,page in (
+    ("whitepaper",w), ("brand",b), ("landscape",l), ("roadmap",r), ("product-vision",v))}
+documents["data-fit"] = dmso_words(fit)
+documents["patents"] = patents.render(documents["whitepaper"])
+pages = {name: prepare(page,name) for name,page in documents.items()}
+for name,page in pages.items():
+    with open(f"docs/{name}.html","w",encoding="utf-8") as output:
+        output.write(page)
+print("documents rebuilt:", ", ".join(pages))

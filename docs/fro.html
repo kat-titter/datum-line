@@ -57,53 +57,50 @@ a{color:inherit}
 @media (max-width:640px){.note{margin:12px 0 0}.stats,.road,.cols,.layers{grid-template-columns:minmax(0,1fr)}.stats{gap:18px}.flow{flex-direction:row;justify-content:space-around;padding:8px 0}}
 @media print{body{background:#fff;font-size:10pt}main{max-width:none;padding:0}h1{font-size:27pt;margin:9pt 0 5pt}.sub{font-size:12pt}section{margin-top:13pt}h2{margin-bottom:7pt}.box{padding:6pt 10pt 7pt}.box li{margin-bottom:1pt}.cols{gap:28pt}.lead{font-size:12pt;margin-bottom:10pt}.stat .v{font-size:21pt}.stat .l,.why p,ul,.yr p,.cols p,.note{font-size:9.2pt}.yr .f{font-size:8.5pt}.box .t{font-size:11pt}.after{font-size:9.2pt;margin-top:7pt;line-height:1.45}.refs{font-size:8pt;margin-top:12pt}.layers,.road,.stats{break-inside:avoid}}
 @page{size:letter;margin:.38in .65in}
-</style></head><body><main>
-<header class="mast"><div class="eyebrow"><span>Datum Line &#183; Focused research organization</span><span class="draft">draft &#183; 17 Nov 2026</span></div>
-<h1>A neutral ruler for cell data.</h1>
-<p class="sub">An open reference for what <span class="grn">&#8220;normal&#8221; cells look like in every lab</span>, held by a nonprofit.</p><div class="back"><a href="./">&#8592; all documents</a> &#183; Kat Titterton &#183; San Francisco</div></header>
+@media print{section{margin-top:10pt}h2{margin-bottom:5pt}.refs{margin-top:9pt}.mast{padding-bottom:12px}.why{gap:4px}.lead{margin-bottom:7pt}.yr{padding-right:10px}.yr .tk{margin-right:-10px}.note{margin-left:16px}}
+@media screen and (max-width:640px){.road{gap:16px}.yr{padding-right:0}.yr .tk{margin-right:0}.flow span{display:inline-block;transform:rotate(90deg);margin-right:10px}}
+</style><!-- datum-line-delivery-review --></head><body><main>
+<header class="mast"><div class="eyebrow"><span>Datum Line &nbsp; Focused research organization</span><span class="draft">draft &nbsp; 17 Nov 2026</span></div>
+<h1>Can we pool this batch?</h1><p class="sub">A nonprofit test of <span class="grn">when to accept microscopy data from another lab</span>
+</p><div class="back"><a href="./">&#8592; all documents</a> &nbsp; Kat Titterton &nbsp; San Francisco</div></header>
 
-<section id="problem"><h2><span class="n">01</span>The moment</h2>
-<p class="lead">Biology is pooling cell data to train AI.<br>Nobody calibrates it across the labs that make it.</p>
+<section id="problem"><h2><span class="n">01</span>The decision</h2>
+<p class="lead">A partner lab sends a new batch. Which plates need a second look before the screening team accepts it?</p>
 <div class="stats">
-<div class="stat"><div class="v">$1.8B</div><div class="l">Biohub&#8217;s virtual-cell initiative with DeepMind, Meta, DOE, NIH <span class="r">[1]</span></div></div>
-<div class="stat"><div class="v">120M</div><div class="l">open single-cell data points from Tahoe, Arc and Biohub <span class="r">[2]</span></div></div>
-<div class="stat"><div class="v">$30&#8211;50M</div><div class="l">a typical FRO: 5 years, 15&#8211;30 people <span class="r">[3]</span></div></div>
+<div class="stat"><div class="v">11 labs</div><div class="l">129 runs of public JUMP data</div></div>
+<div class="stat"><div class="v">118 runs</div><div class="l">after each lab’s first run</div></div>
+<div class="stat"><div class="v">5 of 11</div><div class="l">labs where each rule found the lowest drug agreement</div></div>
 </div>
-<p class="after"><b>Building models:</b> Biohub, Arc, Xaira, Noetik, Rivercell. <b>Calibrating across labs:</b> nobody yet.<br>The gap: a model names the lab from control wells alone, 99.9% vs 9.1% chance (public JUMP data).</p></section>
-
-<section id="why-fro"><h2><span class="n">02</span>Why an FRO</h2>
+<p class="after">With one review per lab, control drift tied cell count. The rules picked different runs in four labs. Drug disagreement <a href="whitepaper.html">in this replay</a> may reflect real biology. Test each warning against an independent repeat.</p></section>
+<section id="why-fro"><h2><span class="n">02</span>Why a focused research organization</h2>
 <div class="why">
-<div><b>Neutral</b><p>The holder of a reference must not profit from the answer.</p></div>
-<div><b>Unbuilt</b><p>Consortia publish but don&#8217;t refresh; platforms erase the lab signal.</p></div>
-<div><b>Proven</b><p>EvE Bio, a Convergent FRO, already runs a public drug&#8211;target dataset <span class="r">[4]</span>.</p></div>
-<div><b>Fundable</b><p>ARIA and Convergent launched two UK FROs in April 2026 <span class="r">[5]</span>; NSF X-Labs commits $1.5B over a decade <span class="r">[6]</span>.</p></div>
+<div><b>Need</b><p>Large cell datasets [1, 2] raise a practical question about which batches can be pooled.</p></div>
+<div><b>Role</b><p>An independent team can keep outcomes blinded, publish errors and refresh the benchmark.</p></div>
+<div><b>Scale</b><p>A five-year FRO can cost $30–50M [3]. EvE Bio offers a public data precedent [4].</p></div>
+<div><b>Funding</b><p>ARIA and Convergent launched two UK FROs [5]. NSF announced $1.5B for X-Labs [6].</p></div>
 </div></section>
-
-<section id="layers"><h2><span class="n">03</span>Two layers</h2>
+<section id="layers"><h2><span class="n">03</span>The first pilot</h2>
 <div class="layers">
-<div class="box fro"><div class="k">NONPROFIT FRO</div><div class="t">The open reference</div>
-<ul><li>map of every lab&#8217;s controls</li><li>the standard for drift</li><li>open benchmark</li></ul></div>
-<div class="flow"><div><span>&#8594;</span>map</div><div><span>&#8592;</span>licence</div></div>
-<div class="box"><div class="k">MEMBER SPIN-OUT</div><div class="t">Membership</div>
-<ul><li>labs that share join free</li><li>screening teams pay per line</li><li>AI teams pay by API</li></ul></div>
-<p class="note"><b>Open:</b> map, standard, code.<br><b>Paid:</b> private-batch checks, API.<br>Only control wells are shared,<br>or, proposed, only their summaries.<br>Each lab keeps its data and a share.</p>
+<div class="box fro"><div class="k">PARTNER LAB</div><div class="t">Score locally</div>
+<ul><li>Vehicle controls</li><li>Plate maps</li><li>Acquisition settings</li></ul></div>
+<div class="flow"><div><span>&#8594;</span>report</div></div>
+<div class="box"><div class="k">SCREENING TEAM</div><div class="t">Review the batch</div>
+<ul><li>Pool</li><li>Investigate</li><li>Hold for a repeat</li></ul></div>
+<p class="note">Record the usual decision first. Compare local and external controls with equal review capacity. Audit some unflagged runs. Keep treated images and drug identities on site.</p>
 </div></section>
-
-<section id="milestones"><h2><span class="n">04</span>Five years <span class="draft">proposed</span></h2>
+<section id="milestones"><h2><span class="n">04</span>Proposed <a href="roadmap.html">funding plan</a></h2>
 <div class="road">
-<div class="yr"><div class="y">Phase 0 &#183; about $1.8M</div><div class="tk"></div><p>18 months: U2OS map, brightfield test</p><div class="f">proves brightfield sees drift</div></div>
-<div class="yr"><div class="y">Years 1&#8211;2</div><div class="tk"></div><p>30 labs, 3 lines, open benchmark</p><div class="f">flags bad batches before a screen</div></div>
-<div class="yr"><div class="y">Year 3</div><div class="tk"></div><p>100 labs, 10 lines, in a consortium&#8217;s terms</p><div class="f">the check becomes a field norm</div></div>
-<div class="yr"><div class="y">Years 4&#8211;5</div><div class="tk"></div><p>Spin-out carries the map; standard handed off</p><div class="f">self-sustaining and open for good</div></div>
+<div class="yr"><div class="y">18 months &nbsp; ~$1.8M</div><div class="tk"></div><p>Three partner labs, one cell line</p><div class="f">Test paid renewal</div></div>
+<div class="yr"><div class="y">Years 1–2</div><div class="tk"></div><p>30 labs, 3 lines, open benchmark</p><div class="f">Blind repeat tests</div></div>
+<div class="yr"><div class="y">Year 3</div><div class="tk"></div><p>100 labs, 10 lines</p><div class="f">Test calibration at new sites</div></div>
+<div class="yr"><div class="y">Years 4–5</div><div class="tk"></div><p>Independent oversight</p><div class="f">Assess ongoing costs</div></div>
 </div></section>
-
 <section class="cols">
 <div id="team"><h2 id="team-h"><span class="n">05</span>Team</h2>
-<p><b>Kat Titterton, scientific lead.</b> Cell Painting papers with the Broad (2026); Insitro, Axiom Bio, MIT, AbbVie.</p>
-<p class="hire">Hiring: executive director, data, partnerships.</p></div>
-<div id="fit"><h2 id="fit-h"><span class="n">06</span>Where it lands</h2>
-<ul><li>Astera Residency: benchmarks for biological AI <span class="r">[7]</span></li><li>Convergent Research: FRO ideas at any time <span class="r">[8]</span></li><li>Virtual-cell builders as partners and API members</li></ul></div>
+<p><b>Kat Titterton</b>, Cell Painting researcher and co-inventor on <a href="patents.html">four U.S. patents</a>, would lead the science.</p>
+<p class="hire">The budget includes an executive director and an ML engineer.</p></div>
+<div id="fit"><h2 id="fit-h"><span class="n">06</span>Potential partners</h2>
+<ul><li>Astera Residency for biological AI benchmarks [7]</li><li>Convergent Research for <a href="convergent-research-fro.html">FRO incubation</a> [8]</li><li>A sponsor receiving recurring imaging batches</li></ul></div>
 </section>
-
-<p class="refs"><b>[1]</b> <a href="https://pharmaphorum.com/news/biohub-raises-18bn-its-virtual-biology-initiative">pharmaphorum</a>, Oct 2026 &#183; <b>[2]</b> <a href="https://www.genengnews.com/topics/artificial-intelligence/tahoe-arc-institute-and-biohub-join-forces-on-massive-virtual-cell-dataset/">GEN</a>, Jan 2026 &#183; <b>[3]</b> <a href="https://issues.org/focused-research-organizations-fro-marblestone-gamick-wang-fridman/"><i>Issues</i>, 2025</a> &#183; <b>[4]</b> <a href="https://www.convergentresearch.org/">convergentresearch.org</a> &#183; <b>[5]</b> <a href="https://www.prnewswire.com/news-releases/convergent-research-and-aria-launch-two-new-uk-focused-research-organizations-302748565.html">PR Newswire</a> &#183; <b>[6]</b> <a href="https://www.nsf.gov/funding/initiatives/nsf-x-labs">NSF X-Labs</a>, <a href="https://www.nsf.gov/tip/updates/nsf-announces-15b-nsf-x-labs-initiative-pursue-generational">May 2026</a> &#183; <b>[7]</b> <a href="https://astera.org/residency/">astera.org/residency</a> &#183; <b>[8]</b> <a href="https://www.convergentresearch.org/get-involved">convergentresearch.org/get-involved</a></p>
+<p class="refs"><b>[1]</b> <a href="https://pharmaphorum.com/news/biohub-raises-18bn-its-virtual-biology-initiative">pharmaphorum</a>, Oct 2026 &nbsp; <b>[2]</b> <a href="https://www.genengnews.com/topics/artificial-intelligence/tahoe-arc-institute-and-biohub-join-forces-on-massive-virtual-cell-dataset/">GEN</a>, Jan 2026 &nbsp; <b>[3]</b> <a href="https://issues.org/focused-research-organizations-fro-marblestone-gamick-wang-fridman/"><i>Issues</i>, 2025</a> &nbsp; <b>[4]</b> <a href="https://www.convergentresearch.org/">convergentresearch.org</a> &nbsp; <b>[5]</b> <a href="https://www.prnewswire.com/news-releases/convergent-research-and-aria-launch-two-new-uk-focused-research-organizations-302748565.html">PR Newswire</a> &nbsp; <b>[6]</b> <a href="https://www.nsf.gov/funding/initiatives/nsf-x-labs">NSF X-Labs</a>, <a href="https://www.nsf.gov/tip/updates/nsf-announces-15b-nsf-x-labs-initiative-pursue-generational">May 2026</a> &nbsp; <b>[7]</b> <a href="https://astera.org/residency/">astera.org/residency</a> &nbsp; <b>[8]</b> <a href="https://www.convergentresearch.org/get-involved">convergentresearch.org/get-involved</a></p>
 </main></body></html>

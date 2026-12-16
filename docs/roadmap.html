@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Datum Line &#183; Roadmap</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"><style>
+<title>Datum Line &nbsp; Roadmap</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"><style>
 :root{--bg:#f6f7f7;--ink:#14171a;--mute:#666e72;--soft:#454c50;--rule:#dfe3e5;--acc:#be1e74;--grn:#0f8f6c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--ink:#f6f7f7;--mute:#949c9f;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0}}
 :root[data-theme="dark"]{--bg:#14171a;--ink:#f6f7f7;--mute:#949c9f;--soft:#c9cfd1;--rule:#2a2f33;--acc:#ef74ad;--grn:#3fe0a0}
@@ -67,93 +67,43 @@ em{color:var(--mute)}
 .mk{text-align:center}.yes{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--grn);color:#fff;align-items:center;justify-content:center;font-size:13px;font-family:'IBM Plex Mono',monospace}.no{color:#b7bec1;font-size:18px}
 ul,ol{padding-left:22px} li{margin-bottom:6px} li::marker{color:var(--acc)}
 code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
-</style></head><body><main class="d-road"><header class="mast"><div class="eyebrow"><span>Datum Line &#183; Roadmap</span><span class="acc">AI &#215; Bio</span></div>
-<h1>Gates before <span class="acc">money.</span></h1><p class="sub">Phases, the raise, early hires and <span class="grn">how it earns</span>.</p><div class="byline"><a class="back" href="./">&#8592; all documents</a> &#183; Kat Titterton &#183; San Francisco</div></header><h2>Summary</h2>
-<p><strong>Normal is a comparison no lab can make alone. Datum Line makes it together: every lab&#8217;s control wells on one open map, so a scientist, a model and a dataset are all measured from the same line.</strong> This page is the order in which that map gets built, and why a nonprofit builds it: the holder of a reference must not profit from the answer. The scientist&#8217;s question (do my cells look normal?) is answered first, at phase 1, when three labs upload one line; the model team&#8217;s (did it learn the cells, or the lab?) at phase 2, with the planted-failure set; the dataset&#8217;s (does this data convert?) is a proposal in the product vision and not yet a phase.</p>
-<p>The cheapest tests are also the ones that could end the plan, so they run first, on public data, before any money is raised. Then raise about <strong>$1.8M to start a nonprofit focused research organization (FRO)</strong>: 18 months to the first paying members, then the five-year FRO. It pays for an executive director, an ML engineer, three partner labs and the benchmark playground, a $884k plan with an equal contingency. The five-year FRO after that is funded on proof that labs share and members pay, not on the science alone.</p>
-<p>All dollar figures here are proposals derived from public benchmarks and salary norms, not quotes.</p>
-<h2><span class="num">01</span>Phases and gates</h2>
-<figure><div class="fighead"><span class="fn">Fig. 1</span> Each phase opens only when the test before it passes</div>
-<div class="rm">
-<div class="ph"><b>0 &#183; Kill tests</b><span class="mo">months 0&#8211;3</span><span class="ln">public JUMP data only</span><span class="gt">gate &#8594; brightfield above chance</span></div>
-<div class="ph hot"><b>1 &#183; Three-site proof</b><span class="mo">months 3&#8211;9</span><span class="ln">three labs, one line; first paid pilots</span><span class="gt">gate &#8594; checks agree</span></div>
-<div class="ph"><b>2 &#183; Built to break</b><span class="mo">months 9&#8211;18</span><span class="ln">planted-failure set; second line</span><span class="gt">gate &#8594; failures caught</span></div>
-<div class="ph"><b>3 &#183; Network</b><span class="mo">months 18+</span><span class="ln">bad-lot alerts; vendor lots</span></div>
-<div class="fd f0">no outside money</div>
-<div class="fd f1">first 18 months &#183; ~$1.8M</div>
-<div class="fd f2">five-year FRO</div>
-</div>
-<figcaption>Money follows gates, never the reverse. Gates are the falsifiable tests in the white paper, &#167;5.</figcaption></figure>
-<p>Phase 0 costs a salary and compute, and it is the phase most likely to change the plan: if brightfield alone cannot place a lab, the check needs one cheap stain; e8 and e10 now show that answers move with position, so the pitch is not QC alone.</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Phase</th>
-<th>Months</th>
-<th>Proves</th>
-<th>Kills or narrows it</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0 · Kill tests</td>
-<td>0–3</td>
-<td>brightfield carries the lab signal; position changes the drug answer (e8); the signal is not only instrument</td>
-<td>brightfield near 9% chance; e8 Spearman near zero; variance nearly all microscope model</td>
-</tr>
-<tr>
-<td>1 · Three-site proof</td>
-<td>3–9</td>
-<td>three labs upload the same line and their checks agree with independent ones</td>
-<td>labs will not upload; checks disagree with ground truth</td>
-</tr>
-<tr>
-<td>2 · Built to break</td>
-<td>9–18</td>
-<td>the planted-failure reference catches each failure and grades correction methods</td>
-<td>failures go undetected; a second line does not transfer</td>
-</tr>
-<tr>
-<td>3 · Network</td>
-<td>18+</td>
-<td>many labs per lot make bad-lot alerts possible</td>
-<td>too few labs share a lot</td>
-</tr>
-</tbody>
-</table></div>
+.d-road .sub span{white-space:normal}.d-road .fd{white-space:normal}.d-road td{hyphens:auto}
+@media print{.d-road .tw{overflow:visible}.d-road td,.d-road th{font-size:10pt;padding:6px 8px}.d-road .ph{padding:10px}.d-road h2{margin:20px 0 10px}.d-road ol{font-size:9pt;line-height:1.32}.d-road #fees{break-before:page}.d-road ol li{margin-bottom:3px}.d-road p{orphans:3;widows:3}.d-road .ph .ln{font-size:10pt}}
+</style><style>
+    .docnav{display:flex;gap:.55em 1.65em;flex-wrap:wrap;margin:34px 0 0;padding:18px 0 0;border-top:1px solid var(--rule);font:13px/1.45 'IBM Plex Mono',monospace}
+    .docnav a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+    @media(prefers-color-scheme:light){:root{--grn:#0c7559}}
+    @media print{.docnav{display:none}:root{--grn:#0c7559}h1,h2,h3{break-after:avoid}p,li{orphans:3;widows:3}a{overflow-wrap:anywhere}}
+    </style></head><body><main class="d-road"><header class="mast"><div class="eyebrow"><span>Datum Line &nbsp; Roadmap</span><span class="acc">Confidence with Controls</span></div>
+<h1>The first <span class="acc">18 months</span></h1><p class="sub">Can a screening team tell which partner batches to <span class="grn">pool, investigate or hold?</span>
+</p><div class="byline"><a class="back" href="./">&#8592; all documents</a> &nbsp; Kat Titterton &nbsp; San Francisco</div></header><h2>The first customer</h2>
+<p class="lead">A screening team receives another microscopy batch from a partner lab. Before combining it with the last screen, the scientist signing off needs to know what changed and which plates deserve a second look.</p>
+<p>Start with one sponsor, one partner and a disputed delivery they can replay. The partner runs the check locally using vehicle controls, the plate map and acquisition metadata. The sponsor receives a list of plates to review, the features that changed and a record of the decision. Compound identities and treated images can stay at the partner site.</p>
+<p>We seek <strong>about $1.8M for 18 months</strong> to start a nonprofit focused research organization (FRO). Its public contribution would be an independent, blinded test of batch acceptance. A second paid delivery would test whether customers return.</p>
+<p><strong>Where the pilot starts.</strong> In 118 follow-up runs at 11 JUMP labs, we asked which run each lab should review first. Control profile drift and cell count each picked the run with the least reproducible drug responses in 5 of 11 labs. They disagreed in four labs. A low match alone cannot establish that a batch failed.</p>
+<p>A new site has little local history. A large pool of other labs’ controls helped set a threshold in a retrospective test, but the advantage disappeared when we matched the number of plates. A simple local model did just as well. The <a href="whitepaper.html">white paper</a> describes these comparisons and their limits.</p>
+<h2><span class="num">01</span>What each phase must show</h2><figure><div class="fighead"><span class="fn">Fig. 1</span> From a retrospective check to a blinded trial</div>
+<div class="rm"><div class="ph"><b>0 &nbsp; Replay</b><span class="mo">months 0–3</span><span class="ln">Public JUMP data</span><span class="gt">Compare simple rules</span></div>
+<div class="ph hot"><b>1 &nbsp; Pilot</b><span class="mo">months 3–9</span><span class="ln">Three labs, one cell line</span><span class="gt">First paid delivery</span></div>
+<div class="ph"><b>2 &nbsp; Blind test</b><span class="mo">months 9–18</span><span class="ln">Known faults, second line</span><span class="gt">Check independent repeats</span></div>
+<div class="ph"><b>3 &nbsp; Transfer</b><span class="mo">months 18+</span><span class="ln">New sites and assays</span><span class="gt">Measure benefit at each site</span></div>
+<div class="fd f0">Bridge funding</div><div class="fd f1">First 18 months &nbsp; ~$1.8M</div><div class="fd f2">Five-year FRO</div>
+</div><figcaption>Proposed schedule. Test the value of an external reference at each new site before expanding.</figcaption></figure><div class="tw"><table><thead><tr><th scope="col">Phase</th><th scope="col">What we test</th><th scope="col">What would change the plan</th></tr></thead><tbody>
+<tr><td>0 &nbsp; Replay</td><td>Compare cell count, prior runs and external controls on the same public batches. Hold the number of reviews fixed.</td><td>If a simple local rule works as well, use it as the default.</td></tr>
+<tr><td>1 &nbsp; Pilot</td><td>Recruit three labs running U2OS. Record each buyer’s usual decision before showing the report. Test incoming batches before repeat results are available.</td><td>If partners cannot share profiles, score locally. If reports change no decisions, revisit the buyer’s need.</td></tr>
+<tr><td>2 &nbsp; Blind test</td><td>Test the alerts against independent repeats and deliberately introduced faults. Check a second cell line and compare two assays on the same cells.</td><td>If adjustment masks a known response, retain the original result and hold the correction.</td></tr>
+<tr><td>3 &nbsp; Transfer</td><td>Repeat at new sites. Compare local history with an external reference at equal plate counts, then add a larger pool.</td><td>If only sample size helps, concentrate on sites with limited history.</td></tr>
+</tbody></table></div>
+<p><strong>How we score a decision.</strong> Before the first delivery, agree on the number of batches the team can investigate and the minimum gain worth paying for. Count additional confirmed failures caught per 100 deliveries, unnecessary repeats and confirmed hits retained per 100 follow-ups. Audit a random sample of unflagged batches. Keep each original alert beside any adjusted score.</p>
 <h2><span class="num">02</span>The raise</h2>
-<p><strong>Recommendation: about $1.8M, the deck&#8217;s ask, to start a nonprofit FRO: 18 months to the first paying members, then the five-year FRO.</strong> The kill tests run first on public data; the money buys three partner labs, a paid pilot with a screening lab by month 9, the benchmark playground and a model for any cell. The product is a membership to the repository: labs join free by uploading, screening teams and AI teams subscribe; biotech companies come in through a free, private backup of their raw images.</p>
-<p>Why that size: it is the plan in section 3, line by line, at 2&#215;. The only choice is when to ask.</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Size</th>
-<th>When</th>
-<th>For</th>
-<th>Against</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>A · Ask now</td>
-<td>~$1.8M</td>
-<td>now</td>
-<td>18 months to the first paying members</td>
-<td>asked before brightfield is tested</td>
-</tr>
-<tr>
-<td><strong>B · Ask after the kill tests</strong></td>
-<td><strong>~$1.8M</strong></td>
-<td><strong>month 2–3</strong></td>
-<td><strong>judged on evidence; covers phases 1–2</strong></td>
-<td><strong>2–3 months of runway from savings or a grant</strong></td>
-</tr>
-</tbody>
-</table></div>
-<p>What follows is the five-year FRO, funded around months 15&#8211;18 on phase 1 proof (section 6). In years 4&#8211;5 a member spin-out carries the map and the standard is handed off, open for good (<a href="fro.html">the FRO page</a>).</p>
+<p>Seek the first grant once the public comparison and the pilot criteria are ready. Aim for a paid screening pilot by month 9. The proposed award would cover the team, three partner labs and the blinded benchmark. The amounts below are planning estimates.</p>
+<div class="tw"><table><thead><tr><th scope="col">Option</th><th scope="col">Amount</th><th scope="col">When</th><th scope="col">Trade-off</th></tr></thead><tbody>
+<tr><td>Ask now</td><td>~$1.8M</td><td>Now</td><td>More time to recruit partners, less evidence for the pilot.</td></tr>
+<tr><td>Ask after the replay</td><td>~$1.8M</td><td>Months 2–3</td><td>A stronger proposal requires two to three months of bridge support.</td></tr>
+</tbody></table></div>
+<p>In months 15–18, decide whether the evidence warrants a <a href="fro.html">five-year FRO</a>. In years 4–5, a member organization could take on paid operations if renewals cover costs. The benchmark and its scoring rules would remain independently governed.</p>
 <h2><span class="num">03</span>Use of funds</h2>
-<p>About 71% of the money is people; the benchmark playground and the partner labs are the lines that buy the moat. Each line is the plan; the contingency below it doubles the plan (estimates, not offers).</p>
+<p>People account for 71% of the $884k base plan. An equal contingency brings the total to $1.768M. The shares below describe the base plan before contingency.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -171,7 +121,7 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 <td>18 months</td>
 </tr>
 <tr>
-<td>scientific lead (me)</td>
+<td>scientific lead</td>
 <td>$180k</td>
 <td>20%</td>
 <td>18 months</td>
@@ -189,22 +139,22 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 <td>20% of salaries</td>
 </tr>
 <tr>
-<td>benchmark playground</td>
+<td>blinded benchmark</td>
 <td>$120k</td>
 <td>14%</td>
-<td>~60 plates &#183; planted faults</td>
+<td>~60 plates with planted faults</td>
 </tr>
 <tr>
 <td>partner-lab bench time</td>
 <td>$30k</td>
 <td>3%</td>
-<td>3 labs &#183; controls they already image &#183; reagent top-ups &#183; shipping</td>
+<td>three labs, existing control images, reagents and shipping</td>
 </tr>
 <tr>
 <td>compute and storage</td>
 <td>$45k</td>
 <td>5%</td>
-<td>images &#183; models &#183; hosting &#183; API</td>
+<td>control profiles, models, hosting and reporting</td>
 </tr>
 <tr>
 <td>legal, IP, insurance, accounting</td>
@@ -216,13 +166,13 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 <td>travel and partner visits</td>
 <td>$20k</td>
 <td>2%</td>
-<td>2 benchmark partners &#183; 3 labs</td>
+<td>two benchmark partners and three labs</td>
 </tr>
 <tr>
 <td>contingency</td>
 <td>$884k</td>
 <td>+100%</td>
-<td>most things take two to three times the time and money planned; we plan for 2&#215;</td>
+<td>reserve equal to the base budget</td>
 </tr>
 <tr>
 <td><strong>Total</strong></td>
@@ -232,207 +182,51 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
 </tr>
 </tbody>
 </table></div>
-<p>The order matters more than the split: nothing is spent on bench time until phase 0 passes, and the planted-failure set is sized by what phase 1 shows.</p>
-<h2><span class="num">04</span>Early hires</h2>
-<p>Four hires, each staged to the phase that needs it. An executive director comes before any of them, to run it. The first $1.8M pays for the executive director and the first hire, the ML engineer from month 7; the other three come with the five-year FRO. You hold the science.</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>#</th>
-<th>Role</th>
-<th>Starts</th>
-<th>Profile to look for</th>
-<th>Why then</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Founding ML engineer</td>
-<td>month 7</td>
-<td>image representation learning plus distribution shift; evaluates rigorously (grouped cross-validation, permutation nulls); fluent in the bioimage stack (CellProfiler, JUMP tooling); has shipped a benchmark or a paper someone reran</td>
-<td>phase 0 is entirely computational</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Assay and imaging scientist</td>
-<td>with the five-year FRO</td>
-<td>high-content imaging in brightfield and Cell Painting; has transferred an assay between sites; has run plates through cores and CROs; can design plates that fail on purpose</td>
-<td>phase 1 needs three sites run the same way</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Data platform engineer</td>
-<td>with the five-year FRO</td>
-<td>moves terabytes of images reliably; keeps each lab's data separate by design; watches cloud cost</td>
-<td>uploads from outside labs start in earnest</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Partnerships lead</td>
-<td>with the five-year FRO (fractional first)</td>
-<td>has sold to core facilities or pharma screening groups, or worked as a field scientist for an imaging or cell vendor; scientists trust them</td>
-<td>converting pilots to paid lines before the five-year FRO</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Where to look.</strong> ML: alumni of cell-profiling groups and of phenomics or ML-for-biology companies, and academic groups working on distribution shift. Assay: pharma screening groups, CROs, and core facility staff. Partnerships: field application scientists at imaging and cell companies.</p>
-<p><strong>Advisors, before hire 4.</strong> A bioimage-informatics academic from the JUMP circle (credibility and the reference); a head of screening at a pharma company (the buyer's view); a quality and standards expert who has run identity testing to published standards [1]; someone from a cell bank or vendor (the channel). Plus the employment counsel you already use, to keep the FRO clear of any prior-employer IP question.</p>
-<p><strong>Not yet.</strong> A sales team or a wet lab of your own: cores and CROs cover bench work until the planted-failure set proves what an in-house lab would add.</p>
-<h2><span class="num">05</span>Membership and revenue</h2>
-<p>Identity testing already has a price: $217 per human STR sample at ATCC [1], $255 with a database search at the Johns Hopkins core [2]. That buys one identity check. Membership buys a behaviour check on every batch and the repository behind it, so it is priced per cell line per quarter; the quarter is a starting cadence, and the drift measured so far argues for more often.</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Member</th>
-<th>Price (proposed)</th>
-<th>What&#8217;s at stake for them</th>
-<th>Role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Academic labs and cores</td>
-<td>free for labs that share their control images; ~$500&#8211;1,000 per line-quarter for a private check</td>
-<td>the paper</td>
-<td>grows the map</td>
-</tr>
-<tr>
-<td>Pharma and CRO screening teams</td>
-<td>~$5&#8211;15k per line-quarter, or a site licence</td>
-<td>the screen; one late-caught line cost ~$2.6M</td>
-<td>first revenue</td>
-</tr>
-<tr>
-<td>AI labs and model builders</td>
-<td>by API, priced by use; the most</td>
-<td>a model that fails on another lab&#8217;s cells</td>
-<td>main revenue</td>
-</tr>
-<tr>
-<td>Companies that buy cell data</td>
-<td>~$10&#8211;50k per dataset placed on the map</td>
-<td>data they did not make and must trust</td>
-<td>data revenue</td>
-</tr>
-<tr>
-<td>Cell banks and vendors</td>
-<td>a membership for each line they sell: every lot checked against the field before it ships</td>
-<td>the lot and every lab that bought it</td>
-<td>the channel</td>
-</tr>
-<tr>
-<td>Later: bad-lot alerts</td>
-<td>part of membership</td>
-<td>every screen run on a drifting lot</td>
-<td>only the network can make it</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Unit economics (derived, not measured).</strong> One pharma site with 10 active lines at $5k per line-quarter is ~$200k a year; twenty such sites is ~$4M a year before AI, dataset or vendor memberships. Against a single ~$2.6M failure, $50k a year is under 2% of the loss it prevents. For the size of the whole problem, about $28B a year of US preclinical research is irreproducible, with reagents and reference materials the largest share [3].</p>
-<p><strong>What never gets sold.</strong> Rankings of instruments, or the right for a vendor to grade its own lot. The benchmark can be licensed; the verdict cannot.</p>
-<h2><span class="num">06</span>What the five-year FRO is funded on</h2>
-<p>The five-year pitch is traction, not the 99.9%. By about month 15, these should be true:</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Evidence</th>
-<th>Target by month 15</th>
-<th>Why a funder cares</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Kill tests</td>
-<td>all three reported, including any that narrowed the product</td>
-<td>the risk that was science is now known</td>
-</tr>
-<tr>
-<td>Labs uploading</td>
-<td>3+ institutions on one line, uploading every quarter</td>
-<td>the cold start is solved</td>
-</tr>
-<tr>
-<td>Checks that hold up</td>
-<td>agreement with independent checks at all three sites</td>
-<td>the product works outside your hands</td>
-</tr>
-<tr>
-<td>Paying members</td>
-<td>2+ paying, at least one pharma or CRO</td>
-<td>someone pays at the proposed price</td>
-</tr>
-<tr>
-<td>Second line</td>
-<td>the reference extended past U2OS</td>
-<td>the method is not one cell line</td>
-</tr>
-<tr>
-<td>Planted-failure set</td>
-<td>designed and started</td>
-<td>the moat is under construction</td>
-</tr>
-</tbody>
-</table></div>
-<h2><span class="num">07</span>Trade-offs to decide</h2>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Decision</th>
-<th>Short-term cost</th>
-<th>What it buys</th>
-<th>Recommendation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Free membership for contributing labs</td>
-<td>academic revenue</td>
-<td>the reference and, later, bad-lot detection</td>
-<td class="mk"><span class="yes">&#10003;</span></td>
-</tr>
-<tr>
-<td>Price per line per quarter, not per plate</td>
-<td>revenue that tracks usage</td>
-<td>repeated uploads over time, which build the reference</td>
-<td>per line</td>
-</tr>
-<tr>
-<td>Ask after the kill tests, not before</td>
-<td>2–3 months without outside money</td>
-<td>funding judged on evidence</td>
-<td>wait</td>
-</tr>
-<tr>
-<td>Lead with the benchmark, or with the paid check</td>
-<td>revenue from paid checks arrives later</td>
-<td>the benchmark starts from public data and about 60 plates with planted faults (section 3), and one open call asks for benchmarks and evaluations of biological AI models (<a href="funders.html">funder brief</a>); the check stays free to the labs whose controls keep it honest</td>
-<td>the benchmark first; the check free to labs that share</td>
-</tr>
-<tr>
-<td>Instrument makers as a channel</td>
-<td>the easiest distribution</td>
-<td>none that survives: neutrality is the moat</td>
-<td>license the benchmark only</td>
-</tr>
-<tr>
-<td>Cores and CROs instead of an own lab</td>
-<td>less control of the bench</td>
-<td>18 months of runway</td>
-<td>outsource until phase 2</td>
-</tr>
-<tr>
-<td>Who leads it</td>
-<td>an executive director&#8217;s salary</td>
-<td>someone whose job is to run it, while you build the science</td>
-<td>an executive director, and a nonprofit home</td>
-</tr>
-</tbody>
-</table></div>
+<p>Use partner labs and imaging cores for bench work. Size the blinded test around the discrepancies observed in phase 1. Keep the people adjudicating repeat results unaware of the proposed flags.</p>
+<h2><span class="num">04</span>Team and hiring</h2>
+<p>An executive director would run the organization. Katherine Titterton would lead the science. Her work includes Cell Painting and co-invention on <a href="patents.html">four U.S. patents</a>. The initial budget covers both leads and a machine learning engineer starting in month 7.</p>
+<div class="tw"><table><thead><tr><th scope="col">Role</th><th scope="col">Start</th><th scope="col">Work to deliver</th></tr></thead><tbody>
+<tr><td>Founding ML engineer</td><td>Month 7</td><td>Build a reproducible scoring pipeline and test transfer with labs and batches held out.</td></tr>
+<tr><td>Assay and imaging scientist</td><td>Five-year FRO</td><td>Manage independent repeats and cross-site assays in brightfield and Cell Painting.</td></tr>
+<tr><td>Data platform engineer</td><td>Five-year FRO</td><td>Keep data separate by site, version the decision records and track the cost of each delivery.</td></tr>
+<tr><td>Partnerships lead</td><td>Five-year FRO, initially part time</td><td>Recruit screening sponsors and track paid renewals.</td></tr>
+</tbody></table></div>
+<p>Recruit advisors from bioimage informatics, pharmaceutical screening, cell banking and quality standards. Ask each to review the scoring rules before enrollment.</p>
+<h2 id="fees"><span class="num">05</span>What a buyer might pay for</h2>
+<p>Identity testing offers a useful contrast. An STR identity check costs $217 at ATCC [1] or $255 with a database search at Johns Hopkins [2], according to the September price check. The pilot asks whether the next batch supports the intended analysis.</p>
+<div class="tw"><table><thead><tr><th scope="col">Buyer or partner</th><th scope="col">Proposed price</th><th scope="col">Decision supported</th></tr></thead><tbody>
+<tr><td>Academic labs and cores</td><td>Free for contributors, ~$500–1,000 per line per quarter for private reviews</td><td>Investigate a drift alert before pooling runs.</td></tr>
+<tr><td>Pharma and contract screening teams</td><td>~$5–15k per line per quarter, or a site license</td><td>Accept a delivery, request a repeat or hold it for review.</td></tr>
+<tr><td>Model teams</td><td>API pricing open</td><td>Rerun the same acceptance test after an encoder or normalization change.</td></tr>
+<tr><td>Cell data buyers</td><td>~$10–50k per dataset</td><td>Check which batches meet the agreed acceptance criteria.</td></tr>
+<tr><td>Cell banks and vendors</td><td>Terms open</td><td>Explore lot comparisons only where independent sites have overlapping lots.</td></tr>
+</tbody></table></div>
+<p><strong>A scenario to test.</strong> One site with ten lines at $5k per line per quarter would pay $200k a year. Twenty such sites would generate $4M annually before service costs. No buyer has committed to these prices.</p>
+<p>The broader <a href="../archive.html#A22">market scenario</a> assumes 400 screening labs ($64M), 150 data buyers ($15M), 25 panel sites ($3.75M) and ten benchmark partners ($1M). These assumptions total <strong>$83.75M per year</strong>, rounded to $84M. The $8.4M year-five target assumes 10% uptake. Both demand and operating costs at that scale remain unverified. Estimates of irreproducible research costs [3] do not establish willingness to pay.</p>
+<p>Charge for private checks, integration and support. Keep the scoring rules public. A member’s fee cannot determine its grade.</p>
+<h2><span class="num">06</span>Evidence for five-year funding</h2>
+<p>By month 15, the team should be ready to report against these targets, including any missed milestones.</p>
+<div class="tw"><table><thead><tr><th scope="col">Evidence</th><th scope="col">Proposed target</th></tr></thead><tbody>
+<tr><td>Public analysis</td><td>Report where external controls add value and where local checks tie or win.</td></tr>
+<tr><td>Recurring deliveries</td><td>At least three institutions submit quarterly reports on one shared cell line.</td></tr>
+<tr><td>Independent checks</td><td>Report findings at every site, including false alarms and missed failures.</td></tr>
+<tr><td>Paying members</td><td>At least two, including a pharma sponsor or contract research organization. Track whether a buyer pays for a second delivery.</td></tr>
+<tr><td>Transfer</td><td>Start testing a second cell line beyond U2OS.</td></tr>
+<tr><td>Blinded benchmark</td><td>Start the test set and lock the rules before revealing outcomes.</td></tr>
+</tbody></table></div>
+<h2><span class="num">07</span>Operating choices</h2>
+<div class="tw"><table><thead><tr><th scope="col">Decision</th><th scope="col">Proposed approach</th><th scope="col">Trade-off</th></tr></thead><tbody>
+<tr><td>Lab participation</td><td>Offer free reviews for approved contributions.</td><td>Early academic revenue is lower.</td></tr>
+<tr><td>Pricing</td><td>Test a quarterly fee per line.</td><td>Fees may lag usage.</td></tr>
+<tr><td>Public benchmark</td><td>Publish the protocol and retired test cases. Keep fresh outcomes blinded.</td><td>Ongoing review costs.</td></tr>
+<tr><td>Vendor involvement</td><td>Invite benchmark participation under the same rules.</td><td>No self-grading.</td></tr>
+<tr><td>Bench work</td><td>Use partner labs and cores through phase 2.</td><td>Less scheduling control.</td></tr>
+</tbody></table></div>
+<p>Related documents include the <a href="funders.html">funder brief</a> and <a href="convergent-research-fro.html">Convergent Research proposal</a>.</p>
 <h2>References</h2>
-<p>Checked for this doc on 28 September 2026. All are primary. Salaries, prices and budgets not cited here are proposals.</p>
+<p>External price checks date to 28 September 2026.</p>
 <ol>
-<li>ATCC. FTA Sample Collection Kit for Human Cell Authentication Service (STR), 135-XV. <a href="https://www.atcc.org/products/135-xv">atcc.org</a> · service standards: <a href="https://www.atcc.org/services/cell-authentication/human-cell-str-testing">atcc.org</a></li>
+<li>ATCC. FTA Sample Collection Kit for Human Cell Authentication Service (STR), 135-XV. <a href="https://www.atcc.org/products/135-xv">atcc.org</a> &nbsp; service standards at <a href="https://www.atcc.org/services/cell-authentication/human-cell-str-testing">atcc.org</a></li>
 <li>Johns Hopkins Genetic Resources Core Facility. Cell line authentication. <a href="https://grcf.jhmi.edu/service/cell-line-authentication/">grcf.jhmi.edu</a></li>
 <li>Freedman LP, Cockburn IM, Simcoe TS. The economics of reproducibility in preclinical research. <em>PLoS Biology</em> 13(6):e1002165, 2015. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4461318/">PMC</a></li>
-</ol></main></body></html>
+</ol><nav class="docnav" aria-label="Related documents"><a href="./">All documents</a><a href="../">Deck</a><a href="whitepaper.html">Science</a><a href="product-vision.html">Product</a><a href="patents.html">Patent record</a><a href="roadmap.pdf">PDF</a></nav></main></body></html>

@@ -169,9 +169,15 @@ def anchors(deck):
     return deck.replace(HOOK, ANCHOR_ID + HOOK, 1).replace(WATCH, WATCH + ANCHOR_GO, 1)
 
 
+from briefing import talk as presentation
+# Finish both builds before replacing the on-disk archive used as input.
 if out_path == 'index.html':
-    open(FULL, 'w').write(anchors(assemble(stored, talk=False)))      # the full deck, kept and published as the archive
+    archive = anchors(assemble(stored, talk=False))
 deck, CODES = trim(anchors(assemble(stored, talk=True)))
-deck = reorder(deck)
-open(out_path, 'w').write(deck)
-print('written', out_path, len(deck) // 1024, 'KB;', len(json.loads(re.search(r'const META=(\[.*?\]);', deck, flags=re.S).group(1))), 'slides')
+deck = presentation.render(reorder(deck))
+if out_path == 'index.html':
+    with open(FULL, 'w', encoding='utf-8') as out:
+        out.write(archive)
+with open(out_path, 'w', encoding='utf-8') as out:
+    out.write(deck)
+print('written', out_path, len(deck) // 1024, 'KB')
