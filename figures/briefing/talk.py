@@ -41,7 +41,7 @@ views={
 4:[
  ('Reference map','Each point is a DMSO well','Lab pairs with similar counts were no closer on this 2D map (rank correlation 0.01). The distances at right use all features.',[R2,('Count test',analysis+'#counts-and-texture'),white]),
  ('Batch drift','Both traces use lab 2’s first batch as the baseline','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
- ('Control check','Four test wells per plate. Median and 10th–90th percentiles over 100 splits','The model scored 72 and 20 wells per split. Texture accounted for 89.3% of Batch 11’s squared shift from baseline in a separate analysis.',[pair_link,('Batches',results('by_batch')),res('Texture','e6-what-moved-source_2-first-flag.json'),('Methods',analysis)])],
+ ('Control check','Four test wells per plate. Median and 10th–90th percentiles over 100 splits','In the fields shown, Batch 11 had 8.9× the mean raw DNA intensity and 9.1× the cell body signal of Batch 7. The model flags unusual profiles.',[pair_link,('Batches',results('by_batch')),('Intensity',analysis+'#raw-intensity'),('Methods',analysis)])],
 5:[
  ('Lab identification','38,063 held-out wells, 601 shown','We held out entire plates when testing the linear classifier. Adding squared features raised balanced accuracy to 44.3%.',[res('Map data','e22-points.csv'),R20,white]),
  ('DMSO alignment',alignment.caption,alignment.details,[res('JUMP data','e12-points.csv'),('Statistics',analysis+'#agreement-across-labs'),white]),
@@ -98,7 +98,10 @@ def edit(m):
         t=decision.threshold(alignment.replace_chart(t))
         t=t.replace('After DMSO alignment, a linear model’s','With DMSO alignment, a linear model’s').replace('From one lab to five, maps differ 55% less','Five-lab maps differ 55% less than one-lab maps').replace('Drug response agreement then levels off','Agreement on known drugs rose most at first')
     if k==6:t=decision.decision(t)
-    if k in (7,8):t=business.transform(t,k)
+    if k in (7,8):
+        t=business.transform(t,k)
+        if k==8:
+            t=t.replace('{benchmark_link}',link(('normalization benchmark',web+'benchmark/')))
     if k==10:t=other.index(t,link,web,analysis)
     if k==9:
         t=t.replace('There&#8217;s a tile for your lab.','There’s a tile for your lab').replace('Let&#8217;s map &#8220;normal&#8221; together.','Let’s map “normal” together').replace('Have control images? Talk to me.','Talk to Kat Titterton').replace('to start a nonprofit FRO, 18 months','for the first 18 months').replace('font-size:72px; font-weight:700;','font-size:64px; font-weight:700;')

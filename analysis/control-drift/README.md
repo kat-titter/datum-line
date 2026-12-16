@@ -32,6 +32,23 @@ These fields illustrate the comparison. The batch counts summarize all available
 
 To regenerate the figures from the repository root, install Node.js 18 or later, curl and ImageMagick. Use the same pinned JUMP metadata as the analysis, with `plate.csv.gz`, `well.csv.gz`, `microscope_config.csv` and `COMMIT` in `metadata/`. Then run [the renderer](../../figures/lab2_fields.mjs) with `node figures/lab2_fields.mjs`. The web and PDF builds use the checked-in composites.
 
+## Raw intensity
+
+**How much brighter was Batch 11?** We measured every pixel in each 16-bit source field, including background, before applying the display transform. The two C04 images on slides 3 and 4 show one field per batch. At a second DMSO position, A02, we checked site 1 on every plate in both batches. Each plate contributes one field to that comparison.
+
+| Well and channel | Batch 7 mean | Batch 11 mean | Ratio of means |
+| --- | ---: | ---: | ---: |
+| C04, DNA | 75.7 | 670.2 | 8.9× |
+| C04, AGP (cell body) | 636.8 | 5,790.1 | 9.1× |
+| A02, DNA | 67.2 | 779.5 | 11.6× |
+| A02, AGP (cell body) | 736.7 | 7,768.1 | 10.5× |
+
+In both channels at A02, all five Batch 11 fields had higher mean pixel values than all 18 Batch 7 fields. This check samples one well position per plate. It cannot separate the effects of acquisition settings, staining, background and cell state. The model on slide 4 scores multivariate profiles. This comparison does not establish which features caused the flags.
+
+[Measurements, checksums and TIFF links](lab2_intensity.csv) · [Reproduction script](brightness.py)
+
+Run `python analysis/control-drift/brightness.py` from the repository root with NumPy, Pillow, curl and the pinned JUMP metadata. The script checks DMSO identity, downloads the plate manifests and 50 TIFFs, and verifies the four C04 files against the image manifest.
+
 ## Counts and texture
 
 Did labs with similar counts cluster on the control map? We compared the 55 pairwise distances between lab centers on the [two-dimensional map](../../results/e2-embedding.csv) with absolute gaps in each lab’s median batch count. We excluded the deliberately oversampled example plate. A two-sided test shuffling lab labels 99,999 times gave Spearman ρ = 0.011 and *p* = 0.934. The map offers little evidence of clustering by count. This analysis uses lab summaries, so it cannot determine the density of a particular displayed field.

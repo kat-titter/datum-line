@@ -1,0 +1,35 @@
+{
+  "4": {
+    "splits": 1000,
+    "center_matches": 89.715,
+    "z_matches": 94.096,
+    "z_wins": 754,
+    "ties": 58,
+    "center_wins": 188,
+    "center_share": 0.2294476,
+    "z_share": 0.2082106,
+    "center_lower_share": 423
+  },
+  "8": {
+    "splits": 1000,
+    "center_matches": 90.848,
+    "z_matches": 100.855,
+    "z_wins": 983,
+    "ties": 5,
+    "center_wins": 12,
+    "center_share": 0.1699968,
+    "z_share": 0.1406906,
+    "center_lower_share": 328
+  },
+  "16": {
+    "splits": 1000,
+    "center_matches": 91.634,
+    "z_matches": 103.411,
+    "z_wins": 999,
+    "ties": 0,
+    "center_wins": 1,
+    "center_share": 0.1307338,
+    "z_share": 0.1050088,
+    "center_lower_share": 267
+  }
+}
