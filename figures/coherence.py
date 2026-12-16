@@ -533,13 +533,7 @@ SKILL_ICONS = {'cell imaging, AI': 'measure', 'automated screening': 'plate', 'e
                'electrophysiology': 'spike', 'neuroscience, math': 'degree'}       # one drawn noun before each skill
 COMPOUNDS_IMAGED = '100,000+'
 FT_CSS = '.ft{transition:opacity .4s ease}.step-1 .ft,.step-2 .ft{opacity:0}'
-# The granted US patents the founder is a co-inventor on, assignee AxiomBio, Inc., all from provisionals of 8 Mar 2024. Read from each
-# patent's front page and claim 1 on the USPTO full text (image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/<number>), 6 Dec 2026.
-# US 12,755,815 carries the bioisostere title, and its claim 1 is the toxicity-analysis-tree method. Tile 02a counts them; the reader's
-# layer lists them. Pending continuations and the PCT filing are named in README section 5, not counted.
-GRANTED_PATENTS = [('12,367,951', 'B1', 'Optimizing molecule toxicity by replacing target fragments with bioisosteres', 2025),      # (number, kind, title, year)
-                   ('12,437,846', 'B2', 'Identifying drivers of molecule toxicity using toxicity analysis trees', 2025),
-                   ('12,755,815', 'B2', 'Optimizing molecule toxicity by replacing target fragments with bioisosteres', 2026)]
+from patents import GRANTED_PATENTS
 
 
 REVEAL_CSS = ('.flow .s{opacity:0;pointer-events:none;transition:opacity .5s ease}.step-1 .s1{opacity:1;pointer-events:auto}'
@@ -723,10 +717,9 @@ def a5_pair(deck):
 
 
 PAGER = parts.PAGER_RE
-TITLE = 'Datum Line: Do my cells look &#8220;normal&#8221;?'
-DESCRIPTION = ('Datum Line is a shared repository of raw cell images from every lab, on one map. Labs join free by sharing their controls '
-               'and keep a share; screening teams and AI teams pay for membership.')
-PREVIEW = 'Confidence with controls: every plate imaged, placed on the map.'
+TITLE = 'Datum Line | Confidence with Controls'
+DESCRIPTION = 'Can we pool this batch? A proposed independent benchmark for combining cell imaging data across labs.'
+PREVIEW = 'Compare incoming screens with local history and matched controls. Explore results from 11 JUMP labs.'
 FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700'
          '&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap">')
 

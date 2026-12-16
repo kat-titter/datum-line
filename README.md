@@ -1,52 +1,90 @@
 # Datum Line
 
-**Do my cells look normal? Confidence with controls.** Datum Line is a shared repository of raw cell images from every lab, on one map, which makes cell data from any lab comparable with any other lab's. Labs join free by sharing their controls and keep a share; screening teams and AI teams pay for membership. Proposed as a nonprofit focused research organization (FRO): the holder of a reference must not profit from the answer ([one page](docs/fro.html)).
+**Confidence with Controls**
 
-**View it:** https://kat-titter.github.io/datum-line/&emsp;**PDF:** [`datum-line-deck.pdf`](datum-line-deck.pdf)&emsp;**Documents:** [`docs/`](https://kat-titter.github.io/datum-line/docs/)
+A partner lab delivers a new batch of microscopy images. Cell counts look familiar. Can the screening team combine the new plates with its last screen?
 
----
+Datum Line is a proposed check for that decision. It compares the shape, size and staining of cells in solvent-only wells with previous runs. A scientist can then inspect the plates that changed and check whether known drugs still produce the expected responses.
+
+[Open the deck](https://kat-titter.github.io/datum-line/) &nbsp; [Deck PDF](datum-line-deck.pdf) &nbsp; [Documents](https://kat-titter.github.io/datum-line/docs/) &nbsp; [Reproduce the control analysis](analysis/control-drift/README.md)
 
 ## 1. The idea
 
-Every result in biology is a difference from a control, and nobody checks the control against anyone else's. A plate can pass every local QC rule while its DMSO wells look like a different lab's. Normal is a comparison no lab can make alone.
+A lab can run the comparison locally using its plate map, acquisition settings and negative controls. In these data, the vehicle is dimethyl sulfoxide (DMSO), the solvent used to deliver a compound. DMSO wells contain no test drug. A lab can keep compound identities and treated images on site.
 
-Datum Line places a lab's control wells on a map of every lab running the same line, from images it already takes, and says where its cells sit, how far they have moved and which features moved. It starts as a map; the product is a membership to the repository: screening teams first, for a check on every batch, then AI teams by API, for raw images any lab, agent or company can trust. Three questions open onto that one map: a scientist's (*do my cells look normal?*), a model team's (*did it learn the cells, or the lab?*) and a dataset's (*does this data convert?*).
+For each delivery, preserve the original measurements, flag changes and show which wells contributed. Check the response to known drugs separately. A shift can have a biological or technical cause, and a batch with familiar controls can still fail to reproduce a drug response.
 
-**The name.** A datum line is the line a surveyor measures from: mean sea level on a map. *Datum* is Latin for "a thing given", and the singular of data. Here the datum is one lab's controls, and the line is the field's shared "normal" they are measured from. The line is also the cell line.
+| Decision | What the reviewer needs |
+| --- | --- |
+| **Pool** | The agreed checks pass and reference drugs reproduce within tolerance for the intended use. |
+| **Investigate** | The controls shifted. Review the affected plates against comparable earlier runs and the acquisition record. |
+| **Hold** | The evidence is too sparse or a reference response failed. Keep the delivery separate until the discrepancy is resolved. |
+
+These are proposed decisions. The public analysis is retrospective. The [product vision](docs/product-vision.html) explains how to test them prospectively.
+
+The name comes from surveying. A datum line is a reference for measurements, such as mean sea level. Here the datum is one lab’s controls, and the line is both the reference and the cell line.
 
 ## 2. How to read the deck
 
-- **Scroll**, or use **↑ ↓ / Space / Page Up / Page Down**. **Home / End** jump to either end.
-- Slides **02** to **06** step through states: **click** (or press **→**). Three on 02 and 06, two on 03, 04 and 05.
-- Animations play as each slide scrolls into view.
-- Slides 01–10 are the talk: the title; who is asking, the question asked at every bench, and how a lab onboarding a new cell line answers it today, alone (search, ask, guess); one scientist's answer from the controls she already images, her cells beside every lab's normal, and the data behind it (AMG900 enlarges nuclei in all eleven labs); then the field: one lab or eleven, and why now (more public cell data meets AI's thirst for pooled data, and a model trained on the pool learns the lab first); eleven labs, eleven normals, on a nested scale from cell to lab, and a lab's own normal moving over months with its drug answers; aligned on controls, labs fall into harmony, what is left is each drug's real effect, and it compounds as labs join; the market and its path; who else, and why not them; what the money buys; and where it goes, with the ask. The archive keeps the slots in their build order (its 03 to 05 are the talk's 04, 05 and 03). Each talk slide's foot line says where its key numbers come from (a results file, a board or a numbered reference); press **D** for the full figure legends. The **appendix** is one index page: a row for each question a judge is likely to ask, linking to the board, document or results file that answers it. All 25 boards are in the [archive](https://kat-titter.github.io/datum-line/archive.html) under their codes, each at its own address (`archive.html#A7`), and a talk slide that points to a board says so ("archive A6"). The archive also keeps two views the talk no longer shows: slide 02's eleven cells and slide 04's check on one new batch (`archive.html#04b`).
+Scroll to a slide or click to advance one view. Space, the right arrow and Page Down also advance. The left arrow and Page Up go back. Home and End jump to the first and last slides. Press **D** to toggle short methods.
+
+| Slide | What to look for | Views |
+| --- | --- | ---: |
+| 01 | Confidence with Controls | 1 |
+| 02 | The scientific lead, the question and how labs answer it today | 3 |
+| 03 | A batch comparison and the [AMG 900 example](explainers/amg900/index.html) | 2 |
+| 04 | Images from different labs and a test of lab identification | 2 |
+| 05 | Differences across labs, drift within one lab and a model trained on solvent-only wells | 3 |
+| 06 | Alignment, drug responses, the reference and the equal-plate calibration test | 4 |
+| 07 | A proposed pilot with recurring partner deliveries | 1 |
+| 08 | Existing methods and alternatives | 1 |
+| 09 | The funding proposal | 1 |
+| 10 | The invitation to partners | 1 |
+
+The PDF prints each view and a one-page appendix index, for **20 pages**. The [archive](https://kat-titter.github.io/datum-line/archive.html) retains 25 supporting boards and earlier views. Its slides 03, 04 and 05 correspond to the talk’s 04, 05 and 03. The earlier market scenario remains on [board A22](https://kat-titter.github.io/datum-line/archive.html#A22).
 
 ## 3. The evidence
 
-All data shown is public: the **JUMP Cell Painting** consortium dataset (cpg0016), CC0.
+The data come from the public [JUMP Cell Painting study](https://github.com/jump-cellpainting/datasets) (cpg0016, CC0). Each lab is one JUMP data-generating center.
 
-- **Labs are recognisable.** On 93,228 DMSO control wells from 1,872 plates in eleven labs, a classifier names the lab from control wells alone at 99.9% balanced accuracy against 9.1% chance, on plates it never saw.
-- **A lab can move without seeing it.** Replayed batch by batch, one lab's last three batches sit further from its own June baseline than from another lab, while their cell counts stay inside the lab's own range. Across the field 6 of 129 batches do this.
-- **The move predicts the answer.** Inside labs, the further a batch has drifted, the less its measured effect of the same positive controls agrees with the lab's own first batch: Spearman -0.71 over 118 batches.
-- **Same drug, same dose, different picture.** RSL3 at 10 µM in the three labs that ran it at that dose leaves 14–22% of cells in each, yet its wells agree 0.90 inside a lab and 0.49 across labs; the eight positive controls on the same plates split the same way (`results/e16`, seven wells: an example, not proof). JUMP ran a fourth lab at 0.625 µM; it is left out.
-- **Every lab ranks the same drug first; below it the order moves.** Seven positive controls at 5 µM on 1,829 plates: AMG900 enlarges nuclei in all eleven labs (×1.3 to 2.1 by each lab's own released profile, median ×1.9) and is first in every lab's order. The whole order agrees between labs at Spearman 0.71 (55 lab pairs; a lab against itself 1.00; chance 0.00), 0.54 without AMG900: the six drugs that move nuclear area by under 15% change places from lab to lab. One list with each drug measured in a different lab keeps the order at 0.46 on raw pixels and 0.86 as a ratio to each lab's own DMSO; rescaling each lab by its answer to the other shared drugs did not improve it (0.79). On the wells slide 03 shows (05 in the archive), one lab's own profile gives ×1.36 where one analysis of its images gives ×1.95 (`results/e19`).
-- **Aligned on controls alone, labs look alike, and every lab reads its known drugs more clearly.** Each lab's DMSO wells are moved onto the other labs' (mean and covariance), and its drug wells make the same move. A classifier then names the lab from held-out DMSO wells 11.8% of the time, against 99.9% as measured and 9.1% chance (44.3% given squared features: the centre aligns, the spread does not; `results/e20`). A model trained on ten labs names the compound in the eleventh 1.5 AUC points better (0.4 to 2.8, 95%), higher in 11 of 11 labs; six labs were already near the ceiling (`results/e21`). Agreement on the same drugs rises over the first few labs in the reference and is flat after.
-- **A known answer can fail silently.** In four consecutive batches of one lab, 65 plates, the wells the public plate map labels as positive controls show no effect.
+### When cell counts agree
 
-Every number is produced by a script in [`analysis/`](analysis/) and stored in [`results/`](results/). [`results/SUMMARY.md`](results/SUMMARY.md) is the full table, and [`analysis/README.md`](analysis/README.md) says how to reproduce it, what did not reproduce from earlier versions of this deck, how each claim was red-teamed, and its limits.
+In lab 2, a one-class support vector machine learned the distribution of DMSO profiles in the first run. Four vehicle wells per plate set the center, and four other wells were scored. The drug comparison measures the similarity of reference drug responses to the first run. Higher values indicate more similar response directions.
 
-The evidence shown is fluorescence (Cell Painting). The product bets on label-free brightfield: a frozen vision model already names the lab from one brightfield image at 99.5% across 8 labs (median of 20 splits), at least as well as the six-dye profile of the same wells (98.8%, its frame-size columns removed) on 19 of 20 splits, with the same labs, wells and held-out batches for both (`results/e17`); placing a raw image on the map is next (boards A3 and A7).
+| Lab 2 | Estimated cells per well | Vehicle wells flagged | Drug agreement |
+| --- | ---: | ---: | ---: |
+| Run 6 | 164.5 | 8.3% | 0.860 |
+| Run 11 | 165.0 | 60.0% | 0.628 |
 
-**Open, owned, verifiable.** The code is MIT; the data is JUMP's, CC0; every number above comes from a script here. In the product, labs keep their data and a share of every membership that uses it, records are signed and timestamped so anyone can check them (proposed), and there is no crypto token (board A24).
+We selected this pair after inspecting the data. Flag rates are medians across 100 splits of the sampled wells and baseline plates. The projection used information across runs, and the two comparisons can share vehicle data. See the [batch table](analysis/control-drift/by_batch.csv) and [methods](analysis/control-drift/README.md).
 
-## 4. Business model
+**Which run should a lab review?** In a separate test of 118 follow-up runs, each lab had one review. The largest shift in full control profiles and the largest change in cell count each picked the run with the lowest drug agreement in **5 of 11 labs**. The least consistent run may still be valid. This [comparison](analysis/control-drift/triage.csv) gives no clear winner.
 
-Proposed, not yet validated. The product is a membership to the shared repository of raw control images. Labs and cores join free by uploading; they are the map, and each keeps its data and a share of every membership that uses it. Groups that screen continuously pay first, per line per quarter (~$5–15k); companies that buy cell data pay per dataset; AI teams pay the most, by API. The check on every batch comes with membership. Why now: data sells, and cell data does not convert between sites [10]–[13]. Details on boards A5 and A9 to A11 (archive A23 prices cell data).
+**Can a new lab borrow a cutoff?** For a target vehicle flag rate of 5%, the median calibration error was 3.28 percentage points using a lab’s first run and 1.25 using all other labs’ first runs. At equal plate counts, the external error was 3.33. The lab’s own prior runs gave 1.24 and a local statistical threshold gave 1.15. All methods used the same two-dimensional projection. The [calibration test](analysis/control-drift/calibration.csv) suggests a benefit from having more samples. A distinct advantage from adding other labs remains unproven.
 
-## 5. References cited in the deck
+### What the controls can tell us
 
-1. Ewald JD, Titterton KL, et al. Cell Painting for cytotoxicity and mode-of-action analysis in primary human hepatocytes. *Cell Systems*, 2026.
-2. Seal S, Dee W, … Titterton K, … Carpenter AE. Counting cells can accurately predict small-molecule bioactivity benchmarks. *Nature Communications*, 2026.
+- **Lab identity.** A classifier identified the lab with 99.9% balanced accuracy on held-out plates, against 9.1% chance. [E1](results/e1.json) used 93,228 DMSO wells from 1,872 plates in 11 labs. Instrument, staining and handling differences can all contribute.
+- **Drift.** [E9](results/e9-replay.json) flagged 6 of 129 runs where most plates were closer to another lab’s center than to their own first run. Lab 2’s last three runs met this rule while cell counts stayed in range. Greater drift accompanied lower agreement with baseline drug responses within labs (Spearman −0.71 over 118 follow-ups in [E10](results/e10-certificate-predicts-answer.json)). Only one of [four runs with weak positive controls](results/e11-known-answer.json) met the E9 rule.
+- **Strong and weak responses.** Across 1,829 plates, AMG 900 ranked first for nuclear enlargement among seven reference drugs at 5 µM in every lab. Nuclear area was 1.3–2.1 times the local DMSO value. Median rank agreement across 55 lab pairs fell from 0.71 to 0.54 when AMG 900 was removed. [E19](results/e19-rank-order.json) also compares pixel measurements and normalized ratios. In [E16](results/e16-same-perturbation.json), seven RSL3 wells at 10 µM gave profile agreement of 0.90 within labs and 0.49 between labs. The sample is small.
+- **Alignment.** After aligning profiles on DMSO wells, a linear classifier identified the lab with 11.8% balanced accuracy. Adding squared features raised accuracy to 44.3% ([E20](results/e20-alignment-by-labs.json)). For the same drugs across labs, agreement rose from 0.761 with local scaling to 0.782 after alignment, improving in [107 of 125 runs](results/e12-field-normalization.json).
+- **Transfer to another lab.** With labeled wells from one training lab at a time and AMG 900 excluded, compound identification rose from 0.8537 to 0.8931 mean ROC AUC across 11 held-out labs ([E21](results/e21-auc-lift.json)). Both methods used a shared representation learned on DMSO. The comparison measures alignment within that representation. [Fixed control positions](results/e22-variance-by-factor.json) could help identify the drug. Independent layouts are needed to test generalization.
+- **Brightfield.** On matched wells from eight labs, a frozen image model identified the lab with median accuracy of 99.5% using a brightfield image, compared with 98.8% for a six-dye profile across 20 splits. [E17](results/e17-same-labs-every-input.json) leaves open whether brightfield can support the same batch decision.
+
+The [analysis guide](analysis/README.md) describes the scripts, sensitivity checks and earlier findings that changed. The [results summary](results/SUMMARY.md) covers the original experiments. The [control drift analysis](analysis/control-drift/README.md) adds the vehicle flags, matched comparisons, review test and calibration results.
+
+## 4. The proposed pilot
+
+A sponsor and a partner lab would first replay a disputed delivery. For later batches, the sponsor records its usual decision before seeing the new report. Compare usual quality checks, cell count, local history and a plate-matched external reference at the same review budget. Keep a blinded drug panel for verification and audit a random sample of unflagged batches.
+
+Measure additional problems independently confirmed per 100 deliveries, unnecessary repeats and confirmed hits retained per 100 follow-ups. For a model team, rerun the [dataset comparison](docs/data-fit.html) whenever a source, encoder or normalization method changes. Track the cost and incremental predictive value of each version.
+
+The [proposed nonprofit](docs/fro.html) would maintain open evaluation rules. A paid second delivery would test demand. The [roadmap](docs/roadmap.html#fees) and archived pricing estimates are scenarios. They do not establish revenue or willingness to pay.
+
+## 5. References for the deck and archive
+
+1. Ewald JD, Titterton KL, et al. [Cell Painting for cytotoxicity and mode-of-action analysis in primary human hepatocytes](https://doi.org/10.1016/j.cels.2026.101566). *Cell Systems*, 2026.
+2. Seal S, Dee W, … Titterton K, … Carpenter AE. [Counting cells can accurately predict small-molecule bioactivity benchmarks](https://doi.org/10.1038/s41467-026-68725-5). *Nature Communications*, 2026.
 3. Wu JW, Titterton K, et al. A neuronal tau aggregation assay for tau-related drug discovery. *J Biol Chem*, 2025.
 4. Kang J, … Titterton K, … Boyden ES. Multiplexed expansion revealing for imaging multiprotein nanostructures in healthy and diseased brain. *Nature Communications*, 2024.
 5. Wu B, Jayakar SS, … Titterton K, … Bruzik KS. Inhibitable photolabeling by a neurosteroid diazirine analog in the β3 subunit of GABA-A receptors. *Eur J Med Chem*, 2019.
@@ -62,7 +100,7 @@ Proposed, not yet validated. The product is a membership to the shared repositor
 15. Springer Nature. Image integrity and standards. Nature Portfolio editorial policies (unprocessed gel and blot images required; raw microscopy files encouraged, not required). nature.com/nature-portfolio/editorial-policies/image-integrity, accessed 15 October 2026.
 16. NCBI PubMed. Record count for the search "RSL3" (all fields): about 1,200 (1,211 on 15 October 2026; the count grows daily). pubmed.ncbi.nlm.nih.gov/?term=RSL3
 17. Weisbart E, Kumar A, Arevalo J, Carpenter AE, Cimini BA, Singh S. Cell Painting Gallery: an open resource for image-based profiling. *Nature Methods* 21(10):1775–1777, 2024 (preprint abstract, arXiv 2402.02203: 656 TB of image and numerical data as of January 2024; CC0 and free to read per its AWS Registry of Open Data entry); and the Gallery's dataset table (github.com/broadinstitute/cellpainting-gallery, 14 October 2026): U2OS in 11 of 28 datasets, A549 in 4.
-18. Arevalo J, Su E, Ewald JD, van Dijk R, Carpenter AE, Singh S. Evaluating batch correction methods for image-based cell profiling. *Nature Communications* 15:6516, 2024.
+18. Arevalo J, Su E, Ewald JD, van Dijk R, Carpenter AE, Singh S. [Evaluating batch correction methods for image-based cell profiling](https://doi.org/10.1038/s41467-024-50613-5). *Nature Communications* 15:6516, 2024.
 19. Yang WS, SriRamaratnam R, Welsch ME, et al. Regulation of ferroptotic cancer cell death by GPX4. *Cell* 156(1–2):317–331, 2014. (GPX4 as RSL3's target; only the (1S,3R) isomer is active; the chloroacetamide is essential.)
 20. Dixon SJ, Lemberg KM, Lamprecht MR, et al. Ferroptosis: an iron-dependent form of nonapoptotic cell death. *Cell* 149(5):1060–1072, 2012.
 21. Eaton JK, Furst L, Ruberto RA, et al. Selective covalent targeting of GPX4 using masked nitrile-oxide electrophiles. *Nature Chemical Biology* 16:497–506, 2020. (RSL3 binds GPX4 covalently.)
@@ -72,7 +110,7 @@ Proposed, not yet validated. The product is a membership to the shared repositor
 25. Broad Institute. JUMP Hub, Dataset overview: cell counts in cpg0016 (1,810,840,525 in all: 1,533,879,336 compound, 91,186,488 ORF, 185,774,701 CRISPR; counts include source_7 and exclude source_15 and the pilot datasets; the page's status heading reads 2024/12, and the 2023 preprint [7] planned about 1.6 billion cells once complete). broadinstitute.github.io/jump_hub/explanations/data_description.html, accessed 25 October 2026, re-checked 26 October 2026, unchanged.
 26. Pontén J, Saksela E. Two established in vitro cell lines from human mesenchymal tumours. *International Journal of Cancer* 2(5):434–447, 1967. doi:10.1002/ijc.2910020505. (U-2 OS, first called 2T: an osteosarcoma (bone cancer) line from the tibia of a 15-year-old girl, a cancer cell line, per Cellosaurus CVCL_0042 with ATCC HTB-96 and DSMZ ACC-785, checked 25 October 2026.)
 27. Cimini BA, Chandrasekaran SN, Kost-Alimova M, et al. Optimizing the Cell Painting assay for image-based profiling. *Nature Protocols* 18(7):1981–2013, 2023. doi:10.1038/s41596-023-00840-9. (U2OS and A549 performed about equally; JUMP chose U2OS for its full dataset by a slim margin, because more public U2OS data existed. Checked against Crossref and the full text, PMC10536784.)
-28. The author's experience in industry cell-imaging screens: a screening run cost about $50k and ran three times a week; one cell line checked late ran 17 weeks, about $2.6M (docs/whitepaper.html, Who pays). Months to wait for an answer by asking or re-running is the author's estimate, not a measurement.
+28. Screening costs and delays in the illustrative decision are estimates. The proposed pilot would measure each partner’s actual review, delay and repeat costs.
 
 29. Certificates of analysis that travel with a cell line: ATCC, certified reference materials (cultures "accompanied by a certificate of analysis" stating each assessed property, expiry and proper use; purity and authenticity procedures performed), atcc.org/cell-products/human-cells/certified-reference-materials; and ECACC (UK Health Security Agency Culture Collections), cell cultures (mycoplasma by culture isolation, Hoechst DNA staining and PCR; bacteria, yeast and fungi; identity by DNA profiling, STR-PCR for human lines; the per-lot certificate reports viable cell count, identity and absence of bacteria, fungi and mycoplasma), culturecollections.org.uk/products/cell-cultures. Both checked 26 October 2026. ATCC's Human Cell STR Profiling Service (17 STR markers and amelogenin, matched against the ATCC Human Cell STR Database), atcc.org/services/cell-authentication/human-cell-str-testing, checked the same day, backs reference 14 on slide 08. ECACC and both ATCC pages re-checked 17 November 2026 for slide 08's identity, mycoplasma and certificate rows.
 30. Zhang JH, Chung TDY, Oldenburg KR. A simple statistical parameter for use in evaluation and validation of high throughput screening assays. *Journal of Biomolecular Screening* 4(2):67–73, 1999. (The Z′-factor: a plate's positive and negative controls, separated by three standard deviations each.)
@@ -86,44 +124,69 @@ Proposed, not yet validated. The product is a membership to the shared repositor
 38. Payton M, Bush TL, Chung G, et al. Preclinical evaluation of AMG 900, a novel potent and highly selective pan-aurora kinase inhibitor with activity in taxane-resistant tumor cell lines. *Cancer Research* 70(23):9846–9854, 2010. doi:10.1158/0008-5472.CAN-10-3001. (AMG 900 inhibits aurora-A and -B; "the predominant cellular response of tumor cells to AMG 900 treatment was aborted cell division without a prolonged mitotic arrest". Abstract read on Europe PMC, PMID 20935223, 17 November 2026.)
 39. Payton M, Cheung HK, Ninniri MSS, et al. Dual targeting of Aurora kinases with AMG 900 exhibits potent preclinical activity against acute myeloid leukemia with distinct post-mitotic outcomes. *Molecular Cancer Therapeutics* 17(12):2575–2585, 2018. doi:10.1158/1535-7163.MCT-18-0186. ("AMG 900 inhibited AML cell growth by inducing polyploidization and/or apoptosis": leukaemia lines, not U2OS; the larger nuclei in U2OS are this repository's own measurement, `results/e18` and `results/e19`. Abstract read on Europe PMC, PMID 30266802, 17 November 2026.)
 
-The papers on slide 02, with the four that are not cited above (Kat Titterton's author position in brackets):
+### Additional publications
+
+These four entries give Kat Titterton’s author position in brackets.
 
 - Ollitrault G, … Titterton K, Ewald JD. Cell Painting and machine learning for mechanistic profiling of hepatotoxic botanicals and their constituents. *bioRxiv*, 12 October 2026. doi:10.64898/2026.10.05.756246 [6th of 7]
 - Yanamandra K, … Titterton K, …. Conformation-specific anti-pathological tau antibody raised against AD brain-derived seed-competent tau reduces tau pathology in transgenic mice. *Molecular Neurodegeneration Advances* 2:43, 2026. doi:10.1186/s44477-026-00049-6 [15th of 20]
 - Sebastian RM, … Titterton K, …. SynCAR platform for capturing neuronal synaptic proteopathic seeds. *iScience* 29(7):116362, 2026. PMID 42325569 [13th of 18]
 - Manos JD, … Titterton K, …. Uncovering specificity of endogenous TAU aggregation in a human iPSC-neuron TAU seeding model. *iScience* 25(1):103658, 2022. PMID 35072001 [11th of 13]
 
-Slide 02's record tiles: 8 peer-reviewed papers (references 1–5 and the Yanamandra, Sebastian and Manos papers above; two in *Nature Communications*, [2] and [4]); 3 granted US patents on toxicity prediction, built on *in vitro* cell-imaging assays, with AxiomBio, Inc. as assignee and the author as a co-inventor: [US 12,367,951 B1](https://patents.google.com/patent/US12367951B1/en) (2025) and [US 12,755,815 B2](https://patents.google.com/patent/US12755815B2/en) (2026), *Optimizing molecule toxicity by replacing target fragments with bioisosteres* (the second's claim 1 is the toxicity-analysis-tree method), and [US 12,437,846 B2](https://patents.google.com/patent/US12437846B2/en) (2025), *Identifying drivers of molecule toxicity using toxicity analysis trees*; the family also holds the published application [US 2025/0284864 A1](https://patents.google.com/patent/US20250284864A1/en), *Predicting toxicity of molecules*, and continuations still pending (front pages read on the USPTO full text, 6 December 2026; the list is `GRANTED_PATENTS` in `figures/coherence.py`); 100,000+ compounds imaged in two Cell Painting datasets whose assay development, QC and data generation the author oversaw at Axiom Bio (CV, macrofluidic.me/resume).
+### Scientific lead
+
+Katherine Titterton’s record on slide 02 includes eight peer-reviewed papers, two in *Nature Communications*, and more than 100,000 compounds imaged across two Cell Painting datasets. The peer-reviewed count includes references 1–5 and the papers by Yanamandra, Sebastian and Manos.
+
+The [patent record](docs/patents.html) lists **four issued U.S. patents under two titles**. Each names Katherine Lynn Titterton as a co-inventor and AxiomBio, Inc. as assignee. The count refers to grants. It does not establish how many independent inventions they cover.
+
+**Optimizing molecule toxicity by replacing target fragments with bioisosteres**
+
+| U.S. grant | Issued | Subject of the first claim |
+| --- | --- | --- |
+| [12,367,951 B1](https://patents.justia.com/patent/12367951) | 22 July 2025 | Finding replacement fragments |
+| [12,755,815 B2](https://patents.justia.com/patent/12755815) | 6 October 2026 | Comparing alternatives across doses |
+| [12,776,391 B2](https://patents.justia.com/patent/12776391) | 27 October 2026 | Building a liver toxicity training dataset |
+
+**Identifying drivers of molecule toxicity using toxicity analysis trees**
+
+| U.S. grant | Issued | Subject of the first claim |
+| --- | --- | --- |
+| [12,437,846 B2](https://patents.justia.com/patent/12437846) | 7 October 2025 | Tracing predicted toxicity to molecular fragments |
+
+The published application [US 2025/0284864 A1](https://patents.google.com/patent/US20250284864A1/en), *Predicting toxicity of molecules*, is separate from this count.
 
 ## 6. Documents
 
-Designed companions to the deck, same type and colour, each a web page with a PDF beside it.
-
-| document | web | PDF |
-|---|---|---|
-| Scientific background and industry position | [`docs/whitepaper.html`](docs/whitepaper.html) | [`docs/whitepaper.pdf`](docs/whitepaper.pdf) |
-| Product vision | [`docs/product-vision.html`](docs/product-vision.html) | [`docs/product-vision.pdf`](docs/product-vision.pdf) |
-| Roadmap | [`docs/roadmap.html`](docs/roadmap.html) | [`docs/roadmap.pdf`](docs/roadmap.pdf) |
-| Competitive and collaborative landscape | [`docs/landscape.html`](docs/landscape.html) | [`docs/landscape.pdf`](docs/landscape.pdf) |
-| Brand and design style | [`docs/brand.html`](docs/brand.html) | [`docs/brand.pdf`](docs/brand.pdf) |
-| Funder brief | [`docs/funders.html`](docs/funders.html) | not printed |
-| Which data should a model team buy? | [`docs/data-fit.html`](docs/data-fit.html) | not printed |
+| Document | Topic |
+| --- | --- |
+| [White paper](docs/whitepaper.html) &nbsp; [PDF](docs/whitepaper.pdf) | Control drift, drug responses and limits of the evidence |
+| [Product vision](docs/product-vision.html) &nbsp; [PDF](docs/product-vision.pdf) | Recurring decisions about partner deliveries |
+| [Data fit](docs/data-fit.html) | The value of a new dataset or processing version |
+| [Roadmap](docs/roadmap.html) &nbsp; [PDF](docs/roadmap.pdf) | The proposed pilot, budget and renewal test |
+| [Landscape](docs/landscape.html) &nbsp; [PDF](docs/landscape.pdf) | Available methods, competitors and partners |
+| [Focused research organization](docs/fro.html) &nbsp; [PDF](docs/fro.pdf) | The proposed nonprofit |
+| [Convergent Research draft](docs/convergent-research-fro.html) | FRO idea submission |
+| [Funder brief](docs/funders.html) | Funding options as of the date shown |
+| [Patent record](docs/patents.html) | Four issued grants and links to the claims |
+| [Brand guide](docs/brand.html) &nbsp; [PDF](docs/brand.pdf) | Typography, color, figures and voice |
 
 ## 7. Files
 
-| file | what |
-|---|---|
-| `index.html` | the deck: one self-contained page, every slide written by the builders in `figures/` from `results/`, images inlined, fonts from Google Fonts |
-| `datum-line-deck.pdf` | static vector PDF, 18 pages, printed from `index.html` by `figures/build_deck_pdf.py`; the click states of 02, 03, 04, 05 and 06 become separate pages |
-| `preview.png` | link-preview image: the title slide |
-| `docs/` | the documents above, with an index page |
-| `analysis/` | the scripts behind every number, with a reproduction guide |
-| `results/` | what those scripts wrote: JSON, CSV and a generated summary |
-| `figures/` | builders that write the slides and documents from `results/` |
+| Path | Contents |
+| --- | --- |
+| [index.html](index.html) | Interactive deck with embedded images and fonts from Google Fonts |
+| [datum-line-deck.pdf](datum-line-deck.pdf) | Twenty pages including the appendix index |
+| [archive.html](archive.html) | Extended deck with supporting boards |
+| [preview.png](preview.png) | Title slide for link previews |
+| [docs/](docs/) | Supporting documents and index |
+| [analysis/](analysis/) | Public analysis scripts and reproduction guide |
+| [analysis/control-drift/](analysis/control-drift/) | Reproducible follow-up using the published E2, E9 and E10 files |
+| [results/](results/) | JSON, CSV, figures and the original results summary |
+| [figures/](figures/) | Deck and document builders |
 
 ## 8. Colophon
 
-Archivo, IBM Plex Mono, Source Serif 4. Pink `#be1e74` marks one lab, one batch, one point or an outlier; green `#0f8f6c` is the field; decoration is grey (`figures/refine.py` `colour_meaning`). A "lab" is one JUMP data source, which JUMP calls a data-generating centre [7] (a green–magenta pair, chosen to survive red–green colour blindness). Every figure is generated from data, never hand-drawn; every number traces to a results file or a numbered reference. This repository is the source of truth: the builders in `figures/` write the deck and the documents from `results/`.
+The typefaces are Archivo, IBM Plex Mono and Source Serif 4. Pink `#be1e74` marks the lab, batch or observation under review. Green `#0f8f6c` marks the reference. The [brand guide](docs/brand.html) explains the design.
 
 Kat Titterton, San Francisco
 

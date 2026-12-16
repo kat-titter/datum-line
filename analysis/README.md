@@ -1,38 +1,74 @@
-# Analysis: how every number in the deck is produced
+# Datum Line analysis
 
-Every number on the deck's evidence slides is read from a file in [`results/`](../results/),
-and every file in `results/` is written by a script in this folder, run on public data.
-[`results/SUMMARY.md`](../results/SUMMARY.md) is the full table, generated from the JSON files.
+The public JUMP Cell Painting study lets us ask three related questions. Do solvent-only wells look different across labs? Does a shift within a lab accompany a change in drug response? Would reviewing those shifts improve a decision about which batches to combine?
 
-Data: JUMP Cell Painting, `cpg0016-jump`, CC0, from the Cell Painting Gallery. No credentials.
-"DMSO" means DMSO wells. "Lab" means a JUMP source. The JUMP metadata is pinned to the
-commit in [`metadata/COMMIT`](../metadata/COMMIT).
+The first two questions have retrospective evidence. The third requires an independent test of the [proposed pilot](../docs/roadmap.html). All analyses use public data. A lab is a JUMP data-generating center. DMSO is dimethyl sulfoxide, the solvent in these negative-control wells.
 
-## Reproduce
+## Reproduce the control drift analysis
 
-Python 3.9, about 20 GB of disk, about three hours of download the first time.
+Start with the [control drift guide](control-drift/README.md). Its Python 3.12 scripts use three files already in this repository and require no microscopy download. The [input checksums](control-drift/SHA256SUMS) pin the public measurements.
 
-```bash
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+| Input | What it supplies |
+| --- | --- |
+| [E2](../results/e2-embedding.csv) | Two principal components summarizing the morphology of individual DMSO wells |
+| [E9](../results/e9-replay.json) | Plate-to-run assignments, estimated cell counts and drift from the first run |
+| [E10](../results/e10-certificate-predicts-answer.json) | Agreement of known drug responses with the same lab’s first run |
+
+Use a separate environment from the original analyses. From the repository root, run
+
+```sh
+python3.12 -m venv .venv-control
+. .venv-control/bin/activate
+cd analysis/control-drift
+python -m pip install -r requirements.txt
+sha256sum -c SHA256SUMS
+python check.py
+python pairs.py
+python triage.py
+python calibration.py
 ```
 
-```bash
-git clone https://github.com/jump-cellpainting/datasets jump && git -C jump checkout 016e865 && cp jump/metadata/*.csv* metadata/
-```
+On macOS, `shasum -a 256 -c SHA256SUMS` also checks the inputs. Run `check.py` before `pairs.py`.
 
-```bash
+| Analysis | Result and interpretation |
+| --- | --- |
+| [Vehicle flags](control-drift/check.py) · [by batch](control-drift/by_batch.csv) · [summary](control-drift/summary.csv) | Slide 05 uses a one-class support vector machine (SVM) fitted to a lab’s first run. In lab 2 it flagged 8.3% of scored DMSO wells in run 6 and 60.0% in run 11. Counts were nearly equal. This pair was selected after inspection. |
+| [Pairs](control-drift/pairs.py) · [table](control-drift/pairs.csv) | Within labs, the higher flag rate accompanied lower drug agreement in 140 of 226 pairs whose counts differed by at most 5% of the smaller count. Runs recur in multiple pairs, and one lab supplies 129 pairs. |
+| [Review priority](control-drift/triage.py) · [table](control-drift/triage.csv) | One review per lab across 118 follow-ups. The largest E9 drift and largest absolute log change in cell count each picked the least consistent drug responses in 5 of 11 labs. This test uses full profiles, separately from the SVM. |
+| [Threshold calibration](control-drift/calibration.py) · [table](control-drift/calibration.csv) | Slide 06 uses a batch-adjusted Mahalanobis distance. A large external reference reduced error against a 5% target vehicle flag rate. Matching the local plate count removed that advantage. |
+
+The SVM and calibration tests share an existing projection fitted across the wider dataset. Their 100 splits measure sensitivity to the sampled wells. They do not supply 100 independent runs. In the calibration test, every method scores the same 6,584 follow-up wells per split. Median absolute error was 3.28 percentage points for the lab’s first run, 3.33 for a plate-matched external sample and 1.25 for the full external reference. Previous local runs gave 1.24 and a local statistical model gave 1.15.
+
+A threshold that flags the intended fraction of vehicle wells can still miss a loss of drug response. Freeze the preprocessing and thresholds before testing future deliveries. Verify the decision with blinded reference responses, independent repeats and an audit of unflagged runs at the same review budget. The [white paper](../docs/whitepaper.html) explains the evidence behind this design.
+
+## Reproduce the original analyses
+
+Start from the repository root in a fresh shell. The original pipeline targets Python 3.9. Its first download was estimated at about three hours and 20 GB of disk. The data come from the Cell Painting Gallery’s public `cpg0016-jump` collection under CC0. The metadata revision is recorded in [metadata/COMMIT](../metadata/COMMIT).
+
+```sh
+python3.9 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+git clone https://github.com/jump-cellpainting/datasets jump
+git -C jump checkout 016e865
+cp jump/metadata/*.csv* metadata/
 PATH=.venv/bin:$PATH sh analysis/run_all.sh
 ```
 
-[`run_all.sh`](run_all.sh) runs the tests, the two downloads and every analysis in order.
-The downloads cache one file per plate and resume if interrupted. To run one script, put
-`analysis/` on the Python path: `PYTHONPATH=analysis python analysis/e9_replay.py`.
+[run_all.sh](run_all.sh) runs the original tests, downloads and analyses. Downloads cache one file per plate and can resume after interruption. A single script can also run once its inputs are ready.
 
-Then write the slides, the documents and the PDF from the results:
-
-```bash
-PYTHONPATH=figures python figures/build_evidence.py && python figures/build_docs.py
+```sh
+PYTHONPATH=analysis .venv/bin/python analysis/e9_replay.py
 ```
+
+The original outputs are in [results/](../results/), with an experiment-by-experiment [summary](../results/SUMMARY.md). The new control drift tables live separately in [control-drift/](control-drift/). Regenerate those tables before rebuilding the presentation if the underlying data change.
+
+```sh
+PYTHONPATH=figures python figures/build_evidence.py
+python figures/build_docs.py
+python figures/build_deck_pdf.py index.html /tmp/datum-line-print.html
+```
+
+The last command writes the print layout. Use Chromium to print that HTML to PDF with backgrounds on and browser headers and footers off. The 20-page deck includes three views of slide 05, four of slide 06 and a prospective pilot on slide 07. The earlier market scenario remains on archive board A22.
 
 ## What each script does
 
@@ -71,12 +107,7 @@ PYTHONPATH=figures python figures/build_evidence.py && python figures/build_docs
 | `tests/test_alignment.py` | e12's frame for single wells, e20 and e21 on a small synthetic field; scores on cases with a known answer; both figures draw and parse | |
 | `e5`, `e7`, `pull_game_tiles.py` | written, not yet run on the full data | |
 
-The builders in [`figures/`](../figures/) write whole slides from these files and can be run
-again at any time: `build_evidence.py` (slides 05 to 07, 09 and 10, boards A8, A9, A11 to A14 and A17, and the appendix index),
-`build_docs.py` (five documents, from the originals kept as text in `figures/assets/docs-original/`) and `build_deck_pdf.py`.
-The speaker script and the judge Q&A are private notes and are not in this repository.
-`figures/history/` holds the one-off builders that first carried the verified numbers into
-slide 04 and boards A2, A3, A6 and A10.
+The [figure builders](../figures/) assemble the presentation, documents and print layout. The [briefing modules](../figures/briefing/) update the evidence and decision pages. The [grant records](../figures/patents.py) supply the four issued U.S. patents on the [patents page](../docs/patents.html). The speaker script and Q&A are private. The original one-off builders for slide 04 and boards A2, A3, A6 and A10 are retained in `figures/history/`.
 
 ## What did not reproduce
 
@@ -112,10 +143,10 @@ Each test changes one thing. Numbers are in `e1-redteam.json`, `e9-replay-redtea
 | | all-vehicle plates were handled differently | all-vehicle plates removed | holds |
 | | it depends on which lab happens to be nearest | the nearest labs removed from the field | holds |
 | | the flag fires all the time | every lab replayed | 6 of 129 batches, in 3 of 11 labs |
-| drift predicts the answer | drift and effect share the same control wells | drift from one half of the DMSO wells, effect against the other | holds |
+| drift accompanies lower drug agreement | drift and effect share the same control wells | drift from one half of the DMSO wells, effect against the other | holds |
 | | one lab carries it | each lab with a flagged batch removed, then all of them | holds |
 | | batches whose positive controls failed carry it | those batches removed | holds |
-| the field's frame makes labs comparable | normalising to a batch's own controls would do as well | each feature standardised on the batch's own DMSO wells | the frame is higher in 107 of 125 batches; the gain over own controls is 0.02 |
+| alignment improves cross-lab agreement | normalising to a batch's own controls would do as well | each feature standardised on the batch's own DMSO wells | the frame is higher in 107 of 125 batches; the gain over own controls is 0.02 |
 | | the move makes every compound look alike | margin: agreement with the right compound minus the wrong ones | rises in every batch |
 | | the lab shaped the frame it is moved into | the frame is built without the judged lab | holds |
 | | it depends on the number of components or the shrinkage | 100, 200, 400 components; shrinkage 0.05, 0.2, 0.5 | see `SUMMARY.md` |
@@ -129,15 +160,14 @@ Each test changes one thing. Numbers are in `e1-redteam.json`, `e9-replay-redtea
   signature is the whole pipeline: instrument, staining, handling and cells together.
 - **It is not the microscope model alone.** Labs on the same model are separated as well as
   all eleven.
-- **The replay is hindsight.** Each batch is judged with only its own lab's past, but against
-  the field as published in 2023. It shows what a lab uploading that batch today would be told.
+- **The replay is retrospective.** E9 uses the lab’s first recorded batch as a baseline and the wider published dataset as the external reference. Three labs lack dates, so their order follows batch numbers.
 - **The flagged batches are small.** Lab 2's hold 5, 6 and 14 plates. Every one of those 25
   plates is outside, and 2 of the other 194 are.
 - **Flag and calendar are confounded inside lab 2.** Its flagged batches are its last three.
-  The test of whether drift predicts the answer uses every lab, and holds without lab 2.
+  The association between drift and drug agreement persists when lab 2 is excluded.
 - **What moved is where to look, not why.** Stain intensity rose in two channels. Profiles
   cannot tell a stain lot or an exposure setting from biology.
-- **The failed positive controls are unexplained.** In four batches of one lab the wells the
+- **The weak positive controls are unexplained.** In four batches of one lab the wells the
   public plate map labels as positive controls show no effect, and no other well on the probed
   plates does. The data cannot say whether compounds were left out or the map is wrong.
 - **The field's frame helps between labs, modestly.** Agreement with other labs on the same
@@ -146,8 +176,7 @@ Each test changes one thing. Numbers are in `e1-redteam.json`, `e9-replay-redtea
   batch does not change, and effect sizes vary more from batch to batch after the move.
 - **Density is measured on eleven labs.** Two references built from disjoint labs can hold at
   most five each, so the curve on the slide stops at five; the rest is a one over root n guide.
-- **Distances are measured in the full feature space.** The scatter on the slides is a PCA of
-  a subsample, for the eye only.
+- **E9 distances use full profiles.** The two-dimensional projection illustrates the original E9 result. The newer SVM and calibration analyses use those two coordinates as inputs. The [projection summary](../results/e2-plate-position-1053600681.json) reports 44.5% of variance retained.
 - **One plate is left out.** A lab 11 profile names its plate `EC000157real`, which the
   metadata does not know, so it cannot be placed in run order.
 - **A frozen vision model names the lab from one raw image, and that is all it does so far.** On the
@@ -162,7 +191,14 @@ Each test changes one thing. Numbers are in `e1-redteam.json`, `e9-replay-redtea
   Brightfield follows lab 2's drift (Spearman 0.60 with the profile once the first batch, 0 by
   construction, is left out), but its nearest lab matches the profile's in 45 of 102 batches, close to the
   41 that luck gives (p = 0.07). Identity from an image is shown; placement on the map from an image is not.
-- **The leaderboard ranks practice, not results.** Its four measures use DMSO wells only,
+- **The archived leaderboard describes DMSO profiles.** Its four measures use vehicle wells alone,
   and the judged lab is scored in a space scaled on the other labs. A lab with many small,
   alike batches scores well; a lab with few large batches is scored on fewer points.
 - **Fluorescence first.** Everything except e15 and e17 is Cell Painting. Brightfield is tested only for naming the lab (e15, e17), not for placing a well on the map or for drug answers.
+
+
+## What a model comparison can establish
+
+[E21](../results/e21-auc-lift.json) tests compound identification on a held-out lab. With AMG 900 excluded and labels from one training lab at a time, the mean ROC AUC rose from 0.8537 with local scaling to 0.8931 with alignment. Both methods use a projection trained on the other ten labs’ DMSO wells. The held-out lab contributes vehicle wells for its own adjustment. Labeled drug wells train and test the classifier. The result measures the effect of changing the correction within a shared representation.
+
+[E22](../results/e22-variance-by-factor.json) shows that, within a lab, well position identifies every reference compound in this panel. A test with independently rearranged layouts is needed to separate position from drug identity. Four runs with weak positive controls were excluded from the transfer analysis. The [data fit guide](../docs/data-fit.html) explains how to compare model and dataset versions on independent samples.
