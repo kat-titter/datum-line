@@ -3,7 +3,7 @@
 
 def index(t,link,web,analysis):
     slides=[
-        'The control well in a new batch','AMG 900 and nuclear area','Cell images from 11 labs',
+        'The control well in a new batch','Why review Batch 11?','From a plate to a DMSO image',
         'Can a classifier identify the lab?', 'How far apart are the labs?', 'Drift and drug reproducibility',
         'Lab identification after alignment','How many labs make a reference?','Calibrating alerts at equal plate counts',
     ]

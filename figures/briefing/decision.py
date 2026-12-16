@@ -1,6 +1,9 @@
 """Selected run comparison, calibration evidence and a worked decision example."""
 from pathlib import Path
 import csv, json, re
+from dataclasses import dataclass
+from statistics import mean, stdev
+from scipy.stats import ttest_ind
 from html import escape
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -37,52 +40,89 @@ def card(labels,alt,dark=True):
             f'<rect width="1168" height="430" rx="16" fill="{PAPER if dark else "#fff"}"/>'
             +''.join(labels)+'</svg>')
 
-def contrast(t):
-    # E9 weights each plate equally, including the plate with only DMSO wells.
-    # Whiskers show dispersion among plate means within one run, not a CI.
-    from datetime import date
-    from statistics import mean, stdev
+# JUMP's recorded batch number differs from the date-ordered E9 run index.
+# Keep the original identifiers in the input files and join on the full batch ID.
 
-    batches=json.loads((ROOT/'results/e9-replay.json').read_text())['labs']['source_2']['batches']
-    by_run={b['run']:b for b in batches}
+@dataclass(frozen=True)
+class Batch:
+    name: str
+    date: str
+    plates: tuple
+    wells: int
+    metric: dict
+
+    @property
+    def count(self):return mean(self.plates)
+    @property
+    def sd(self):return stdev(self.plates)
+
+def selected():
+    e9=json.loads((ROOT/'results/e9-replay.json').read_text())['labs']['source_2']['batches']
+    by_id={r['batch']:r for r in e9}
+    scored={r['batch']:r for r in runs.values()}
     with (ROOT/'results/cell-count-1053600681.csv').open(encoding='utf8',newline='') as f:
         plates=list(csv.DictReader(f))
+    for key in ['20210726_Batch_7','20210830_Batch_11']:
+        b=by_id[key]
+        group=[p for p in plates if p['batch']==key]
+        assert sorted(p['plate'] for p in group)==sorted(b['plates'])
+        assert b['n_plates']==len(group)==int(scored[key]['test_plates'])
+        assert int(scored[key]['test_wells'])==len(group)*4
+        estimate=tuple(float(p['cells_per_well']) for p in group)
+        assert round(mean(estimate),1)==b['cells_per_well']==float(scored[key]['count'])
+        yield Batch('Batch '+key.rsplit('_',1)[1],b['date'],estimate,
+                    sum(int(r['n_wells']) for r in group),scored[key])
 
-    x0,scale=246,3.35
-    x1=x0+200*scale
-    label=x0-24
-    s=[text(label,48,'Lab 2',24,INK,600,'end'),text(1128,48,'Mean ± SD',24,INK,600,'end')]
-    for tick in range(0,201,50):
-        x=x0+scale*tick
-        s+=[f'<path d="M{x} 63V324" stroke="#d6dbdc" stroke-width="1.5"/>',
-            f'<path d="M{x} 324v7" stroke="#666e72" stroke-width="2"/>',
-            text(x,357,tick,anc='middle')]
-    s+=[f'<path d="M{x0} 63V324H{x1}" fill="none" stroke="#666e72" stroke-width="2"/>',
-        text((x0+x1)/2,402,'Estimated cells per well',24,INK,600,'middle')]
+early,late=selected()
+diff=late.count-early.count
+percent=100*diff/early.count
+test=ttest_ind(late.plates,early.plates,equal_var=False,alternative='two-sided')
+interval=test.confidence_interval()
+count_note=f'Mean ± 1 SD across plates. Exploratory Welch test, <i>p</i> = {test.pvalue:.2f}'
+count_detail=(f'95% CI for the change, {interval.low:.2f} to +{interval.high:.2f} nuclei per field. '
+              'The test assumes independent plates in two selected batches. It cannot establish equivalence.').replace('-','−')
+
+# Common geometry keeps the dates, batches, and zero baseline in place on 03 and 05.
+LEFT=198
+RIGHT=738
+ROWS=(127,256)
+def axis(maximum,unit,percent_ticks=False):
+    x=lambda v:LEFT+(RIGHT-LEFT)*v/maximum
+    g=[text(LEFT-22,47,'Lab 2',22,INK,600,'end')]
+    for i in range(5):
+        v=maximum*i/4
+        tick=f'{v:.0%}' if percent_ticks else f'{v:.0f}'
+        g.extend([f'<path d="M{x(v)} 61V324" stroke="#d5dbdc" stroke-width="1.5"/>',
+                  f'<path d="M{x(v)} 324v7" stroke="#666e72" stroke-width="2"/>',
+                  text(x(v),357,tick,anc='middle')])
+    g.extend([f'<path d="M{LEFT} 61V324H{RIGHT}" fill="none" stroke="#666e72" stroke-width="2"/>',
+              text((LEFT+RIGHT)/2,403,unit,22,INK,600,'middle')])
+    for b,y in zip((early,late),ROWS):
+        g.extend([text(LEFT-22,y-4,b.name,26,INK,600,'end'),
+                  f'<text x="{LEFT-22}" y="{y+29}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="20" fill="{GRAY}">{b.date}</text>'])
+    return g,x
+
+def bar(x,y,value,lo,hi,color):
+    a,z=x(lo),x(hi)
+    whisk=f'M{a:.2f} {y}H{z:.2f} M{a:.2f} {y-12}v24 M{z:.2f} {y-12}v24'
+    return (f'<rect x="{LEFT}" y="{y-25}" width="{x(value)-LEFT:.2f}" height="50" fill="{color}"/>'
+            f'<path d="{whisk}" stroke="#000" stroke-width="3" fill="none"/>')
+
+def contrast(t):
+    # Nuclei_Number_Object_Number is an image-level index averaged into a well
+    # profile. The CSV column called cells_per_well is not a whole-well total.
+    s,x=axis(200,'Estimated nuclei per image field')
     descriptions=[]
-    for j,(n,expected) in enumerate(((6,18),(11,5))):
-        batch=by_run[n]
-        group=[row for row in plates if row['batch']==batch['batch']]
-        assert {r['plate'] for r in group}==set(batch['plates'])
-        assert len(group)==batch['n_plates']==expected
-        values=[float(r['cells_per_well']) for r in group]
-        v,sd=mean(values),stdev(values)
-        assert round(v,1)==batch['cells_per_well']==float(runs[n]['count'])
-        d=date.fromisoformat(batch['date']).strftime('%d %B %Y')
-        y=128+130*j
-        lo,hi=x0+scale*(v-sd),x0+scale*(v+sd)
-        path=f'M{lo:.2f} {y}H{hi:.2f} M{lo:.2f} {y-12}v24 M{hi:.2f} {y-12}v24'
-        s+=[text(label,y-23,f'Run {n}',28,INK,600,'end'),
-            text(label,y+8,d,anc='end'),text(label,y+37,f'{len(group)} plates',anc='end'),
-            f'<rect x="{x0}" y="{y-26}" width="{v*scale:.2f}" height="52" fill="{PINK}"/>',
-            f'<path d="{path}" stroke="#fff" stroke-width="6" fill="none"/>',
-            f'<path d="{path}" stroke="{INK}" stroke-width="3" fill="none"/>',
-            text(1128,y+9,f'{v:.1f} ± {sd:.1f}',28,INK,600,'end')]
-        descriptions.append(f'Run {n}, {d}, {len(group)} plates, {v:.1f} ± {sd:.1f} estimated cells per well.')
-    alt='Lab 2. Each plate contributes one DMSO mean. Whiskers show one sample standard deviation across plates. '+' '.join(descriptions)
+    for b,y,c in zip((early,late),ROWS,('#53b99b','#e55d9f')):
+        s+=[bar(x,y,b.count,b.count-b.sd,b.count+b.sd,c),
+            text(795,y-2,f'{b.count:.2f} ± {b.sd:.2f}',30,INK,600),
+            text(795,y+32,f'{len(b.plates)} plates, {b.wells} DMSO wells',22,GRAY)]
+        descriptions.append(f'{b.name}, {b.date}, {len(b.plates)} plates, {b.wells} DMSO wells, {b.count:.2f} ± {b.sd:.2f} estimated nuclei per image field.')
+    alt='Lab 2. Equal plate weights. Whiskers show one sample standard deviation across plates. '+' '.join(descriptions)
     a=t.index('<div class="s s2"')
     b=t.index('<div class="team"',a)
-    t=t[:a]+'<div class="s s2" style="position:absolute;inset:0;z-index:5">'+title('Can we pool these two runs?','The cell counts look almost identical',False)+card(s,alt,False)+'</div>'+t[b:]
+    headline=title('Can we pool these two batches?',f'{late.name} averaged {diff:.2f} more nuclei per field (+{percent:.2f}%)',False)
+    t=t[:a]+'<div class="s s2" style="position:absolute;inset:0;z-index:5">'+headline+card(s,alt,False)+'</div>'+t[b:]
     t=t.replace('Do my cells<br>','Can we pool<br>').replace('look &#8220;normal&#8221;?', 'this batch?')
     a=t.index('<div data-stage="key" class="normal-def"')
     b=t.index('<div class="s s2"',a)
@@ -107,17 +147,41 @@ def threshold(t):
     return (t[:i]+'<div class="s s3">'+result+'</div>'+t[i:]).replace('.step-2 .s2 { opacity: 1;', '.step-2 .s2, .step-3 .s3 { opacity: 1;')
 
 def decision(t):
-    r=runs[11]; count=float(r['count'])
-    s=[text(32,52,'Lab 2, run 11',26,INK,700),text(400,52,'What the controls show',24,INK,600),
-       text(869,52,'Decision',24,INK,600),horizontal(30,80,1138)]
-    for i,(label,note,value) in enumerate([
-        ('Cell count','Run 6 had 164.5 cells per well',f'{count:.1f}'),
-        ('Unusual DMSO wells','Median over 100 splits',f"{float(r['median']):.0%}"),
-        ('Drug agreement','Cosine similarity to run 1',f"{float(r['agreement']):.3f}")]):
-        y=134+104*i
-        s+=[text(32,y,label,26,INK,600),text(32,y+33,note),text(400,y+20,value,42,PINK if i==1 else INK,600)]
-    s+=[text(869,148,'Review',44,PINK,600),text(869,185,'before pooling',27,INK,600),
-        text(869,259,'Inspect all five plates.'),text(869,292,'Check the drug controls'),text(869,325,'and request a repeat'),text(869,358,'if the shift persists.')]
-    s+=[text(584,153,'Similar count'),text(584,257,'High flag rate'),text(584,361,'Lowest in lab 2')]
+    """A retrospective check against a separate readout from the reference drugs."""
+    from datetime import date
+    ordered=sorted(runs.values(),key=lambda r:dates[int(r['run'])])
+    assert min(ordered,key=lambda r:float(r['agreement']))==late.metric
+    first=date.fromisoformat(dates[2])
+    last=date.fromisoformat(dates[13])
+    X=lambda d:112+978*(date.fromisoformat(d)-first).days/(last-first).days
+    Y=lambda v:315-(float(v)-.6)*615
+    g=[text(32,46,'Drug response agreement with the first batch',24,INK,600)]
+    for n in range(5):
+        v=.6+n/10
+        g.extend([horizontal(92,Y(v),1120),text(77,Y(v)+7,f'{v:.1f}',anc='end')])
+    g.append('<path d="M92 69V315H1120" fill="none" stroke="#666e72" stroke-width="2"/>')
+    points=[(X(dates[int(r['run'])]),Y(r['agreement'])) for r in ordered]
+    coords=' '.join(f'{x:.1f},{y:.1f}' for x,y in points)
+    g.append(f'<polyline points="{coords}" fill="none" stroke="#85969b" stroke-width="3.5"/>')
+    for (x,y),r in zip(points,ordered):
+        special=r in (early.metric,late.metric)
+        c=GREEN if r==early.metric else PINK if special else '#62767b'
+        name=r['batch'].split('_')[-1]
+        g.append(f'<circle cx="{x}" cy="{y}" r="{9 if special else 5}" fill="{c}"><title>Batch {name}, {dates[int(r["run"])]}, {r["agreement"]}</title></circle>')
+        if special:
+            if r==early.metric:
+                g.extend([f'<path d="M{x} {y-10}v-21" stroke="{c}" stroke-width="2"/>',
+                          text(x,y-40,f'Batch {name}   {float(r["agreement"]):.3f}',23,c,600,'middle')])
+            else:
+                g.extend([f'<path d="M{x-9} {y}h-32" stroke="{c}" stroke-width="2"/>',
+                          text(x-51,y+8,f'Batch {name}   {float(r["agreement"]):.3f}',23,c,600,'end')])
+    for dt in (dates[2],early.date,late.date,dates[13]):
+        x=X(dt)
+        g.extend([f'<path d="M{x} 315v7" stroke="{GRAY}" stroke-width="2"/>',
+                  f'<text x="{x}" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="20" fill="{GRAY}">{dt}</text>'])
+    g.append(text(604,400,'Batch date',22,INK,600,'middle'))
     start=re.search(r'</style>\s*<div[^>]*>',t).end()
-    return t[:start]+title('Which plates need a second look?', 'A proposed review for the next delivery')+card(s,'Worked JUMP example. A screening lead would review lab 2 run 11 before combining it with earlier runs.')+'</div></template>'
+    rate=float(late.metric['median'])
+    heading=title(f'<span style="color:#ef74ad">{rate:.0%} flagged</span> &nbsp;→&nbsp; Review before pooling',
+                  'Batch 11 had the lowest drug agreement in Lab 2')
+    return t[:start]+heading+card(g,'Lab 2, 12 batches compared with the first batch. Drug response agreement was 0.860 for Batch 7 and 0.628 for Batch 11, the lowest value.')+'</div></template>'

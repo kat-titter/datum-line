@@ -39,33 +39,34 @@ def _lab_two():
     if [int(row['run']) for row in runs] != list(range(2, 14)):
         raise ValueError('Expected twelve follow-up runs for lab 2')
     for row in runs:
-        yield int(row['run']), *(100 * float(row[k]) for k in ('median', 'p10', 'p90'))
+        date, batch = row['batch'].split('_Batch_')
+        yield int(batch), f'{date[:4]}-{date[4:6]}-{date[6:]}', *(100 * float(row[k]) for k in ('median', 'p10', 'p90'))
 
 
 def _flag_plot():
     parts = ['<svg viewBox="0 0 660 255" width="100%" role="img" '
              'aria-label="Median share of unusual DMSO wells in the twelve follow-up runs of lab 2. '
-             'Run 6 had 8.3% flagged and run 11 had 60.0%, the highest share. '
+             'Batch 7 had 8.3% flagged and Batch 11 had 60.0%, the highest share. '
              'Whiskers show the middle 80% of repeated splits." '
              'style="display:block;font-family:Archivo,sans-serif;font-size:15px">']
     for pct in range(0, 81, 20):
         y = 206 - 2.3 * pct
         parts.append(f'<path d="M56 {y}H650" stroke="currentColor" opacity=".18"/>'
                      f'<text x="47" y="{y+5}" fill="currentColor" text-anchor="end">{pct}%</text>')
-    for run, mid, lo, hi in _lab_two():
-        x = 78 + 49 * (run-2)
+    for i, (batch, date, mid, lo, hi) in enumerate(_lab_two()):
+        x = 78 + 49 * i
         top, bottom = 206 - 2.3 * hi, 206 - 2.3 * lo
-        selected = run in (6, 11)
+        selected = batch in (7, 11)
         colour = 'var(--acc)' if selected else 'var(--mute)'
-        parts.append(f'<g transform="translate({x} 0)"><title>Run {run} · {mid:.1f}% flagged · {lo:.1f}–{hi:.1f}%</title>'
+        parts.append(f'<g transform="translate({x} 0)"><title>Batch {batch} ({date}) · {mid:.1f}% flagged · {lo:.1f}–{hi:.1f}%</title>'
                      f'<rect x="-14" y="{206-2.3*mid}" width="28" height="{2.3*mid}" rx="2" '
                      f'fill="{colour}" opacity="{1 if selected else .55}"/>'
                      f'<path d="M0 {top}V{bottom}M-5 {top}h10M-5 {bottom}h10" stroke="var(--ink)" stroke-width="1.6"/>'
-                     f'<text x="0" y="227" text-anchor="middle" fill="{colour}" font-weight="{700 if selected else 500}">{run}</text>')
+                     f'<text x="0" y="227" text-anchor="middle" fill="{colour}" font-weight="{700 if selected else 500}">{batch}</text>')
         if selected:
             parts.append(f'<text x="0" y="{top-9}" font-weight="700" font-size="17" text-anchor="middle" fill="var(--acc)">{mid:.1f}%</text>')
         parts.append('</g>')
-    parts.append('<text x="353" y="250" text-anchor="middle" fill="currentColor">Run number</text></svg>')
+    parts.append('<text x="353" y="250" text-anchor="middle" fill="currentColor">JUMP batch ID in date order</text></svg>')
     return ''.join(parts)
 
 
@@ -119,7 +120,7 @@ CSS = """
   .paper .result table{margin-top:9px;font-size:14px}
   .paper td,.paper th{padding:6px 8px}
   .paper figcaption,.paper .note{font-size:12px;line-height:1.4}
-  .paper .refs li{break-inside:avoid}
+  .paper .refs li,.paper .tw+p{break-inside:avoid}
   .paper .refs{font-size:14px}
 }
 """
@@ -146,31 +147,34 @@ def transform(s: str) -> str:
 
 <section class="abstract" id="vehicle-review">
 <h2 class="lab">The decision</h2>
-<p>A lab sends a new batch of cell images. The cell count looks familiar. Can the screening team compare these images with last month’s? In a public dataset, two runs with nearly identical counts showed strikingly different control profiles. Across 11 labs, however, a rule based on those profiles tied cell count when each lab could review just one run. <b>Use the signal to guide a review. A decision to pool needs evidence that the drug responses still agree.</b></p>
+<p>A lab sends a batch of images with about as many nuclei per field as last month’s. Can the screening team pool the batches? In public data, two batches with nearly identical counts showed strikingly different control profiles. Across 11 labs, a rule based on those profiles tied the count rule when each lab could review just one batch. <b>Use the signal to guide a review. A decision to pool needs evidence that the drug responses still agree.</b></p>
 </section>
 
-<h2><span class="num">01</span>Two runs with 165 cells per well</h2>
+<h2><span class="num">01</span>Two batches averaged about 165 nuclei per field</h2>
 <p>The <a href="https://github.com/jump-cellpainting/datasets">JUMP Cell Painting Consortium</a> imaged the same human cell line, U2OS, in multiple labs. Its images capture structures such as nuclei, mitochondria and the actin cytoskeleton. Each well has a profile of measurements from those images. Wells containing the solvent dimethyl sulfoxide (DMSO) without a drug show what the assay looks like before a treatment effect is added <a class="ref" href="#r1">[1]</a> <a class="ref" href="#r2">[2]</a>.</p>
-<p>In lab 2, five weeks separated runs 6 and 11. The estimated cell count changed by half a cell per well. The proportion of DMSO wells that looked unusual rose from <b>8.3% to 60.0%</b>.</p>
+<p>Five weeks separated Batch 7 and Batch 11 in lab 2. The estimated count rose by just <b>0.57 nuclei per field (+0.34%)</b>. The share of DMSO wells flagged as unusual rose from <b>8.3% to 60.0%</b>.</p>
 
 <figure class="result">
-<div class="fighead"><span class="fn">Fig. 1</span> Share of DMSO wells flagged in lab 2</div>
+<div class="fighead"><span class="fn">Fig. 1</span> DMSO wells flagged in lab 2</div>
 <div class="plot">{_flag_plot()}</div>
-<figcaption>Bars show medians over 100 ways of splitting the same wells and baseline plates. Whiskers show the 10th and 90th percentiles. We selected the highlighted runs after inspecting the <a href="../analysis/control-drift/by_batch.csv">run summaries</a>.</figcaption>
+<figcaption>Bars show medians over 100 splits of the same wells and baseline plates. Whiskers show the 10th and 90th percentiles. We selected the two highlighted batches after reviewing the <a href="../analysis/control-drift/by_batch.csv">batch summaries</a>.</figcaption>
 </figure>
 <figure class="result">
-<div class="tw"><table><thead><tr><th>Lab 2</th><th>Run 6</th><th>Run 11</th></tr></thead><tbody>
+<div class="tw"><table><thead><tr><th>JUMP lab 2</th><th>Batch 7</th><th>Batch 11</th></tr></thead><tbody>
 <tr><td>Collection date</td><td>26 Jul 2021</td><td>30 Aug 2021</td></tr>
-<tr><td>Estimated cells per well</td><td>164.5</td><td>165.0</td></tr>
-<tr><td>Plates compared</td><td>18</td><td>5</td></tr>
-<tr><td>Vehicle wells scored per split</td><td>72</td><td>20</td></tr>
-<tr><td>Drug agreement with run 1</td><td>0.860</td><td>0.628</td></tr>
+<tr><td>Estimated nuclei per field</td><td>164.45 ± 3.90</td><td>165.02 ± 6.09</td></tr>
+<tr><td>Plates</td><td>18</td><td>5</td></tr>
+<tr><td>DMSO wells available</td><td>928</td><td>512</td></tr>
+<tr><td>DMSO wells scored per split</td><td>72</td><td>20</td></tr>
+<tr><td>Drug agreement with baseline</td><td>0.860</td><td>0.628</td></tr>
 </tbody></table></div>
-<figcaption>We estimated cell counts from the indices assigned to nuclei. Higher drug agreement means the reference compounds produced responses more like those in the first run.</figcaption></figure>
+<figcaption>Counts show the mean ± 1 SD across equally weighted <a href="../results/cell-count-1053600681.csv">plate means</a>. We calculated changes before rounding. In the <a href="../results/e9-replay.json">JUMP records</a>, 20210726_Batch_7 and 20210830_Batch_11 were the sixth and eleventh runs. Batch 2 (7 June 2021) was the baseline.</figcaption></figure>
 
-<p><b>How the flags work.</b> We used four DMSO wells on each plate to estimate its center and scored four others relative to that center. We trained a one-class support vector machine (SVM) on eight plates in run 1 to recognize typical wells. Eight separate plates from that run set the cutoff at the 95th percentile of the model’s anomaly scores. This model used no drug labels.</p>
+<p><b>How similar were the counts?</b> We estimated the number of nuclei per field by doubling the mean nuclear object index in each DMSO well and subtracting one. The historical column name <i>cells_per_well</i> refers to this estimate. An exploratory two-sided Welch test on plate means gave <i>p</i> = 0.852. The 95% confidence interval for Batch 11 minus Batch 7 was −6.85 to +7.98 nuclei per field. The test assumes independent plates and ignores the retrospective choice of batches. It cannot establish equivalence.</p>
+
+<p><b>How the flags work.</b> We used four DMSO wells on each plate to estimate its center and scored four others relative to that center. We trained a one-class support vector machine (SVM) on eight baseline plates to recognize typical wells. Eight separate baseline plates set the cutoff at the 95th percentile of the model’s anomaly scores. This model used no drug labels.</p>
 <p>We represented each well with two summary measurements called principal components. They capture <a href="../results/e2-plate-position-1053600681.json">44.5% of the variation</a> in the published data. The projection used information from all runs and labs. The comparison is retrospective. The split ranges reflect repeated sampling of the same runs.</p>
-<p><b>What happened to the drugs?</b> For each reference compound we compared its effect on the cell profile with its effect in the lab’s first run. We measured whether the two changes pointed in the same direction, using cosine similarity. A value of 1 means the directions match exactly. Run 11 had the lowest average agreement of lab 2’s twelve follow-up runs. Changes in staining, imaging or the cells themselves could all contribute.</p>
+<p><b>What happened to the drugs?</b> For each reference compound we compared its effect on the cell profile with its effect at baseline. We used cosine similarity to measure whether the changes pointed in the same direction. A value of 1 means the directions match exactly. Batch 11 had the lowest average agreement of lab 2’s twelve follow-up batches. Changes in staining, imaging or the cells themselves could all contribute.</p>
 
 <h2><span class="num">02</span>Which batch would you review first?</h2>
 <p class="lead">A persuasive example should earn its place against a simpler rule. Counting cells already predicts many bioactivity benchmarks surprisingly well <a class="ref" href="#r3">[3]</a>.</p>
@@ -178,7 +182,7 @@ def transform(s: str) -> str:
 <figure class="result">
 <div class="fighead"><span class="fn">Table 1</span> One review per lab</div>
 <div class="tw"><table><thead><tr><th>Rule for choosing a run</th><th>All runs</th><th>After exclusions</th></tr></thead><tbody>
-<tr><td>Largest proportional change in cell count</td><td>5 of 11</td><td>5 of 11</td></tr>
+<tr><td>Largest proportional change in nuclei per field</td><td>5 of 11</td><td>5 of 11</td></tr>
 <tr><td>Largest shift in the full DMSO profile</td><td>5 of 11</td><td>6 of 11</td></tr>
 </tbody></table></div>
 <figcaption>Counts are labs where the rule picked the least consistent run. The last column excludes four runs with weak drug controls, a sensitivity check based on observed outcomes. We ranked runs by <a href="../analysis/control-drift/triage.csv">absolute log change in counts or distance between average profiles</a>. Both compare each run with the first.</figcaption>
@@ -217,7 +221,7 @@ def transform(s: str) -> str:
 <div class="plot">{over_time}</div>
 <figcaption>Each point shows the median distance between two plates’ average DMSO profiles, in units of variation within plates. The bars cover the middle half of pairwise distances. The <a href="../results/e1b-drift-source_2.json">219 plates</a> came from 13 runs between June and October 2021. The same plate can enter several pairs.</figcaption>
 </figure>
-<p>Within labs, greater drift from the first run accompanied lower agreement with its drug responses. The <a href="../results/e10-certificate-predicts-answer.json">rank correlation</a> was −0.71 across 118 follow-ups. Using separate DMSO wells to measure drift and drug effects gave −0.72. The association helps explain why the lab 2 example is plausible. It does not show that drift caused the change or that a warning beats cell count.</p>
+<p>Within labs, greater drift from the first run accompanied lower agreement with its drug responses. The <a href="../results/e10-certificate-predicts-answer.json">rank correlation</a> was −0.71 across 118 follow-ups. Using separate DMSO wells to measure drift and drug effects gave −0.72. This association leaves open whether drift caused the change or whether a warning beats the count rule.</p>
 <p>In another check, we flagged a batch when most plates looked closer to another lab’s center than to their own lab’s first run. This rule flagged <a href="../results/e9-replay.json">six of 129 runs</a>. It flagged only one of <a href="../results/e11-known-answer.json">four runs in lab 3</a> with unusually weak positive controls across 65 plates. Vehicle wells alone can miss a loss of drug response.</p>
 
 <h2><span class="num">05</span>Can a model still recognize the drugs?</h2>

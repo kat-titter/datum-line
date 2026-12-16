@@ -26,16 +26,17 @@ python check.py
 python pairs.py
 python triage.py
 python calibration.py
+python comparisons.py
 ```
 
 On macOS, `shasum -a 256 -c SHA256SUMS` also checks the inputs. Run `check.py` before `pairs.py`.
 
 | Analysis | Result and interpretation |
 | --- | --- |
-| [Vehicle flags](control-drift/check.py) · [by batch](control-drift/by_batch.csv) · [summary](control-drift/summary.csv) | Slide 05 uses a one-class support vector machine (SVM) fitted to a lab’s first run. In lab 2 it flagged 8.3% of scored DMSO wells in run 6 and 60.0% in run 11. Counts were nearly equal. This pair was selected after inspection. |
+| [Vehicle flags](control-drift/check.py) · [by batch](control-drift/by_batch.csv) · [summary](control-drift/summary.csv) | Slide 04 uses a one-class support vector machine (SVM) fitted to a lab’s first run. In lab 2 it flagged 8.3% of scored DMSO wells in Batch 7 and 60.0% in Batch 11. Counts were nearly equal. This pair was selected after inspection. |
 | [Pairs](control-drift/pairs.py) · [table](control-drift/pairs.csv) | Within labs, the higher flag rate accompanied lower drug agreement in 140 of 226 pairs whose counts differed by at most 5% of the smaller count. Runs recur in multiple pairs, and one lab supplies 129 pairs. |
 | [Review priority](control-drift/triage.py) · [table](control-drift/triage.csv) | One review per lab across 118 follow-ups. The largest E9 drift and largest absolute log change in cell count each picked the least consistent drug responses in 5 of 11 labs. This test uses full profiles, separately from the SVM. |
-| [Threshold calibration](control-drift/calibration.py) · [table](control-drift/calibration.csv) | Slide 06 uses a batch-adjusted Mahalanobis distance. A large external reference reduced error against a 5% target vehicle flag rate. Matching the local plate count removed that advantage. |
+| [Threshold calibration](control-drift/calibration.py) · [table](control-drift/calibration.csv) | Appendix A9 uses a batch-adjusted Mahalanobis distance. A large external reference reduced error against a 5% target vehicle flag rate. Matching the local plate count removed that advantage. |
 
 The SVM and calibration tests share an existing projection fitted across the wider dataset. Their 100 splits measure sensitivity to the sampled wells. They do not supply 100 independent runs. In the calibration test, every method scores the same 6,584 follow-up wells per split. Median absolute error was 3.28 percentage points for the lab’s first run, 3.33 for a plate-matched external sample and 1.25 for the full external reference. Previous local runs gave 1.24 and a local statistical model gave 1.15.
 

@@ -42,7 +42,7 @@ def _game(s):
     from pathlib import Path
     import json
 
-    s=_sub(s,r'Were these all grown in one lab\?<br>.*?</span>', 'Did one lab grow all these cells?<br><span style="color:#0c7559;">Tap an image to reveal its lab</span>')
+    s=_sub(s,r'Were these all grown in one lab\?<br>.*?</span>', 'One cell line, one solvent, 11 JUMP labs<br><span style="color:#0c7559;">Even without a drug, the cells look different</span>')
     s=_sub(s,r'Which lab grew them\?<br>.*?</span>', 'A classifier identified the lab <span style="color:#0c7559;">using only DMSO wells</span>')
     s=s.replace('same cells: <b', 'Cell line <b').replace('same stain: <span>', 'Assay <span>').replace('Cell Painting</b>, six dyes','Cell Painting</b>').replace('DMSO</b> vehicle control: solvent only, no drug','DMSO</b> control')
     s=s.replace('>public</b> JUMP data','>JUMP</b> data')
@@ -109,6 +109,37 @@ def _game(s):
     [data-lab-test] .stain-cap .chan>span {gap:8px!important;white-space:nowrap}
     [data-lab-test].step-0 .stat, [data-lab-test].step-0 .wn,[data-lab-test] .cite {pointer-events:none}
     @media (prefers-reduced-motion:reduce) { [data-lab-test] .grid .tile, [data-lab-test].step-1 .tag {opacity:1!important} }
+    </style>"""
+    # Reuse the same calibrated 627 µm fields in the talk and the classifier.
+    # A focused tile spans two columns and rows. The same field then gets a
+    # proportionally longer scale bar. The PDF shows Lab 2 by default.
+    tiles=list(re.finditer(r'<div class="tile"[^>]*>',s))
+    assert len(tiles)==11
+    idx=tiles[1].start()
+    s=s[:idx]+s[idx:].replace('class="tile"','class="tile focus-field"',1)
+    css+="""<style>
+      [data-lab-test].step-0 .same,[data-lab-test].step-0 .src03,[data-lab-test].step-0 .wn,
+      [data-lab-test].step-0 .stat,[data-lab-test].step-0 .h1,[data-lab-test].step-1 .h0,
+      [data-lab-test].step-0 .tile .startag,[data-lab-test].step-0 .grid .tile .bar{display:none!important}
+      [data-lab-test].step-0 .grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;
+         grid-template-rows:repeat(2,160px)!important;gap:8px!important;top:222px!important}
+      [data-lab-test].step-0 .grid .tile {border-radius:9px!important;box-shadow:none!important;transform:none!important}
+      [data-lab-test].step-0 .grid .tile .tag {opacity:1!important;animation:none!important;
+         border-radius:4px!important;background:rgba(12,27,25,.86)!important;font-weight:500;line-height:1.15;color:white!important}
+      [data-lab-test].step-0 .grid .tile .ring {display:none!important}
+      [data-lab-test].step-0 .grid .tile .tag::before{content:"Lab "}
+      [data-lab-test].step-0 .grid .tile.focus-field{grid-area:1 / 1 / span 2 / span 2}
+      [data-lab-test].step-0 .grid .tile.focus-field .tag{background:#be1e74!important}
+      [data-lab-test].step-0 .grid .tile.focus-field .bar{display:flex!important;opacity:1!important;transform:none!important;animation:none!important;right:16px!important;bottom:14px!important}
+      [data-lab-test].step-0 .grid .tile.focus-field .bar span{font-size:18px!important}
+      [data-lab-test].step-0 .grid .tile:hover,[data-lab-test].step-0 .grid .tile:focus-visible{outline:3px solid #0c7559;outline-offset:1px}
+      [data-lab-test].step-0 .stain-cap{top:574px!important}
+      [data-lab-test].step-0 .grid:after{content:"Select a field to enlarge";position:absolute;right:0;bottom:-49px;
+         font:400 22px Archivo,sans-serif;color:#454c50;pointer-events:none}
+      @media print{[data-lab-test].step-0 .grid:after{display:none}}
+      @media(prefers-reduced-motion:no-preference){
+        @keyframes focus-control {from{opacity:.68}to{opacity:1}}
+        [data-lab-test].step-0 .grid .tile.focus-field img{animation:focus-control .24s ease-out both}}
     </style>"""
     return s.replace('</template>',css+'</template>')
 

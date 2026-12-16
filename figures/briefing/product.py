@@ -67,10 +67,13 @@ def _vision(s):
         ('Pool','The batch meets the agreed checks for this use. Record which plates can join the earlier screen.'),
         ('Investigate','The controls shifted. Review the affected plates and compare their images with matched earlier plates.'),
         ('Hold','The reference is too small or the drug check failed. Keep the batch separate until the partner can resolve it.')])
-    runs=_figure(1,'Two batches with nearly identical cell counts',_table(
-        ['JUMP lab 2','Cells per well','Vehicle wells flagged','Drug agreement'],
-        [('Run 6','164.5','8.3%','0.860'),('Run 11','165.0','60.0%','0.628')],True),
-        'Cell counts are estimates. Flags are the median fraction of scored DMSO wells across 100 splits. Drug agreement is the mean cosine similarity of reference drug profiles to run 1. A value of 1 means the profiles point in the same direction.')
+    runs=_figure(1,'How the two batches compare',_table(
+        ['JUMP lab 2','Batch 7','Batch 11'],
+        [('Collection date','26 Jul 2021','30 Aug 2021'),
+         ('Estimated nuclei per field','164.45 ± 3.90','165.02 ± 6.09'),
+         ('DMSO wells flagged','8.3%','60.0%'),
+         ('Drug agreement','0.860','0.628')],True),
+        'Counts show the mean ± 1 SD across plates (18 in Batch 7 and 5 in Batch 11). Flags show the median fraction of scored DMSO wells across 100 splits. Drug agreement is the mean cosine similarity of reference drug responses to the lab’s first batch. A value of 1 means the directions match.')
     calib=_figure(2,'How close did each method get to a 5% flag rate?',_table(
         ['Source of the cutoff','Error in percentage points','Middle 90% of splits'],
         [('First run at this lab','3.28','1.99–5.18'),
@@ -83,17 +86,17 @@ def _vision(s):
     assert len(srcs)==2
     cites='\n'.join(x.replace('<li value="7">','<li id="r7" value="7">').replace('<li value="13">','<li id="r13" value="13">') for x in srcs)
     body=f"""
-<section class="abstract"><h2 class="lab">The decision</h2><p>A partner lab sends the next set of microscopy plates. The cell counts look familiar. Can the screening team combine this delivery with its last one? Datum Line would show the scientist signing off which plates changed, what moved and what to check before pooling them.</p></section>
+<section class="abstract"><h2 class="lab">The decision</h2><p>A partner lab sends the next set of microscopy plates. The number of nuclei per field looks familiar. Can the screening team combine this delivery with its last one? Datum Line would show the scientist signing off which plates changed, what moved and what to check before pooling them.</p></section>
 {_heading(1,'What the scientist gets back','delivery')}
 <p>Start with the partner’s plate map, acquisition settings and images or profiles from negative controls. These wells contain only the solvent, usually dimethyl sulfoxide (DMSO). The partner can run the comparison locally and keep treated images and compound identities on site.</p>
 <p>The proposed report places each plate beside comparable runs from the same cell line and assay. It shows the original control measurements, a list of wells to inspect and the result of a separate check on known drugs. The scientist chooses an action for the intended use.</p>
 {actions}
 <p>An unusual control can reflect a real biological difference, a change in imaging or a processing error. The report should show the evidence for review and leave the cause open until the lab checks it.</p>
-{_heading(2,'What a cell count can miss','evidence')}
-<p>In a retrospective analysis of public JUMP Cell Painting data <a class="ref" href="#r7">[7]</a>, two runs in the same lab averaged about 165 cells per well. Their vehicle wells told different stories. The run with more unusual wells also had the least reproducible drug responses in that lab.</p>
+{_heading(2,'What a count can miss','evidence')}
+<p>In public JUMP Cell Painting data <a class="ref" href="#r7">[7]</a>, two batches from one lab averaged about 165 nuclei per field. The estimated count rose just 0.34% in five weeks. Batch 11 had more unusual controls and the lowest drug agreement with baseline in that lab.</p>
 {runs}
 <p>We selected this example after reviewing the data. A model learned the distribution of vehicle profiles in the first run. On each later plate, four DMSO wells set the center and four others were scored. The projection used data from across the study. The drift score and drug comparison can share control information.</p>
-<p><b>Would the signal change which batch gets reviewed?</b> Across 118 follow-up runs, we allowed one review per lab. The largest shift in control profiles and the largest change in cell count each picked the run with the lowest drug agreement in <strong>5 of 11 labs</strong>. This comparison used full profiles, a separate measure from the flag rate in Figure 1. The two rules picked different runs in four labs. Even the lowest agreement can reflect valid biology.</p>
+<p><b>Would the signal change which batch gets reviewed?</b> Across 118 follow-up runs, we allowed one review per lab. The largest shift in control profiles and the largest proportional change in nuclei per field each picked the run with the lowest drug agreement in <strong>5 of 11 labs</strong>. This comparison used full profiles, a separate measure from the flag rate in Figure 1. The two rules picked different runs in four labs. Even the lowest agreement can reflect valid biology.</p>
 <p>See the <a href="whitepaper.html">scientific background</a> and <a href="../analysis/control-drift/README.md">reproducible control analysis</a> for the tests and limitations.</p>
 {_heading(3,'When a new lab has little history','new-site')}
 <p>A lab starting a new assay has few plates from which to estimate an alert threshold. Could another lab lend it a baseline? We held the scoring method fixed and changed where the cutoff came from. The target was to flag 5% of vehicle wells. Smaller errors indicate better calibration.</p>
