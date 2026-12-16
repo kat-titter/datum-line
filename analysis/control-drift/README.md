@@ -1,13 +1,42 @@
-# When cell counts match, do the controls still look the same?
+# When counts match, do the controls still look the same?
 
-In lab 2, two runs had almost identical estimated cell counts. A model trained on that lab’s first run flagged **8.3%** of solvent-only wells in run 6 and **60.0%** in run 11. The positive-control drugs also looked less like their baseline responses in run 11.
+The [JUMP metadata](https://github.com/jump-cellpainting/datasets/blob/main/metadata/README.md) distinguish the source (lab), batch, plate and well. In [E9](../../results/e9-replay.json), the column `run` gives the position in date order. Lab 2’s sixth recorded run is **Batch 7**. The deck uses the batch labels from JUMP.
 
-| Lab 2 | Estimated cells per well | Plates | Scored wells per split | Median flagged | 10th–90th percentile | Drug agreement |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Run 6, July 26, 2021 | 164.5 | 18 | 72 | 8.3% | 2.8–18.1% | 0.860 |
-| Run 11, August 30, 2021 | 165.0 | 5 | 20 | 60.0% | 45.0–75.5% | 0.628 |
+| Lab 2 batch ID | Nuclei per field, mean ± SD | Plates | DMSO wells | Scored per split | Median flagged | 10th–90th percentile | Drug agreement |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `20210726_Batch_7` | 164.45 ± 3.90 | 18 | 928 | 72 | 8.3% | 2.8–18.1% | 0.860 |
+| `20210830_Batch_11` | 165.02 ± 6.09 | 5 | 512 | 20 | 60.0% | 45.0–75.5% | 0.628 |
 
 We selected this pair after examining the data. Its contrast is unusually large. Across the 11 labs, **multivariate drift and cell-count change each identified the least consistent run in 5 of 11 labs** when allowed one review per lab. The data support investigating a discrepancy between these signals. They do not establish a better rule for deciding which runs to repeat.
+
+## Plate counts
+
+The [published script](../plate_cell_count.py) uses `2 × Nuclei_Number_Object_Number − 1` as an estimate of nuclei per image field. The [CSV](../../results/cell-count-1053600681.csv) retains its original column name, `cells_per_well`. This proxy derives from the average within-image nucleus index in a well profile. It cannot recover the total cells in an entire well.
+
+Each batch includes one plate with 384 vehicle wells. Each other plate has 32. We average wells within plates and give every plate the same weight. Whiskers show one sample standard deviation across plate means. The count comparison uses all 928 and 512 available wells. The detection model separately scores four wells per plate per split.
+
+Batch 11 minus Batch 7 was **+0.566 nuclei per field (+0.344% relative to Batch 7)**. A two-sided Welch test on the 18 and five plate means gave *t* = 0.197, 4.95 degrees of freedom, *p* = 0.852, and a 95% confidence interval for the difference of −6.85 to +7.98 nuclei per field. This exploratory comparison assumes independent plates within the two selected batches. Shared preparation can weaken that assumption. We cannot infer equivalence or the variation between independently repeated batches.
+
+## Counts and texture
+
+Did labs with similar counts cluster on the control map? We compared the 55 pairwise distances between lab centers on the [two-dimensional map](../../results/e2-embedding.csv) with absolute gaps in each lab’s median batch count. We excluded the deliberately oversampled example plate. A two-sided test shuffling lab labels 99,999 times gave Spearman ρ = 0.011 and *p* = 0.934. The map offers little evidence of clustering by count. This analysis uses lab summaries, so it cannot determine the density of a particular displayed field.
+
+[Feature decomposition](../../results/e6-what-moved-source_2-first-flag.json) attributed **89.3%** of Batch 11’s squared displacement from the June 7 baseline to texture. [E6](../e6_what_moved.py) sums squared changes over correlated features. The result depends on how many texture features were measured. It describes the full profile shift, separate from the two-component classifier. Imaging and staining conditions could contribute.
+
+## Agreement across labs
+
+[Slide 7](https://kat-titter.github.io/datum-line/#07) compares drug responses before and after a transformation fitted to DMSO controls. The baseline subtracts each plate’s DMSO mean. We compared a lab’s drug profile with the average of other labs’ profiles for that drug by cosine similarity. We paired scores by lab, batch and compound, then averaged over the available drugs in each batch. The seven selected drugs had shown prior agreement. Lab 9 had six. Four batches failed positive controls and were excluded.
+
+| Comparison | Mean before | Mean after | Batches improved | Labs with higher means |
+| --- | ---: | ---: | ---: | ---: |
+| Plate centering to alignment | 0.746 | 0.782 | 121/125 | 11/11 |
+| Local scaling to alignment | 0.761 | 0.782 | 107/125 | 10/11 |
+
+Each batch counts equally in the overall mean. The gain versus plate centering was **+0.036**, with lab means rising by +0.009 to +0.068. The gain versus local scaling was +0.022 before rounding the displayed means. Lab 10 did better with local scaling. Including all eight reference drugs preserved the 11/11 and 10/11 results, with 121 and 90 batches improving, respectively.
+
+**How certain is the increase?** Two-sided sign tests on the 11 paired lab means give nominal *p* = 0.00098 and *p* = 0.0117, respectively. These tests assume independent lab signs. The labs share overlapping reference sets, and the drug panel was selected retrospectively. The 125 batches also share labs. Treat the direction and size of the gains as exploratory. A stronger test would freeze the reference and evaluate independent new labs on a prespecified panel. Improved agreement alone cannot establish that pooling removes confounding or reveals a previously undetectable drug effect.
+
+[Paired records](../../results/e12-points.csv) · [Alignment method](../e12_field_normalization.py) · [Reproduce the comparisons](comparisons.py)
 
 ## What the model flags
 
@@ -61,6 +90,7 @@ python check.py
 python pairs.py
 python triage.py
 python calibration.py
+python comparisons.py
 ```
 
 Run `check.py` before `pairs.py`. The other two analyses read the source files directly. The scripts regenerate the five small CSV tables here.

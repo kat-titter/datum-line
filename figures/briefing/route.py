@@ -3,8 +3,8 @@ import json
 import re
 
 # (Source template, reveal) pairs. A reveal counts as a full view in the timing budget.
-CORE=[(0,0),(1,0),(1,2),(2,0),(4,2),(5,1),(6,0),(7,0),(8,0),(9,0)]
-EXTRA=[(10,0),(1,1),(2,1),(3,0),(3,1),(4,0),(4,1),(5,0),(5,2),(5,3)]
+CORE=[(0,0),(1,0),(1,2),(4,2),(3,0),(2,1),(5,1),(7,0),(8,0),(9,0)]
+EXTRA=[(10,0),(1,1),(6,0),(2,0),(3,1),(4,0),(4,1),(5,0),(5,2),(5,3)]
 names={v:f'{n:02}' for n,v in enumerate(CORE,1)}
 names.update({v:f'A{n}' for n,v in enumerate(EXTRA)})
 assert len(CORE)==10 and len(names)==len(CORE)+len(EXTRA)
@@ -42,6 +42,25 @@ function mount(open){
       const r=root.querySelector('[class*="step-"]');
       r.className=r.className.replace(/step-\d/,'step-'+step);
       for(const k in m.steps)root.querySelectorAll('[data-h="'+k+'"]').forEach(e=>e.textContent=m.steps[k][step]);
+    }
+    if(i===3&&step===0){
+      const fields=[...root.querySelectorAll('.grid .tile')];
+      for(const tile of fields){
+        const number=tile.querySelector('.tag').textContent.trim();
+        tile.setAttribute('role','button');
+        tile.tabIndex=0;
+        tile.setAttribute('aria-label','Enlarge Lab '+number+' control field');
+        tile.setAttribute('aria-pressed',String(tile.classList.contains('focus-field')));
+        const select=event=>{
+          event.preventDefault();event.stopPropagation();
+          for(const el of fields){
+            el.classList.toggle('focus-field',el===tile);
+            el.setAttribute('aria-pressed',String(el===tile));
+          }
+        };
+        tile.onclick=select;
+        tile.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')select(event);};
+      }
     }
     const style=document.createElement('style');
     style.textContent='.pdf{display:none!important}.pdfv{visibility:hidden!important}';

@@ -27,25 +27,25 @@ R18=res('Cell images','e18-median-cell.json')
 # Each tuple gives the page label, a compact caption for the stage, a longer D note, and the figure links.
 views={
 1:[
- ('Founder','','Each card links to the supporting record. The patent summaries link to all four grants.',[]),
+ ('Founder','','The patent summaries link to all four grants.',[]),
  ('Question','','Lab 2 imaged U2OS cells in DMSO, the solvent used to deliver a drug. The control wells contain no test drug.',[data,white]),
- ('Two runs','Mean ± 1 SD across plates, weighted equally','Nuclei estimate cell counts. Each plate has equal weight. Runs 6 and 11 had 928 and 512 DMSO wells, respectively.',[res('Plate counts','cell-count-1053600681.csv'),R9])],
+ ('Batch comparison',decision.count_note,decision.count_detail,[res('Plate counts','cell-count-1053600681.csv'),('Statistics',analysis+'#plate-counts')])],
 2:[
- ('Batch review','32 solvent-only wells (DMSO) and 32 drug controls','Plate 1086292266, 16 August 2021. Compare the DMSO wells first, then check known drugs separately.',[R9,res('Drug controls','e11-known-answer.json'),prod]),
- ('Drug response','AMG 900 at 5 µM relative to each lab’s DMSO controls','The crops show representative cells. Each bar summarizes nuclear area across plates at one lab.',[R18,res('Plate summary','e19-rank-order.json'),prod])],
+ ('Control wells','Lab 2, plate 1053597806. DMSO is the solvent used to deliver a drug.','Illustrative plate from Batch 5. Each green well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
+ ('Positive control','Representative cells above each lab’s median response across plates','The crops show representative cells. Each bar summarizes nuclear area across plates at one lab.',[R18,res('Plate summary','e19-rank-order.json'),prod])],
 3:[
- ('Lab identification','U2OS cells in DMSO, 627 µm per field','All 11 labs used the same cell line and Cell Painting assay. Select a field to see which lab produced it.',[data,white]),
+ ('DMSO controls','U2OS cells in DMSO, one 627 µm field per lab','DMSO is the solvent control. Each field spans the same width. Differences can reflect cell density, staining or the microscope.',[('Fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
  ('Lab identification','93,228 wells across five held-out plate groups','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
 4:[
- ('Reference map','Each point is a DMSO well','The map shows two principal components. Distances use all features and are expressed in units of within-plate variation.',[R2,R13,white]),
- ('Batch drift','Both traces use lab 2’s first run as the baseline','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
- ('Control check','Selected runs, four test wells per plate in each of 100 splits','A one-class SVM used separate run 1 plates for training and calibration. The two-dimensional projection uses all labs. We selected these runs retrospectively.',[('Run data',results('by_batch')),('Methods',analysis),white])],
+ ('Reference map','Each point is a DMSO well','Lab pairs with similar counts were no closer on this 2D map (rank correlation 0.01). The distances at right use all features.',[R2,('Count test',analysis+'#counts-and-texture'),white]),
+ ('Batch drift','Both traces use lab 2’s first batch as the baseline','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
+ ('Control check','Four test wells per plate. Median and 10th–90th percentiles over 100 splits','The model scored 72 and 20 wells per split. Texture accounted for 89.3% of Batch 11’s squared shift from baseline in a separate analysis.',[('Batches',results('by_batch')),res('Texture','e6-what-moved-source_2-first-flag.json'),('Methods',analysis)])],
 5:[
  ('Lab identification','38,063 held-out wells, 601 shown','We held out entire plates when testing the linear classifier. Adding squared features raised balanced accuracy to 44.3%.',[res('Map data','e22-points.csv'),R20,white]),
- ('Drug response','Baseline subtracts the plate’s mean DMSO profile','We scored seven drugs (six in lab 9) and excluded four batches that failed drug controls. Against local scaling, 107 of 125 improved.',[res('JUMP data','e12-points.csv'),res('Lab means','e12-field-normalization.json'),('Methods',base+'analysis/e12_field_normalization.py')]),
+ ('DMSO alignment',alignment.caption,alignment.details,[res('JUMP data','e12-points.csv'),('Statistics',analysis+'#agreement-across-labs'),white]),
  ('Reference size','Each added lab also contributes more wells','Left, 400 draws per size. Right, three per size and one at ten labs. Shading shows variation across draws.',[R13,R20,res('Batch data','e20-points.csv')]),
  ('Threshold calibration','6,584 DMSO wells, 11 labs and 100 splits','Each method scored the same wells in the same two-dimensional projection. The local statistical model uses an F distribution.',[('Calibration data',results('calibration')),('Methods',analysis),white])],
-6:[('Proposed pilot','Drift and cell count each found the least reproducible run in 5 of 11 labs','One review per lab. A blinded pilot would test these retrospective alerts against independent repeats.',[('Review data',results('triage')),prod])],
+6:[('Proposed review','Cosine similarity to the first batch. Higher values indicate closer agreement.','Inspect the five plates and check the reference drugs. With one review per lab, profile drift and cell count each found the weakest batch in 5 of 11 labs.',[('Batch data',results('by_batch')),('Review test',results('triage')),prod])],
 7:[('Existing tools','','The lab supplies identity and contamination results. Datum Line would combine them with plate checks and a comparison across labs.',[('Landscape',docs('landscape'))])],
 8:[('Funding','','Pre-revenue. The 18-month budget includes $884,000 in planned costs and the same amount in contingency, rounded to $1.8M.',[('Budget',arc(21)),('Roadmap',docs('roadmap')),('Funding options',docs('funders'))])],
 10:[('Appendix','','',[])]}
@@ -69,10 +69,12 @@ def nav(t,k):
     v=views[k]
     for j,(title,caption,info,urls) in enumerate(v):
         mark=route.names[k,j]
-        if caption and k!=6:
+        if caption:
             caption=f'<b>Fig. {mark.lstrip("0")}</b>&ensp;{caption}'
         if mark.startswith('A') and k!=10:
             urls=[*urls,('Appendix','#A0')]
+        if len(v)>1 and k!=3:
+            css+=f'<style>.flow.step-{j} .s:not(.s{j}){{display:none!important}}</style>'
         if len(v)>1:css+=f'<style>.flow:not(.step-{j}) ~ .nav{j}{{display:none!important}}</style>'
         css+=f'<div class="dlmeta nav{j}"><div class="kicker"><b>{mark}</b>{title}</div><div class="refrow"><span><span class="stage-note">{caption}</span><span class="reader">{info}</span></span><span class="sources">{"".join(map(link,urls))}</span></div></div>'
     return t.replace('</template>',css+'</template>')
@@ -84,10 +86,9 @@ def edit(m):
         t=micro.transform(t,k).replace("Share only your control wells","Start with the control wells")
         t=t.replace('&#8220;normal&#8221;</text>','In range</text>').replace('Compare your batch with 11 labs','Compare the new batch with prior runs')
         t=t.replace('AMG900 enlarged nuclei in all 11 labs','Nuclei were larger with AMG900 in all 11 labs')
-        t=t.replace('Tap an image to reveal its lab','Which images look alike?')
         t=t.replace('How AMG900 blocks cell division','How AMG900 affects cell division')
         t=t.replace('>Share per row</span>','>Row share</span>')
-    if k==2:t=workflow.transform(t).replace('>Lab 2 plate</text>','>Lab 2, run 9</text>')
+    if k==2:t=workflow.transform(t).replace('AMG900','AMG 900')
     if k==4:
         t=maps.transform(t,k).replace('As control cells drift from baseline,','Greater drift in DMSO controls').replace('drug responses become less reproducible','tracked with less reproducible drug responses')
     if k==5:

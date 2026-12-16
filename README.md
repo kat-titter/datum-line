@@ -32,11 +32,11 @@ The **five-minute talk** has ten views, including all reveals. The suggested pac
 | --- | --- | ---: | ---: |
 | 01 | Introduce Datum Line | 10 s | 0:10 |
 | 02 | Introduce the founder and her experience in high-content imaging | 20 s | 0:30 |
-| 03 | Can we pool two runs with nearly identical cell counts? | 35 s | 1:05 |
-| 04 | Follow one plate from its control wells to a comparison with prior runs | 30 s | 1:35 |
-| 05 | Compare the unusual DMSO wells and drug responses in runs 6 and 11 | 45 s | 2:20 |
-| 06 | Show how aligning controls changed agreement on known drugs across labs | 40 s | 3:00 |
-| 07 | Decide what to investigate before pooling and how a pilot would test that decision | 45 s | 3:45 |
+| 03 | Can we pool two batches with similar numbers of nuclei per image field? | 35 s | 1:05 |
+| 04 | Compare the two flag rates and explain why a scientist would review Batch 11 | 30 s | 1:35 |
+| 05 | Show the same cell line in 11 labs. Select a DMSO field to enlarge it | 45 s | 2:20 |
+| 06 | Compare the paired images and quantify the effect of [AMG 900](explainers/amg900/index.html) on nuclear area | 40 s | 3:00 |
+| 07 | Explain what improved after alignment and what the pilot still needs to test | 45 s | 3:45 |
 | 08 | Compare the proposed review with existing checks | 25 s | 4:10 |
 | 09 | Walk through the funding request and 18-month timeline | 35 s | 4:45 |
 | 10 | Invite a sponsor and partner lab to test the next delivery | 15 s | 5:00 |
@@ -49,8 +49,8 @@ The [PDF](datum-line-deck.pdf) has **20 pages**. Pages 1–10 follow the talk. P
 | --- | --- |
 | [A0](https://kat-titter.github.io/datum-line/#A0) | Index |
 | [A1](https://kat-titter.github.io/datum-line/#A1) | The partner’s delivery and the pooling question |
-| [A2](https://kat-titter.github.io/datum-line/#A2) | Nuclear area across 11 labs and the [AMG 900 mechanism](explainers/amg900/index.html) |
-| [A3](https://kat-titter.github.io/datum-line/#A3) | Compare untreated cells from different labs |
+| [A2](https://kat-titter.github.io/datum-line/#A2) | Drug agreement in Batch 11 relative to baseline |
+| [A3](https://kat-titter.github.io/datum-line/#A3) | Plate map and a DMSO image from well A02 |
 | [A4](https://kat-titter.github.io/datum-line/#A4) | How accurately a classifier identifies the lab |
 | [A5](https://kat-titter.github.io/datum-line/#A5) | A map of control wells across labs |
 | [A6](https://kat-titter.github.io/datum-line/#A6) | Control drift and drug responses over time |
@@ -64,18 +64,26 @@ The separate [archive](https://kat-titter.github.io/datum-line/archive.html) ret
 
 The data come from the public [JUMP Cell Painting study](https://github.com/jump-cellpainting/datasets) (cpg0016, CC0). Each lab is one JUMP data-generating center.
 
-### When cell counts agree
+### When counts look similar
 
-In lab 2, a one-class support vector machine learned the distribution of DMSO profiles in the first run. Four vehicle wells per plate set the center, and four other wells were scored. The drug comparison measures the similarity of reference drug responses to the first run. Higher values indicate more similar response directions.
+JUMP calls the data-generating center a **source**. The deck calls it a lab. Each batch contains plates, each plate contains wells, and a microscope captures fields within a well. The lab’s sixth batch in date order is labeled **Batch 7** in the [source records](results/e9-replay.json). Slides and documents use those original batch IDs.
 
-| Lab 2 | Estimated cells per well | Vehicle wells flagged | Drug agreement |
-| --- | ---: | ---: | ---: |
-| Run 6 | 164.5 | 8.3% | 0.860 |
-| Run 11 | 165.0 | 60.0% | 0.628 |
+| Lab 2 | Nuclei per field, mean ± SD | Plates | DMSO wells | Tested per split | Flagged | Drug agreement |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Batch 7, 2021-07-26 | 164.45 ± 3.90 | 18 | 928 | 72 | 8.3% | 0.860 |
+| Batch 11, 2021-08-30 | 165.02 ± 6.09 | 5 | 512 | 20 | 60.0% | 0.628 |
 
-We selected this pair after inspecting the data. Flag rates are medians across 100 splits of the sampled wells and baseline plates. The projection used information across runs, and the two comparisons can share vehicle data. See the [batch table](analysis/control-drift/by_batch.csv) and [methods](analysis/control-drift/README.md).
+The estimated count increased by **0.57 nuclei per field (+0.34%)**. The [plate-level comparison](analysis/control-drift/README.md#plate-counts) was inconclusive. The model scored four wells per plate in each split. Its flag rates are medians over 100 splits. We picked the pair retrospectively. The proposed review of Batch 11 uses this example to illustrate a decision. A 60% flag rate has no established status as a cutoff.
 
-**Which run should a lab review?** In a separate test of 118 follow-up runs, each lab had one review. The largest shift in full control profiles and the largest change in cell count each picked the run with the lowest drug agreement in **5 of 11 labs**. The least consistent run may still be valid. This [comparison](analysis/control-drift/triage.csv) gives no clear winner.
+The [texture analysis](analysis/control-drift/README.md#counts-and-texture) compares Batch 11 with Lab 2’s first batch. Texture features contributed 89.3% of the squared shift in the full profile. This separate analysis cannot identify what caused the shift or explain individual model flags.
+
+### What is the drug signal?
+
+AMG 900 is a visible positive control. The [median nuclear area ratio](results/e19-rank-order.json) was 1.3–2.1 times the local DMSO baseline across labs. The 11 pairs of [representative images](results/e18-median-cell.json) illustrate the effect. The bars summarize measurements across plates.
+
+For the [seven-drug panel](analysis/control-drift/README.md#agreement-across-labs), aligning on DMSO controls increased mean similarity from 0.746 to 0.782. Every lab improved relative to the plate-centered baseline. Ten labs improved relative to local scaling. This tests whether labs agree on known responses. Discovering new effects in an independent screen remains a separate test.
+
+**Which batch should a lab review?** In a separate test of 118 follow-up runs, each lab had one review. The largest shift in full control profiles and the largest change in cell count each picked the run with the lowest drug agreement in **5 of 11 labs**. The least consistent run may still be valid. This [comparison](analysis/control-drift/triage.csv) gives no clear winner.
 
 **Can a new lab borrow a cutoff?** For a target vehicle flag rate of 5%, the median calibration error was 3.28 percentage points using a lab’s first run and 1.25 using all other labs’ first runs. At equal plate counts, the external error was 3.33. The lab’s own prior runs gave 1.24 and a local statistical threshold gave 1.15. All methods used the same two-dimensional projection. The [calibration test](analysis/control-drift/calibration.csv) suggests a benefit from having more samples. A distinct advantage from adding other labs remains unproven.
 

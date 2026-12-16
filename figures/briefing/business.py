@@ -51,12 +51,12 @@ def _matrix():
             mark = check if j in features else ''
             if proposed and j < 2:
                 mark += (f'<sup aria-label="Provided by the lab" style="position:absolute;'
-                         f'color:{GREEN};font-weight:700;">*</sup>')
+                         f'color:{PINK};font-weight:700;">*</sup>')
             matrix.append(f'<td style="{style}">{mark}</td>')
         matrix.append('</tr>')
     matrix.append('</tbody></table>')
     matrix.append(f'<div style="position:absolute;top:579px;left:72px;{SANS}font-size:22px;color:{TEXT};">'
-                  f'<b style="color:{GREEN};">*</b> The lab supplies the cell line identity and mycoplasma test results</div>')
+                  f'<b style="color:{PINK};">*</b> The lab supplies the cell line identity and mycoplasma test results</div>')
     title = f'Datum Line would track <span style="color:{GREEN};">control drift across labs</span>'
     return title, ''.join(matrix)
 

@@ -1,51 +1,83 @@
-"""Tighten slide 03 after the talk and reader layers have been separated."""
+"""Show the location and actual field of one JUMP vehicle well on slide 04."""
+import base64
+import json
+from pathlib import Path
 import re
 
 
 def _once(html, before, after):
     if html.count(before) != 1:
-        raise ValueError(f'Unexpected slide 03 markup near {before[:60]}')
+        raise ValueError(f'Unexpected slide markup near {before[:60]}')
     return html.replace(before, after, 1)
 
 
+def _field():
+    assets = Path(__file__).resolve().parents[1] / 'assets' / 'tile-composite'
+    field = json.loads((assets / 'fields.json').read_text())['source_2']
+    assert field['plate'] == '1053597806' and field['well'] == 'A02'
+    image = base64.b64encode((assets / 'source_2.jpg').read_bytes()).decode('ascii')
+    # Place the complete square field at its native size. Convert the scale bar
+    # using this field's recorded width, independent of any other lab's image.
+    bar = 320 * 100 / field['field_um']
+    return f'''<g class="f" style="animation-delay:1.45s">
+      <text x="909" y="34" text-anchor="middle" font-size="24" font-weight="600">DMSO well {field['well']}</text>
+      <image x="749" y="53" width="320" height="320" href="data:image/jpeg;base64,{image}"/>
+      <g fill="white">
+        <text x="1053" y="339" text-anchor="end" font-size="20" stroke="#080b0b" stroke-width="3" paint-order="stroke">100 µm</text>
+        <rect x="{1053-bar:.3f}" y="349" width="{bar:.3f}" height="5"/>
+      </g>
+      <g fill="#454c50">
+        <rect x="749" y="392" width="18" height="18" rx="4" fill="#ef74ad"/><text x="775" y="409">Nuclei</text>
+        <rect x="877" y="392" width="18" height="18" rx="4" fill="#3fe0a0"/><text x="903" y="409">Cell body</text>
+      </g>
+    </g>'''
+
+
+def _plate():
+    controls, others = [], []
+    for row in range(16):
+        for col in range(1, 25):
+            x, y = 132.25 + 18.5 * (col - 1), 74.25 + 18.5 * row
+            wells = controls if col in (2, 23) else others
+            wells.append(f'<circle cx="{x:g}" cy="{y:g}" r="6.7"/>')
+    assert len(controls) == 32 and len(others) == 352
+    return f'''<svg viewBox="0 0 1168 430" width="1168" height="430" role="img"
+      aria-label="Plate 1053597806 has 32 DMSO wells in columns 2 and 23, rows A through P. The field shows well A02, with pink nuclei and green cell bodies. Scale bar 100 micrometres."
+      style="display:block" font-family="Archivo, Helvetica, sans-serif" font-size="22" fill="#14171a">
+      <text x="345" y="34" text-anchor="middle" font-size="24" font-weight="600">384-well plate</text>
+      <path d="M112 70 L129 53 H567 Q578 53 578 64 V362 Q578 373 567 373 H123 Q112 373 112 362 Z"
+            stroke="#bac4c3" stroke-width="2" fill="white"/>
+      <g fill="#dce2e3">{''.join(others)}</g>
+      <g fill="#0c7559" class="f" style="animation-delay:0.4s">{''.join(controls)}</g>
+      <g class="f" style="animation-delay:0.8s" fill="#0c7559">
+        <circle cx="150.75" cy="74.25" r="10" fill="none" stroke="#0c7559" stroke-width="2.5"/>
+        <text x="150.75" y="34" text-anchor="middle" font-weight="700">A02</text>
+        <path d="M143.75 41 h14 l-7 11 Z"/>
+      </g>
+      <g fill="#454c50">
+        <circle cx="154" cy="401" r="8.5" fill="#0c7559"/><text x="173" y="409">{len(controls)} DMSO wells</text>
+        <circle cx="367" cy="401" r="8.5" fill="#dce2e3"/><text x="386" y="409">{len(others)} other wells</text>
+      </g>
+      <path class="f" style="animation-delay:1.1s" d="M650 193 L680 213 L650 233 Z" fill="#454c50"/>
+      {_field()}
+    </svg>'''
+
+
 def transform(t):
-    """Keep the original measurements, point positions, channel images and links."""
+    """Replace the first view only. Retain the appendix figure and its typography."""
     marker = '<!--delivery-workflow-->'
     if marker in t:
         return t
     assert t.startswith('<template id="t2">') and '<!--micro-view-->' in t
-
-    # The two internal transitions align with the centres of the plate and map.
-    # Keep the diagonal external-link arrow in the mechanism link unchanged.
-    for old_x, centre in ((326, 338), (790, 804)):
-        t = _once(t, f'd="M {old_x} 144 h 30 m -10 -9 l 10 9 l -10 9" fill="none" stroke="#666e72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"',
-                  f'd="M {centre-12} 126 L {centre+15} 144 L {centre-12} 162 Z" fill="#454c50" aria-hidden="true"')
-    # Align the plate to the map, retaining all 384 positions and their overlays.
-    a = t.index('<rect x="0" y="38" width="304" height="204"')
-    b = t.index('<g class="f"', t.index('class="pop"', a))
-    assert t[a:b].count('r="4.8"') == 64
-    plate = t.rindex('<g class="f"',0,a)
-    t = t[:plate] + '<g transform="translate(0 4)">' + t[plate:b].replace('y="24.0"','y="20.0"',1) + '</g>' + t[b:]
-    t = _once(t, '>64 controls shared</text>', '>64 control wells</text>')
-    t = _once(t, '>320 wells stay private</text>', '>320 test wells stay local</text>')
-    t = _once(t, '>Reference map<tspan fill="#be1e74"> with your batch</tspan></text>',
-              '>DMSO controls across 11 labs</text>')
-    t = _once(t, '>Distance from batch</text>', '>Distance to each baseline</text>')
-    t = _once(t, '>Control drugs responded</text>', '>Expected drug response</text>')
-    t = _once(t, '>new batch</text>', '>New batch</text>')
-    # The two groups of keys should sit the same distance below the two panels.
-    t = _once(t, '<circle cx="443" cy="283"', '<circle cx="437" cy="282"')
-    t = _once(t, '<text x="458" y="290">DMSO well', '<text x="452" y="290">DMSO well')
-    t = _once(t, '<circle cx="603" cy="283"', '<circle cx="597" cy="282"')
-    t = _once(t, '<text x="622" y="290">Lab mean', '<text x="616" y="290">Lab mean')
-    # The end labels carry the distances. The equal-width divisions show units.
-    t = re.sub(r'(<rect x="932" y="(?:52|92)" width="[\d.]+" height="24") rx="5"',r'\1',t)
-    t = _once(t, 'x="978" y="157" text-anchor="middle">1&#215; = within-plate spread',
-              'x="836" y="157" text-anchor="start">1&#215; = within-plate spread')
-    t = re.sub(r'aria-label="The workflow, on lab 2[^"]+"',
-               'aria-label="Lab 2, a public JUMP example. A plate has 64 controls and 320 other wells. The lab can run this check locally. The batch is 2.8 within-plate spreads from its own baseline and 4.4 from lab 6. Cell counts and drug controls are in range."',t,count=1)
-    t = re.sub(r'(<div class="s s0 cap"[^>]*><span class="pdf">).*?(</span></div>)',
-               r'\1Lab 2, 16 August 2021. The 25-plate batch includes plate 1086292266, with 32 DMSO wells and 32 drug controls. Points show a sample of vehicle wells. Distances use 3,773 features. The local check requires no transfer of private images. JUMP, E9 and E11.\2',t,count=1,flags=re.S)
+    heading = re.search(r'<h2 class="s s0"[^>]*>', t)
+    end = t.index('</span></div>', t.index('<div class="s s0 cap"')) + len('</span></div>')
+    t = t[:heading.end()] + (
+        'Start with the wells that received no drug<br>'
+        '<span style="color:#3fe0a0;">Compare their cells with the lab’s baseline</span></h2>'
+        '<div class="s s0"><div class="r fig" style="animation-delay:0.1s;position:absolute;left:56px;top:204px;'
+        'width:1168px;height:430px;background:#f6f7f7;border-radius:16px;'
+        'box-shadow:0 2px 4px rgba(0,0,0,.30),0 24px 60px rgba(0,0,0,.45);">'
+        + _plate() + '</div></div>') + t[end:]
 
     # Lab numbers identify columns common to the micrographs and the bars.
     lab = '<text x="118" y="28" text-anchor="end" font-family="Archivo, Helvetica, sans-serif" font-size="23.1" font-weight="700" fill="#14171a">Lab</text>'
@@ -59,8 +91,20 @@ def transform(t):
     t = _once(t, '<text x="124.0" y="272.0"', '<text x="132.0" y="276.0"')
     zero = '<text x="118" y="409" text-anchor="end" font-family="Archivo, Helvetica, sans-serif" font-size="23.1" fill="#454c50">0×</text>'
     t = _once(t, '<path d="M 124 402 H 1144"', zero+'<path d="M 124 402 H 1144"')
-    # Fade in each complete bar. A horizontal growth animation distorts area ratios.
-    t, bars = re.subn(r'<rect class="bar" style="(animation-delay:[^;]+); transform-origin:50% 402px" ([^>]+?) rx="6"',
-                      r'<rect class="f" style="\1" \2', t)
-    assert bars == 11
-    return _once(t, '</template>',marker+'</template>')
+    # Reveal the control row, drug row and measurements without resizing cells.
+    t,n=re.subn(r'<g class="pop" style="animation-delay:[^"]+">(?=<image )',
+                '<g class="f" style="animation-delay:1.75s">',t)
+    assert n==11
+    t,bars=re.subn(r'<rect class="bar" style="animation-delay:[^;]+; transform-origin:50% 402px" ([^>]+?) rx="6"',
+                    r'<rect class="f" style="animation-delay:3.2s" \1', t)
+    assert bars==11
+    css="""<style>
+      @media screen and (prefers-reduced-motion:no-preference){
+        :host(:not(.in)) .step-1 .s1 .f {animation-play-state:paused!important}
+        .step-1 .s1 .f {animation-duration:.27s!important}
+      }
+      @media(prefers-reduced-motion:reduce){
+        .step-1 .s1 .f,.step-1 .s1 .r{opacity:1!important;transform:none!important;animation:none!important}
+      }
+    </style>"""
+    return _once(t,'</template>',css+marker+'</template>')
