@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normalization playground · Datum Line</title>
+<meta name="description" content="Try four ways to normalize Cell Painting data from 11 JUMP labs. See whether a drug remains recognizable after plate effects shrink. Download the public dataset and scorer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="play.css">
+<script src="play.js" defer></script>
+</head>
+<body>
+<main>
+<header>
+  <nav><a class="brand" href="../">Datum Line</a><a href="../#09">← Funding slide</a><a href="#proposal">Five-year proposal ↓</a></nav>
+  <h1>Normalization <em>playground</em></h1>
+  <p class="lead">Can you make control wells look alike across labs and still tell the drugs apart?</p>
+  <div class="action"><a class="download" href="datum-line-v0.1.zip" download>Download data + Python scorer ↓</a><a href="profiles.csv" download>Wells (CSV) ↓</a><a href="https://github.com/kat-titter/datum-line/tree/main/benchmark">Methods&nbsp;<svg aria-hidden="true" viewBox="0 0 24 24" width="0.95em" height="0.95em" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.1em"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+</header>
+<section id="try" aria-labelledby="start">
+  <div class="label" id="start">Public JUMP data <span>v0.1</span></div>
+  <h2>2,016 wells from 22 plates across 11 labs</h2>
+  <p>Use solvent-only wells (DMSO) to fit the correction. Then check held-out controls and match each drug to its profile from the other ten labs.</p>
+  <form>
+    <fieldset><legend>DMSO wells to fit each plate</legend>
+      <div class="options">
+        <label><input type="radio" name="budget" value="4"><span>4</span></label>
+        <label><input type="radio" name="budget" value="8"><span>8</span></label>
+        <label><input type="radio" name="budget" value="16" checked><span>16</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Intensity measurements</legend>
+      <div class="options">
+        <label><input type="radio" name="mode" value="observed" checked><span>As measured</span></label>
+        <label><input type="radio" name="mode" value="stress"><span>Simulate a 4× shift</span></label>
+      </div>
+    </fieldset>
+  </form>
+  <p class="hint" id="modeNote">The plates retain their measured differences in cell shape, staining and texture.</p>
+  <figure aria-labelledby="caption">
+    <div id="chart" class="grid">
+      <div class="column method">Plate correction</div>
+      <div class="column"><b>Plate effect</b><small>↓ Lower is better</small></div>
+      <div class="column"><b>Drug matches</b><small>↑ Higher is better</small></div>
+    </div>
+    <p id="readout" role="status" aria-live="polite">Loading the published scores…</p>
+    <noscript>Enable JavaScript to change the comparison, or <a href="scores.json">read the scores</a> directly.</noscript>
+    <figcaption id="caption"><b>Fig. 1</b> &nbsp; Pink shows the share of variation in held-out DMSO wells explained by plate identity. Green shows correct matches out of 154 attempts, one per plate and drug. A random guess has a 1 in 7 chance. <a href="scores.json">Scores&nbsp;<svg aria-hidden="true" viewBox="0 0 24 24" width="0.95em" height="0.95em" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.1em"><path d="M7 17 17 7M9 7h8v8"/></svg></a></figcaption>
+  </figure>
+  <details id="drugs">
+    <summary>Which drugs were hardest to identify?</summary>
+    <p>Each cell shows how many of the 22 plates yielded the correct match. Darker green means more matches.</p>
+    <div class="scroll"><table><thead><tr><th scope="col">Drug</th><th scope="col">None</th><th scope="col">Center</th><th scope="col">Z-score</th><th scope="col">Robust Z</th></tr></thead><tbody id="matrix"></tbody></table></div>
+    <p class="hint" id="example"></p>
+  </details>
+  <details>
+    <summary>Does it matter which controls you use?</summary>
+    <p>Yes. When we reshuffled the same DMSO wells 1,000 times with 16 controls per plate, Z-scoring beat centering on drug matches in 999 splits. Centering left the smaller plate effect in just 267 splits.</p>
+    <p>With four controls, Z-scoring won on drug matches in 754 splits. These checks reuse the same plates and drugs. They measure sensitivity to the choice of control wells. <a href="sensitivity.json">Split results</a></p>
+  </details>
+  <details>
+    <summary>What makes these plates messy?</summary>
+    <p>Each lab contributes one compound plate from each of two batches. The plates contain 32 or 128 DMSO wells and different numbers of treated wells. One lab lacks LY2109761. One cell shape measurement is missing in 116 wells. We kept those gaps in the CSV.</p>
+    <p>The exercise uses 23 complete features, seven drugs common to every lab and four replicate wells per drug per plate. In Lab 2 we selected the <a href="../#04">two batches in the talk</a>. These compound plates differ from the all-DMSO plates in the photographs.</p>
+    <p>The optional stress test multiplies eight intensity measurements by four on the second plate from every lab. It leaves shape and texture unchanged. This arithmetic test does not model a physical imaging failure. The download preserves the original values.</p>
+  </details>
+  <details>
+    <summary>How do I test my own method?</summary>
+    <p>Unzip the <a href="datum-line-v0.1.zip" download>starter files</a> and run <code>python score.py</code> with Python 3.10+ and NumPy. Add your method to <code>fit()</code> and <code>METHODS</code>. Only the allocated DMSO wells may set the plate correction. The other wells stay out of fitting.</p>
+    <p>Centering subtracts the plate mean. Z-scoring also divides by the sample standard deviation. Robust Z uses the median and scaled median absolute deviation. The uncorrected baseline leaves plate differences in place.</p>
+    <p>For drug matching, every method uses common units set by the other ten labs’ calibration controls. We match each four-well average to the nearest of seven reference profiles by cosine similarity. No treated wells from the query lab enter its reference set.</p>
+    <p>Scores describe one fixed split. Plate and batch effects overlap here. A high match rate alone cannot establish assay quality or a causal drug effect. <a href="https://github.com/kat-titter/datum-line/tree/main/benchmark#scoring">Full scoring rules&nbsp;<svg aria-hidden="true" viewBox="0 0 24 24" width="0.95em" height="0.95em" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.1em"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+  </details>
+</section>
+<section id="proposal" aria-labelledby="plan">
+  <div class="label">Proposed benchmark</div>
+  <h2 id="plan">What five years of funding would add</h2>
+  <p class="lead">A deliberately messy dataset with an independent repeat for each challenge.</p>
+  <p>Imagine a brighter plate. Did the microscope settings change, or did the cells? In the public data we can see the difference. A paired repeat would let us test which corrections recover the original drug response.</p>
+  <div class="stages">
+    <article><h3>01 &nbsp; Pair the plates</h3><p>Collect matched reference plates, plates with documented faults and genuine changes in cell state. Include cases where correction would erase real biology.</p></article>
+    <article><h3>02 &nbsp; Hide the answers</h3><p>Release a practice set. Hold back entire labs and repeat results for independent tests. Score methods using DMSO alone separately from methods that also see reference drugs.</p></article>
+    <article><h3>03 &nbsp; Test the decision</h3><p>Ask teams to pool, review or hold each batch. At the same review capacity, count confirmed failures caught, unnecessary repeats and drug effects preserved.</p></article>
+  </div>
+  <p><b>First 18 months.</b> The proposed <a href="../docs/roadmap.html">$1.8M pilot</a> includes $120,000 for about 60 benchmark plates. Start with U2OS cells at three partner labs and test a second cell line.</p>
+  <p><b>Five-year expansion.</b> A focused research organization would add labs, microscopes and cell lines, run new blinded rounds and publish the scoring code, retired test cases and results, including cases where a simple local rule wins.</p>
+</section>
+<footer>
+  <p>Data from <a href="https://doi.org/10.1101/2023.03.23.534023">JUMP Cell Painting</a> via the <a href="https://doi.org/10.1038/s41592-024-02399-z">Cell Painting Gallery</a> (<a href="https://registry.opendata.aws/cellpainting-gallery/">CC0</a>). <a href="plates.csv">Plate sources&nbsp;<svg aria-hidden="true" viewBox="0 0 24 24" width="0.95em" height="0.95em" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.1em"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+  <nav><a href="../#09">← Funding slide</a><a href="../docs/">Supporting documents&nbsp;<svg aria-hidden="true" viewBox="0 0 24 24" width="0.95em" height="0.95em" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.1em"><path d="M7 17 17 7M9 7h8v8"/></svg></a><a href="#try">Back to results ↑</a></nav>
+</footer>
+</main>
+</body></html>

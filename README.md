@@ -6,7 +6,7 @@ A partner lab delivers a new batch of microscopy images. Cell counts look famili
 
 Datum Line is a proposed check for that decision. It compares the shape, size and staining of cells in solvent-only wells with previous runs. A scientist can then inspect the plates that changed and check whether known drugs still produce the expected responses.
 
-[Open the deck](https://kat-titter.github.io/datum-line/) &nbsp; [Deck PDF](datum-line-deck.pdf) &nbsp; [Documents](https://kat-titter.github.io/datum-line/docs/) &nbsp; [Reproduce the control analysis](analysis/control-drift/README.md)
+[Open the deck](https://kat-titter.github.io/datum-line/) &nbsp; [Deck PDF](datum-line-deck.pdf) &nbsp; [Documents](https://kat-titter.github.io/datum-line/docs/) &nbsp; [Normalization playground](https://kat-titter.github.io/datum-line/benchmark/) &nbsp; [Reproduce the control analysis](analysis/control-drift/README.md)
 
 ## 1. The idea
 
@@ -38,7 +38,7 @@ The **five-minute talk** has ten views, including all reveals. The suggested pac
 | 06 | Compare the paired images and quantify the effect of [AMG 900](explainers/amg900/index.html) on nuclear area | 40 s | 3:00 |
 | 07 | Explain what improved after alignment and what the pilot still needs to test | 45 s | 3:45 |
 | 08 | Compare the proposed review with existing checks | 25 s | 4:10 |
-| 09 | Explain the 18-month pilot and the follow-on request for five years of FRO funding | 35 s | 4:45 |
+| 09 | Explain the 18-month pilot and the follow-on request for five years of FRO funding to expand the [benchmark](benchmark/README.md) | 35 s | 4:45 |
 | 10 | Invite a sponsor and partner lab to test the next delivery | 15 s | 5:00 |
 
 On slide 05, select a field to enlarge it and select it again to close. Elsewhere, click to advance, or use **Space**, **Right Arrow** or **Page Down**. Use **Left Arrow** or **Page Up** to go back. Press **D** to toggle short methods. Select **Appendix** or press **A** to open the supporting views. Press **Escape** to return to the talk. **Home** and **End** move to the first and last views of whichever deck is open.
@@ -73,7 +73,7 @@ JUMP calls the data-generating center a **source**. The deck calls it a lab. Eac
 | Batch 7, 2021-07-26 | 164.45 ± 3.90 | 18 | 928 | 72 | 8.3% | 0.860 |
 | Batch 11, 2021-08-30 | 165.02 ± 6.09 | 5 | 512 | 20 | 60.0% | 0.628 |
 
-[Compare the original fields in the deck](https://kat-titter.github.io/datum-line/#A1). Both are DMSO controls from well C04, site 1 of the all-vehicle plate in each batch. Pink marks Lab 2 in the plots and image labels. In the micrographs themselves, pink shows DNA and green shows the cell body. Both fields share one display scale per channel. [Image sources and processing](analysis/control-drift/README.md#matched-control-images) include the original TIFF links.
+[Compare the original fields in the deck](https://kat-titter.github.io/datum-line/#A1). Both are DMSO controls from well C04, site 1 of the all-vehicle plate in each batch. Pink marks Lab 2 in the plots and the lab label. In the micrographs themselves, pink shows DNA and green shows the cell body. Both fields share one display scale per channel. In these fields, Batch 11 had [8.9× the mean raw DNA intensity and 9.1× the AGP intensity](analysis/control-drift/README.md#raw-intensity) of Batch 7. The cause is unknown. [Image sources and processing](analysis/control-drift/README.md#matched-control-images) include the original TIFF links.
 
 The estimated count increased by **0.57 nuclei per field (+0.34%)**. The [plate-level comparison](analysis/control-drift/README.md#plate-counts) was inconclusive. The model scored four wells per plate in each split. Its flag rates are medians over 100 splits. We picked the pair retrospectively. The proposed review of Batch 11 uses this example to illustrate a decision. A 60% flag rate has no established status as a cutoff.
 

@@ -101,7 +101,10 @@ def _milestones():
         f'display:grid;grid-template-columns:252px 1fr;align-items:baseline;animation-delay:1.05s;">'
         f'<span style="{MONO}font-size:22px;letter-spacing:.08em;color:{TEXT};">NEXT ASK</span>'
         f'<span style="{SANS}font-size:27px;font-weight:600;color:{GREEN};">'
-        'Five years of FRO funding to expand the benchmark</span></div>')
+        'Five years of FRO funding to expand the {benchmark_link}</span></div>'
+        '<style>.r a,.r a:visited{color:inherit;font:inherit;letter-spacing:inherit;'
+        'text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;'
+        'pointer-events:auto}.r a:hover,.r a:focus-visible{color:#be1e74}</style>')
     return title, ''.join(timeline)
 
 

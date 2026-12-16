@@ -120,13 +120,13 @@ def stain_key(x,y):
 def large_pair():
     body=[]
     for j,(x,b) in enumerate([(112,early),(664,late)]):
-        body+=[text(x,155,b.name,26,PINK,600),text(x+392,155,b.date,22,GRAY,400,'end'),
+        body+=[text(x,155,b.name,26,INK,600),text(x+392,155,b.date,22,GRAY,400,'end'),
                photo(j,x,174,392,True)]
     body.extend([stain_key(112,607),text(1056,607,'DMSO, well C04, site 1',anc='end')])
     return ('<div class="s s1" style="position:absolute;inset:0;z-index:5">'
             +'<svg width="1168" height="638" role="img" aria-label="Two DMSO control fields five weeks apart in Lab 2, on one shared scale." '
             +'style="position:absolute;left:56px;top:0;font-family:Archivo,Helvetica,sans-serif">'
-            +text(0,117,'Lab 2’s controls, five weeks apart',44,INK,600)+''.join(body)+'</svg></div>')
+            +f'<text x="0" y="117" font-size="44" font-weight="600" fill="{INK}"><tspan fill="{PINK}">Lab 2</tspan> controls, five weeks apart</text>'+''.join(body)+'</svg></div>')
 
 # Keep the images, batch labels and axes fixed while changing the readout.
 LEFT=743
@@ -136,20 +136,20 @@ LAB_COLOR='#d84b92'
 
 def axis(maximum,unit,percent_ticks=False):
     x=lambda v:LEFT+(RIGHT-LEFT)*v/maximum
-    g=[text(26,46,'Lab 2',24,PINK,600),text(100,46,'DMSO controls',24,INK,600)]
+    g=[text(26,36,'Lab 2',24,PINK,600),text(100,36,'DMSO controls',24,INK,600)]
     for j,(px,b) in enumerate([(26,early),(301,late)]):
-        g.extend([photo(j,px,67,262),text(px+131,361,b.name,22,PINK,600,'middle')])
-    g.extend([stain_key(26,403),text(563,403,'Shared intensity scale',21,GRAY,400,'end')])
+        g.extend([text(px+131,70,b.name,22,INK,600,'middle'),photo(j,px,86,262)])
+    g.extend([stain_key(26,403),text(563,403,'(shared intensity scale)',21,GRAY,400,'end')])
     for i in range(5):
         v=maximum*i/4
         tick=f'{v:.0%}' if percent_ticks else f'{v:.0f}'
         g.extend([f'<path d="M{x(v)} 324v7" stroke="#666e72" stroke-width="2"/>',
-                  text(x(v),357,tick,anc='middle')])
+                  text(x(v),357,tick,color=INK,anc='middle')])
     g.extend([f'<path d="M{LEFT} 62V324H{RIGHT}" fill="none" stroke="#666e72" stroke-width="2"/>',
               text((LEFT+RIGHT)/2,403,unit,22,INK,600,'middle')])
     for b,y in zip((early,late),ROWS):
-        g.extend([text(LEFT-16,y-3,b.name,23,PINK,600,'end'),
-                  f'<text x="{LEFT-16}" y="{y+24}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="19" fill="{GRAY}">{b.date}</text>'])
+        g.extend([text(LEFT-16,y-3,b.name,23,INK,600,'end'),
+                  f'<text x="{LEFT-16}" y="{y+24}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="19" fill="{INK}">{b.date}</text>'])
     return g,x
 
 def bar(x,y,value,lo,hi):
