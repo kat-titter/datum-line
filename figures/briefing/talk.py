@@ -1,8 +1,7 @@
 """Install the short talk after the full archive has been assembled and reordered."""
 from pathlib import Path
 import re
-from . import anomaly, founder, micro, map as maps, controls, business, other, alignment, decision
-from patents import GRANTS
+from . import anomaly, founder, micro, map as maps, controls, business, other, alignment, decision, workflow, route
 root=Path(__file__).resolve().parents[2]
 repo='https://github.com/kat-titter/datum-line/'
 web='https://kat-titter.github.io/datum-line/'
@@ -28,29 +27,32 @@ R18=res('Cell images','e18-median-cell.json')
 # Each tuple gives the page label, a compact caption for the stage, a longer D note, and the figure links.
 views={
 1:[
- ('Founder','Four U.S. grants across two titles','AxiomBio, Inc. is the assignee. Select a number for the claims.',[('Patent summaries',docs('patents'))]+[('US '+g.number,g.url) for g in GRANTS]),
- ('Question','U2OS cells from lab 2, grown with the solvent DMSO and no drug.','DMSO is the vehicle control. These cells provide the baseline for measuring a drug response.',[data,white]),
- ('Two deliveries','Two U2OS runs at one JUMP site. Cell counts are estimated from nuclei.','The runs were selected retrospectively. Run 6 contained 18 plates and run 11 contained five.',[R9,white])],
+ ('Founder','','Each card links to the supporting record. The patent summaries link to all four grants.',[]),
+ ('Question','','Lab 2 imaged U2OS cells in DMSO, the solvent used to deliver a drug. The control wells contain no test drug.',[data,white]),
+ ('Two runs','Mean ± 1 SD across plates, weighted equally','Nuclei estimate cell counts. Each plate has equal weight. Runs 6 and 11 had 928 and 512 DMSO wells, respectively.',[res('Plate counts','cell-count-1053600681.csv'),R9])],
 2:[
- ('Batch review','Public JUMP example with 32 solvent wells and 32 drug controls on one plate.','Plate 1086292266, 16 August 2021. The check uses both vehicle and drug controls. The map shows a sample of DMSO wells.',[R9,res('Drug controls','e11-known-answer.json'),prod]),
- ('Drug response','The bars show median nuclear area relative to each lab’s own DMSO controls.','AMG900 at 5 µM. Each crop shows a representative cell. Each bar summarizes plates for one lab, independently of the crop.',[R18,res('Plate summary','e19-rank-order.json'),('Product vision',docs('product-vision'))])],
+ ('Batch review','32 solvent-only wells (DMSO) and 32 drug controls','Plate 1086292266, 16 August 2021. Compare the DMSO wells first, then check known drugs separately.',[R9,res('Drug controls','e11-known-answer.json'),prod]),
+ ('Drug response','AMG 900 at 5 µM relative to each lab’s DMSO controls','The crops show representative cells. Each bar summarizes nuclear area across plates at one lab.',[R18,res('Plate summary','e19-rank-order.json'),prod])],
 3:[
- ('Lab identification','Each image shows cells grown without a drug.','All 11 labs used the same U2OS cell line and Cell Painting assay. Each field spans 627 µm.',[data,white]),
- ('Lab identification','Rows show how often each lab was identified correctly or mistaken for another.','Logistic regression used 3,773 features from 93,228 wells. Entire plates were held out in each of five folds.',[R1,data])],
+ ('Lab identification','U2OS cells in DMSO, 627 µm per field','All 11 labs used the same cell line and Cell Painting assay. Select a field to see which lab produced it.',[data,white]),
+ ('Lab identification','93,228 wells across five held-out plate groups','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
 4:[
- ('Reference map','The map projects DMSO profiles onto two principal components.','Each point represents a sampled well. Distances use the full profile and are measured in units of within-plate variation.',[R2,R13,white]),
- ('Batch drift','Both traces compare lab 2 with its first batch. The correlation uses all 11 labs.','A batch is flagged when most plates are closer to another lab than to their own baseline. Correlation is calculated after centering within each lab.',[R9,R10,white]),
- ('Control check','Selected example. A one-class SVM scored held-out vehicle wells in two dimensions.','Separate run 1 plates trained and calibrated the model. Each plate used four reference wells and four test wells. The projection uses all labs.',[('Run data',results('by_batch')),('Methods',analysis),white])],
+ ('Reference map','Each point is a DMSO well','The map shows two principal components. Distances use all features and are expressed in units of within-plate variation.',[R2,R13,white]),
+ ('Batch drift','Both traces use lab 2’s first run as the baseline','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
+ ('Control check','Selected runs, four test wells per plate in each of 100 splits','A one-class SVM used separate run 1 plates for training and calibration. The two-dimensional projection uses all labs. We selected these runs retrospectively.',[('Run data',results('by_batch')),('Methods',analysis),white])],
 5:[
- ('Lab identification','A linear classifier scored 38,063 held-out wells. The maps show the same 601 wells.','The plot includes three extra lab 2 plates for visibility. With squared features, the model still identifies the lab in 44.3% of cases by balanced accuracy.',[res('Map data (CSV)','e22-points.csv'),R20,white]),
- ('Drug response','Each lab is compared with the others. The baseline subtracts the plate’s DMSO mean.','Seven drugs were scored (six for lab 9). Four batches failed positive-control checks. Compared with local scaling, 107 of 125 batches improved.',[res('JUMP data (CSV)','e12-points.csv'),res('Lab means','e12-field-normalization.json'),('Methods',base+'analysis/e12_field_normalization.py')]),
- ('Reference size','Adding labs also adds wells. What happens if we hold the number of plates fixed?','Left, 400 draws per group size. Right, three draws per size except one at ten labs. The shaded ranges describe draws, not confidence intervals.',[R13,R20,res('Batch data (CSV)','e20-points.csv')]),
- ('Threshold calibration','Each method scored the same 6,584 vehicle wells. Error is averaged across 11 labs.','Median across 100 splits. The local model uses an F distribution. All methods share a two-component projection and the same batch adjustment.',[('Calibration data',results('calibration')),('Methods',analysis),white])],
-6:[('Proposed pilot','With one review per lab, profile drift and cell count each found the least reproducible run in 5 of 11 labs.','This example uses public data. The proposed decision has not been validated against independent repeats. The 11-lab comparison uses full-profile drift.',[('Review data',results('triage')),prod])],
-7:[('Existing tools','','The proposed drift check complements cell authentication, contamination testing and the lab’s own plate controls.',[('Landscape',docs('landscape'))])],
-8:[('Funding','The proposed pilot would track the cost of each alert and whether it changed a decision.','The initial request includes $884,000 in planned costs and an equal contingency, rounded to $1.8M.',[('Budget',arc(21)),('Roadmap',docs('roadmap'))])],
-10:[('Appendix','','',[('Control drift analysis',analysis),('Patent record',docs('patents')),('Market assumptions',arc(22))])]}
-def link(v):return f'<a href="{v[1]}" target="_blank" rel="noopener">{v[0]}</a>'
+ ('Lab identification','38,063 held-out wells, 601 shown','We held out entire plates when testing the linear classifier. Adding squared features raised balanced accuracy to 44.3%.',[res('Map data','e22-points.csv'),R20,white]),
+ ('Drug response','Baseline subtracts the plate’s mean DMSO profile','We scored seven drugs (six in lab 9) and excluded four batches that failed drug controls. Against local scaling, 107 of 125 improved.',[res('JUMP data','e12-points.csv'),res('Lab means','e12-field-normalization.json'),('Methods',base+'analysis/e12_field_normalization.py')]),
+ ('Reference size','Each added lab also contributes more wells','Left, 400 draws per size. Right, three per size and one at ten labs. Shading shows variation across draws.',[R13,R20,res('Batch data','e20-points.csv')]),
+ ('Threshold calibration','6,584 DMSO wells, 11 labs and 100 splits','Each method scored the same wells in the same two-dimensional projection. The local statistical model uses an F distribution.',[('Calibration data',results('calibration')),('Methods',analysis),white])],
+6:[('Proposed pilot','Drift and cell count each found the least reproducible run in 5 of 11 labs','One review per lab. A blinded pilot would test these retrospective alerts against independent repeats.',[('Review data',results('triage')),prod])],
+7:[('Existing tools','','The lab supplies identity and contamination results. Datum Line would combine them with plate checks and a comparison across labs.',[('Landscape',docs('landscape'))])],
+8:[('Funding','','Pre-revenue. The 18-month budget includes $884,000 in planned costs and the same amount in contingency, rounded to $1.8M.',[('Budget',arc(21)),('Roadmap',docs('roadmap')),('Funding options',docs('funders'))])],
+10:[('Appendix','','',[])]}
+ARROW='<svg aria-hidden="true" viewBox="0 0 24 24" width="0.95em" height="0.95em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-0.1em"><path d="M7 17 17 7M9 7h8v8"/></svg>'
+def link(v):
+    attrs='' if v[1].startswith('#') else ' target="_blank" rel="noopener"'
+    return f'<a href="{v[1]}"{attrs}>{v[0]}&nbsp;{ARROW}</a>'
 def nav(t,k):
     ink,accent=('#c9cfd1','#3fe0a0') if k in (2,4,5,6) else ('#454c50','#0c7559')
     css="""<style>:host{position:relative}.cue,.cap,.pdf,.pdfv,[aria-hidden="true"][style*="bottom:22px"],[style*="bottom:44px"][style*="width:1168px"],a.doc,.cite,.foot{display:none!important}
@@ -58,7 +60,7 @@ def nav(t,k):
 .dlmeta .kicker{position:absolute;left:56px;top:35px;font:500 16px/1.15 'IBM Plex Mono',monospace;letter-spacing:.075em;text-transform:uppercase}
 .dlmeta .kicker b{font-weight:500;margin-right:20px;color:ACC}
 .dlmeta .refrow{position:absolute;left:56px;right:56px;bottom:29px;display:flex;align-items:center;justify-content:space-between;gap:26px;min-height:33px}
-.dlmeta .sources{flex:none;display:flex;gap:21px;align-items:baseline}
+.dlmeta .sources{flex:none;display:flex;gap:19px;align-items:baseline;white-space:nowrap}
 .dlmeta a,.dlmeta a:visited{color:ACC;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;pointer-events:auto}
 .dlmeta .reader{display:none}
 :host(.details) .dlmeta .reader{display:inline}
@@ -66,7 +68,11 @@ def nav(t,k):
 </style>""".replace('INK',ink).replace('ACC',accent)
     v=views[k]
     for j,(title,caption,info,urls) in enumerate(v):
-        mark=('A' if k==10 else str(k+1).zfill(2))+(chr(65+j) if len(v)>1 else '')
+        mark=route.names[k,j]
+        if caption and k!=6:
+            caption=f'<b>Fig. {mark.lstrip("0")}</b>&ensp;{caption}'
+        if mark.startswith('A') and k!=10:
+            urls=[*urls,('Appendix','#A0')]
         if len(v)>1:css+=f'<style>.flow:not(.step-{j}) ~ .nav{j}{{display:none!important}}</style>'
         css+=f'<div class="dlmeta nav{j}"><div class="kicker"><b>{mark}</b>{title}</div><div class="refrow"><span><span class="stage-note">{caption}</span><span class="reader">{info}</span></span><span class="sources">{"".join(map(link,urls))}</span></div></div>'
     return t.replace('</template>',css+'</template>')
@@ -81,6 +87,7 @@ def edit(m):
         t=t.replace('Tap an image to reveal its lab','Which images look alike?')
         t=t.replace('How AMG900 blocks cell division','How AMG900 affects cell division')
         t=t.replace('>Share per row</span>','>Row share</span>')
+    if k==2:t=workflow.transform(t).replace('>Lab 2 plate</text>','>Lab 2, run 9</text>')
     if k==4:
         t=maps.transform(t,k).replace('As control cells drift from baseline,','Greater drift in DMSO controls').replace('drug responses become less reproducible','tracked with less reproducible drug responses')
     if k==5:
@@ -88,29 +95,21 @@ def edit(m):
         t=decision.threshold(alignment.replace_chart(t))
         t=t.replace('After DMSO alignment, a linear model’s','With DMSO alignment, a linear model’s').replace('From one lab to five, maps differ 55% less','Five-lab maps differ 55% less than one-lab maps').replace('Drug response agreement then levels off','Agreement on known drugs rose most at first')
     if k==6:t=decision.decision(t)
-    if k==8:t=business.transform(t,k)
-    if k in [7,10]:t=other.transform(t,k)
+    if k in (7,8):t=business.transform(t,k)
+    if k==10:t=other.index(t,link,web,analysis)
     if k==9:
         t=t.replace('There&#8217;s a tile for your lab.','Bring a batch you question').replace('Let&#8217;s map &#8220;normal&#8221; together.','Test the next one with us').replace('Have control images? Talk to me.','Talk to Kat Titterton').replace('to start a nonprofit FRO, 18 months','for the first 18 months').replace('font-size:72px; font-weight:700;','font-size:64px; font-weight:700;')
-        return t.replace('</template>','<style>[aria-hidden=true][style*="bottom:22px"],.pdfv{display:none!important} .band a.doc{font-size:21px!important;letter-spacing:0!important;text-transform:none!important;text-decoration:underline!important;text-underline-offset:4px}</style></template>')
+        t=t.replace('>kat-titter.github.io/datum-line</a>',f'>kat-titter.github.io/datum-line&nbsp;{ARROW}</a>')
+        t=t.replace('</template>',f'<div style="position:absolute;right:56px;bottom:30px;z-index:9;font:500 20px Archivo,sans-serif"><a href="#A0" style="color:#3fe0a0;text-underline-offset:5px">Appendix&nbsp;{ARROW}</a></div></template>')
+        return t.replace('</template>','<style>:host{position:relative}[aria-hidden=true][style*="bottom:22px"],.pdfv{display:none!important} .band a.doc{font-size:21px!important;letter-spacing:0!important;text-transform:none!important;text-decoration:underline!important;text-underline-offset:4px}</style></template>')
     if k==1:
         t=t.replace('patents granted','U.S. patents granted')
-        t=t.replace('Co-inventor at Axiom Bio</span>',f'<a href="{docs("patents")}" style="color:inherit;text-decoration:underline;text-underline-offset:3px" target="_blank" rel="noopener">Co-inventor at AxiomBio</a></span>')
-
+        a=t.index('</a><div',t.index('class="ft evidence"'))+4
+        b=t.index('<a ',a)
+        card=t[a:b].replace('Co-inventor at Axiom Bio</span>',f'Co-inventor at AxiomBio {ARROW}</span>')
+        assert 'U.S. patents granted' in card and ARROW in card
+        t=t[:a]+f'<a href="{docs("patents")}" aria-label="Patent summaries and grants" target="_blank" rel="noopener" style="flex:1; display:flex; text-decoration:none; color:inherit;">{card}</a>'+t[b:]
         t=t.replace('</template>','<style>.benches,.step-0 .s,.step-1 .s2,.step-2 .s1{display:none!important}.s.s1 h2{margin-top:105px!important}.mycell{transform:translateY(32px)!important}</style></template>')
-    if k==3:
-        t=t.replace('>None</span>','>0%</span>').replace('>Few</span>','>&lt;1%</span>').replace('>Most</span>','>≥99%</span>').replace('>Row share</span>','>Share of row</span>')
-        start=t.index('<div class="cm"')
-        z=t[start:]
-        z=z.replace('rx="4" fill="#be1e74"','rx="4" fill="#0a5c46"',1)
-        z=z.replace('>Predicted lab</text>', '>Predicted lab</text>').replace('x="76" y="22"','x="205" y="-4" text-anchor="middle"',1)
-        z=z.replace('viewBox="-4 -8 348 310"', 'viewBox="-4 -32 348 338"')
-        labels=''.join(f'<text x="{86+24*j}" y="25" text-anchor="middle" font-family="Archivo" font-size="23" fill="#454c50">{n}</text>' for j,n in enumerate([1,2,3,5,6,7,8,9,10,11,15]))
-        z=z.replace('>Predicted lab</text>', '>Predicted lab</text>'+labels)
-        u=z.index("</svg>")
-        matrix=z[:u].replace('viewBox="-4 -32 348 338" width="348"', 'viewBox="-4 -32 436 338" width="400"').replace('x="205" y="-4"', 'x="249" y="-4"').replace('width="20" height="20"', 'width="27" height="20"')
-        matrix=re.sub(r'x="(\d+)" y="(\d+)"',lambda m:f'x="{90+(int(m[1])-86)//24*32}" y="25"' if m[2]=='25' else (f'x="{76+(int(m[1])-76)//24*32}" y="{m[2]}"' if int(m[1])>=76 else m[0]),matrix)
-        t=t[:start]+matrix+z[u:]
     if k==4:
         t=anomaly.add(t).replace('Lab 2 · DMSO drift','Lab 2 DMSO drift')
     if k==5:
@@ -123,13 +122,4 @@ def render(s):
     s=s.replace('["The map", "The proof"]','["The map", "The proof", "Control check"]')
     s=s.replace('["The alignment", "The actives", "The standard"]','["The alignment", "The actives", "The standard", "Threshold calibration"]')
     s=s.replace('href="docs/"' ,f'href="{web}docs/"').replace('href="explainers/amg900/"',f'href="{web}explainers/amg900/"')
-    s=s.replace('Evidence shown is public JUMP Cell Painting data (CC0). Click, or press the space bar or an arrow, for the next view or slide; press D for sources and figure legends; scroll to browse.', 'Click or use the arrow keys to advance. Press D for methods. Scroll to browse.')
-    s=s.replace('Documents: white paper, product vision, roadmap, landscape, brand','Supporting documents')
-    s=s.replace("window.__details?'.talk{display:none!important}':'.pdf{display:none!important}.pdfv{visibility:hidden!important}'","'.pdf{display:none!important}.pdfv{visibility:hidden!important}'")
-    s=s.replace("if(S.i<10){S.hide", "S.st.classList.toggle('details',!!window.__details);if(S.i<10){S.hide")
-    s=s.replace("if(S.hide)S.hide.textContent","S.st.classList.toggle('details',!!window.__details);if(S.hide)S.hide.textContent")
-    s=s.replace("const k=e.key;const base=","const k=e.key;if(k==='Enter'&&e.composedPath().some(n=>n.tagName==='A'))return;const base=")
-    s=s.replace('</head>','<style>.label{display:none!important}</style></head>')
-    # Re-entering a previously visited slide via a link should preserve the requested subview.
-    s=s.replace("const S=secs[+m[1]-1];show(S,", "const S=secs[+m[1]-1];if(S.dirty){mount(S);S.dirty=false;}show(S,")
-    return s
+    return route.install(s)

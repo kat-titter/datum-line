@@ -1,62 +1,112 @@
-"""The modeled market and 18-month ask, using the assumptions on A21/A22."""
+"""The screening comparison and proposed 18-month timeline, slides 08 and 09."""
+import ast
+import json
 from pathlib import Path
-import ast, json, re
+import re
 
 ROOT = Path(__file__).resolve().parents[2]
-INK, TEXT, GREEN, PINK = '#14171a','#454c50','#0c7559','#be1e74'
+INK, TEXT, GREEN, PINK = '#14171a', '#454c50', '#0c7559', '#be1e74'
+SANS = "font-family:Archivo,'Helvetica Neue',Helvetica,sans-serif;"
+MONO = "font-family:'IBM Plex Mono',Menlo,monospace;"
 
-def _assumptions():
-    module = ast.parse((ROOT / 'figures/appendix_business.py').read_text())
-    return {s.targets[0].id: ast.literal_eval(s.value) for s in module.body if isinstance(s,ast.Assign)
-            and getattr(s.targets[0],'id',None) in ('MARKET','PRESEED','MULTIPLIER')}
 
-def _text(x,y,s,colour=TEXT,weight=400,size=22,align='start'):
-    return (f'<text x="{x:g}" y="{y:g}" font-family="Archivo, Helvetica, sans-serif" '
-            f'font-size="{size}" font-weight="{weight}" text-anchor="{align}" fill="{colour}">{s}</text>')
+def _constants(filename, *names):
+    """Read the native matrix and budget without importing the slide builders."""
+    module = ast.parse((ROOT / 'figures' / filename).read_text())
+    return {s.targets[0].id: ast.literal_eval(s.value) for s in module.body if isinstance(s, ast.Assign)
+            and getattr(s.targets[0], 'id', None) in names}
 
-def _svg(graphics,description):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1168 430" width="1168" height="430" '
-            f'role="img" aria-label="{description}" class="fig" style="position:absolute; left:56px; top:204px; display:block;">'
-            + ''.join(graphics)+'</svg>')
 
-def _milestones(data):
-    budget=data['PRESEED']
-    total=sum(v for _,_,v in budget)*data['MULTIPLIER']/1000
-    partners=next(int(v.split()[0]) for name,v,_ in budget if name=='partner-lab bench time')
-    labs=json.loads((ROOT/'results/e9-replay.json').read_text())['labs']
-    batches=sum(len(s['batches']) for s in labs.values())
-    stages=[f'Recruit {partners} labs for a blinded pilot','Record which plates each lab would review',
-            'Compare alerts with independent repeats','Measure missed failures and needless reruns',
-            'Ask partners to pay for the next delivery']
-    g=['<rect x="355" y="0" width="813" height="430" rx="16" fill="#ffffff"/>',
-       _text(0,48,'Today',INK,700,28),
-       _text(0,112,f'{len(labs)} labs',GREEN,700,44),
-       _text(0,163,f'{batches} batches',GREEN,700,44),
-       _text(0,205,'Public JUMP data'),
-       _text(0,239,'No revenue yet'),
-       '<path d="M0 277 H305" stroke="#d3d8da" stroke-width="2"/>',
-       _text(0,331,'Next funding goal',INK,700,28),
-       _text(0,376,'Five years of FRO support'),
-       _text(395,48,'Proposed milestones',INK,700,28)]
-    for i,txt in enumerate(stages):
-        y=117+i*68
-        g.append(f'<path d="M395 {y-40} H1128" stroke="#dfe3e5" stroke-width="1.5"/>')
-        col=PINK if i==1 else GREEN
-        g.append(f'<g class="f" style="animation-delay:{.16*i:.2f}s">')
-        g.append(_text(395,y+4,str(i+1),col,700,28))
-        g.append(_text(458,y+4,txt,col if i==1 else INK,600 if i==1 else 400,28))
-        g.append('</g>')
-    desc=(f'Public data from {len(labs)} labs and {batches} batches. No revenue yet. Milestones in order. '
-          +'. '.join(stages)+'. Then seek five-year FRO funding.')
-    return f'Raising ${total:.1f}M to launch the nonprofit FRO','18 months to test whether alerts improve decisions',_svg(g,desc)
+def _matrix():
+    rows = _constants('slide08.py', 'SCREEN')['SCREEN']
+    columns = ('Cell line<br>identity', 'Mycoplasma<br>status', 'Plate<br>controls',
+               'Image<br>analysis', 'Reference<br>data', 'Cross-lab<br>drift over time')
+    check = (f'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="{GREEN}" '
+             'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" '
+             'aria-label="Yes" style="vertical-align:middle;"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>')
+    matrix = [f'<table aria-label="Selected uses of screening tools and reference data" '
+              f'style="position:absolute;left:56px;top:162px;width:1168px;text-align:center;'
+              f'table-layout:fixed;border-spacing:0;{SANS}font-size:22px;color:{INK};"><colgroup>',
+              ''.join(f'<col style="width:{w}px">' for w in (398, 111, 150, 109, 112, 125, 163)),
+              '</colgroup><thead><tr>']
+    for i, label in enumerate(('Method or resource', *columns)):
+        align = 'left' if not i else 'center'
+        weight, color = (700, GREEN) if i == len(columns) else (400, TEXT)
+        matrix.append(f'<th scope="col" style="padding:0 {16 if not i else 0}px 13px;vertical-align:bottom;'
+                      f'text-align:{align};line-height:1.15;border-bottom:2px solid {INK};'
+                      f'color:{color};font-weight:{weight};">{label}</th>')
+    matrix.append('</tr></thead><tbody>')
+    for i, (name, _, _, features) in enumerate(rows):
+        proposed = name == 'Datum Line'
+        style = 'height:46px;padding:0;'
+        if proposed:
+            name += ' (proposed)'
+            style += 'background:#e2f1eb;'
+        else:
+            style += 'border-bottom:1px solid #d6dedc;'
+        matrix.append(f'<tr class="f" style="animation-delay:{i * .09:.2f}s">'
+                      f'<th scope="row" style="{style}text-align:left;padding-left:16px;font-weight:600;'
+                      f'color:{GREEN if proposed else INK};">{name}</th>')
+        for j in range(len(columns)):
+            mark = check if j in features else ''
+            if proposed and j < 2:
+                mark += (f'<sup aria-label="Provided by the lab" style="position:absolute;'
+                         f'color:{GREEN};font-weight:700;">*</sup>')
+            matrix.append(f'<td style="{style}">{mark}</td>')
+        matrix.append('</tr>')
+    matrix.append('</tbody></table>')
+    matrix.append(f'<div style="position:absolute;top:579px;left:72px;{SANS}font-size:22px;color:{TEXT};">'
+                  f'<b style="color:{GREEN};">*</b> The lab supplies the cell line identity and mycoplasma test results</div>')
+    title = f'Datum Line would track <span style="color:{GREEN};">control drift across labs</span>'
+    return title, ''.join(matrix)
 
-def transform(t: str,k: int)->str:
-    assert k==8 and f'<template id="t{k}">' in t
-    title,sub,graphic=_milestones(_assumptions())
-    ink,accent=INK,GREEN
-    opening=re.search(r'</style>\s*<div[^>]*>',t)
+
+def _milestones():
+    data = _constants('appendix_business.py', 'PRESEED', 'MULTIPLIER')
+    budget = data['PRESEED']
+    total = sum(v for _, _, v in budget) * data['MULTIPLIER'] / 1000
+    partners = next(int(v.split()[0]) for name, v, _ in budget if name == 'partner-lab bench time')
+    labs = json.loads((ROOT / 'results/e9-replay.json').read_text())['labs']
+    batches = sum(len(s['batches']) for s in labs.values())
+    steps = (f'Recruit {partners} partner labs', 'First paid pilot', 'Pool more data sources',
+             'Test alerts against repeats', 'Compare two assays on the same cells')
+    title = (f'Raising ${total:.1f}M for 18 months<br><span style="color:{GREEN};">'
+             'to test the benchmark with partner labs</span>')
+    cap = f'position:absolute;top:22px;{MONO}font-size:22px;letter-spacing:.08em;color:{TEXT};'
+    label = f'position:absolute;top:166px;{SANS}font-size:22px;line-height:1.2;text-wrap:balance;'
+    timeline = ['<div style="position:absolute;top:270px;left:56px;width:1168px;height:294px;">',
+                '<div style="position:absolute;left:230px;top:0;width:825px;height:100%;'
+                'background:white;border-radius:16px;"></div>',
+                f'<span style="{cap}left:0;">TODAY</span>',
+                f'<span style="{cap}left:252px;">BY MONTH 18</span>',
+                '<svg aria-hidden="true" width="1168" height="142" style="position:absolute;left:0;top:0;">'
+                f'<path d="M14 116H1158" stroke="{GREEN}" stroke-width="3" opacity=".5"/>'
+                f'<path d="M1148 107L1160 116L1148 125" fill="none" stroke="{GREEN}" stroke-width="3" '
+                f'stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="116" r="14" fill="{GREEN}"/></svg>',
+                f'<div class="r" style="{label}left:0;width:219px;color:{INK};font-weight:600;">'
+                f'Proof of concept with public JUMP data<span style="display:block;font-weight:400;'
+                f'color:{TEXT};margin-top:5px;">{len(labs)} labs, {batches} batches</span></div>']
+    for i, label_text in enumerate(steps):
+        x = 252 + 156 * i
+        bg, fg, color = (PINK, 'white', PINK) if i == 1 else ('white', GREEN, INK)
+        timeline.append(f'<div class="r" style="position:absolute;left:{x}px;top:0;animation-delay:{.15 + i * .18:.2f}s;">'
+                        f'<span style="position:absolute;top:92px;width:48px;height:48px;border-radius:50%;'
+                        f'box-sizing:border-box;display:flex;align-items:center;justify-content:center;'
+                        f'background:{bg};border:2px solid {PINK if i == 1 else GREEN};{SANS}'
+                        f'font-size:22px;font-weight:700;color:{fg};">{i+1}</span>'
+                        f'<span style="{label}left:0;width:{160 if i == 4 else 136}px;'
+                        f'font-weight:600;color:{color};">{label_text}</span></div>')
+    timeline.append(f'<span class="r" style="{label}right:0;width:101px;text-align:right;animation-delay:1.05s;'
+                    f'color:{TEXT};">Seek<br>five&#8209;year<br>FRO funding</span></div>')
+    return title, ''.join(timeline)
+
+
+def transform(t: str, k: int) -> str:
+    assert k in (7, 8) and f'<template id="t{k}">' in t
+    title, graphic = _matrix() if k == 7 else _milestones()
+    opening = re.search(r'</style>\s*<div[^>]*>', t)
     assert opening
-    heading=(f'<h2 style="position:absolute; left:56px; top:86px; width:1168px; margin:0; font-family: Archivo, Helvetica, sans-serif; '
-             f'font-size:44px; font-weight:600; letter-spacing:-0.028em; line-height:1.05; color:{ink};">'
-             f'{title}<br><span style="color:{accent};">{sub}</span></h2>')
-    return t[:opening.end()]+heading+graphic+'</div></template>'
+    heading = (f'<h2 style="position:absolute;left:56px;top:86px;width:1168px;margin:0;{SANS}'
+               f'font-size:44px;font-weight:600;letter-spacing:-0.028em;line-height:1.05;color:{INK};">'
+               f'{title}</h2>')
+    return t[:opening.end()] + heading + graphic + '</div></template>'

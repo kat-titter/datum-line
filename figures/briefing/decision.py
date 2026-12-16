@@ -38,22 +38,51 @@ def card(labels,alt,dark=True):
             +''.join(labels)+'</svg>')
 
 def contrast(t):
-    # Return to the same two runs after viewers see the meaning of control drift.
-    s=[text(34,55,'Lab 2',24,INK,600),text(323,55,'Estimated cells per well',24,INK,600)]
-    for i in range(5):
-        x=323+178*i
-        s+=[f'<path d="M{x} 88V325" stroke="#d6dbdc" stroke-width="1.5"/>',text(x,363,i*50,anc='middle')]
-    for j,n in enumerate((6,11)):
-        r=runs[n]
-        y=150+119*j
-        from datetime import date
-        d=date.fromisoformat(dates[n]).strftime('%d %B %Y')
-        v=float(r['count'])
-        s+=[text(34,y-5,'Run '+str(n),28,INK,600),text(34,y+30,d),f'<rect x="323" y="{y-24}" width="{v*3.56}" height="48" fill="{PINK}"/>',text(340+v*3.56,y+10,f'{v:.1f}',30,INK,600)]
-    s+=[horizontal(323,325,1035)]
+    # E9 weights each plate equally, including the plate with only DMSO wells.
+    # Whiskers show dispersion among plate means within one run, not a CI.
+    from datetime import date
+    from statistics import mean, stdev
+
+    batches=json.loads((ROOT/'results/e9-replay.json').read_text())['labs']['source_2']['batches']
+    by_run={b['run']:b for b in batches}
+    with (ROOT/'results/cell-count-1053600681.csv').open(encoding='utf8',newline='') as f:
+        plates=list(csv.DictReader(f))
+
+    x0,scale=246,3.35
+    x1=x0+200*scale
+    label=x0-24
+    s=[text(label,48,'Lab 2',24,INK,600,'end'),text(1128,48,'Mean ± SD',24,INK,600,'end')]
+    for tick in range(0,201,50):
+        x=x0+scale*tick
+        s+=[f'<path d="M{x} 63V324" stroke="#d6dbdc" stroke-width="1.5"/>',
+            f'<path d="M{x} 324v7" stroke="#666e72" stroke-width="2"/>',
+            text(x,357,tick,anc='middle')]
+    s+=[f'<path d="M{x0} 63V324H{x1}" fill="none" stroke="#666e72" stroke-width="2"/>',
+        text((x0+x1)/2,402,'Estimated cells per well',24,INK,600,'middle')]
+    descriptions=[]
+    for j,(n,expected) in enumerate(((6,18),(11,5))):
+        batch=by_run[n]
+        group=[row for row in plates if row['batch']==batch['batch']]
+        assert {r['plate'] for r in group}==set(batch['plates'])
+        assert len(group)==batch['n_plates']==expected
+        values=[float(r['cells_per_well']) for r in group]
+        v,sd=mean(values),stdev(values)
+        assert round(v,1)==batch['cells_per_well']==float(runs[n]['count'])
+        d=date.fromisoformat(batch['date']).strftime('%d %B %Y')
+        y=128+130*j
+        lo,hi=x0+scale*(v-sd),x0+scale*(v+sd)
+        path=f'M{lo:.2f} {y}H{hi:.2f} M{lo:.2f} {y-12}v24 M{hi:.2f} {y-12}v24'
+        s+=[text(label,y-23,f'Run {n}',28,INK,600,'end'),
+            text(label,y+8,d,anc='end'),text(label,y+37,f'{len(group)} plates',anc='end'),
+            f'<rect x="{x0}" y="{y-26}" width="{v*scale:.2f}" height="52" fill="{PINK}"/>',
+            f'<path d="{path}" stroke="#fff" stroke-width="6" fill="none"/>',
+            f'<path d="{path}" stroke="{INK}" stroke-width="3" fill="none"/>',
+            text(1128,y+9,f'{v:.1f} ± {sd:.1f}',28,INK,600,'end')]
+        descriptions.append(f'Run {n}, {d}, {len(group)} plates, {v:.1f} ± {sd:.1f} estimated cells per well.')
+    alt='Lab 2. Each plate contributes one DMSO mean. Whiskers show one sample standard deviation across plates. '+' '.join(descriptions)
     a=t.index('<div class="s s2"')
     b=t.index('<div class="team"',a)
-    t=t[:a]+'<div class="s s2" style="position:absolute;inset:0;z-index:5">'+title('Two runs, five weeks apart','The cell counts look almost identical',False)+card(s,'Two runs from one JUMP lab have nearly identical cell counts.',False)+'</div>'+t[b:]
+    t=t[:a]+'<div class="s s2" style="position:absolute;inset:0;z-index:5">'+title('Can we pool these two runs?','The cell counts look almost identical',False)+card(s,alt,False)+'</div>'+t[b:]
     t=t.replace('Do my cells<br>','Can we pool<br>').replace('look &#8220;normal&#8221;?', 'this batch?')
     a=t.index('<div data-stage="key" class="normal-def"')
     b=t.index('<div class="s s2"',a)

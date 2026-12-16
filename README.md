@@ -26,22 +26,39 @@ The name comes from surveying. A datum line is a reference for measurements, suc
 
 ## 2. How to read the deck
 
-Scroll to a slide or click to advance one view. Space, the right arrow and Page Down also advance. The left arrow and Page Up go back. Home and End jump to the first and last slides. Press **D** to toggle short methods.
+The **five-minute talk** has ten views, including all reveals. The suggested pace leaves the final 15 seconds for the invitation to partners.
 
-| Slide | What to look for | Views |
-| --- | --- | ---: |
-| 01 | Confidence with Controls | 1 |
-| 02 | The scientific lead, the question and how labs answer it today | 3 |
-| 03 | A batch comparison and the [AMG 900 example](explainers/amg900/index.html) | 2 |
-| 04 | Images from different labs and a test of lab identification | 2 |
-| 05 | Differences across labs, drift within one lab and a model trained on solvent-only wells | 3 |
-| 06 | Alignment, drug responses, the reference and the equal-plate calibration test | 4 |
-| 07 | A proposed pilot with recurring partner deliveries | 1 |
-| 08 | Existing methods and alternatives | 1 |
-| 09 | The funding proposal | 1 |
-| 10 | The invitation to partners | 1 |
+| View | What to cover | Time | Finish by |
+| --- | --- | ---: | ---: |
+| 01 | Introduce Datum Line | 10 s | 0:10 |
+| 02 | Introduce the founder and her experience in high-content imaging | 20 s | 0:30 |
+| 03 | Can we pool two runs with nearly identical cell counts? | 35 s | 1:05 |
+| 04 | Follow one plate from its control wells to a comparison with prior runs | 30 s | 1:35 |
+| 05 | Compare the unusual DMSO wells and drug responses in runs 6 and 11 | 45 s | 2:20 |
+| 06 | Show how aligning controls changed agreement on known drugs across labs | 40 s | 3:00 |
+| 07 | Decide what to investigate before pooling and how a pilot would test that decision | 45 s | 3:45 |
+| 08 | Compare the proposed review with existing checks | 25 s | 4:10 |
+| 09 | Walk through the funding request and 18-month timeline | 35 s | 4:45 |
+| 10 | Invite a sponsor and partner lab to test the next delivery | 15 s | 5:00 |
 
-The PDF prints each view and a one-page appendix index, for **20 pages**. The [archive](https://kat-titter.github.io/datum-line/archive.html) retains 25 supporting boards and earlier views. Its slides 03, 04 and 05 correspond to the talk’s 04, 05 and 03. The earlier market scenario remains on [board A22](https://kat-titter.github.io/datum-line/archive.html#A22).
+Click to advance, or use **Space**, **Right Arrow** or **Page Down**. Use **Left Arrow** or **Page Up** to go back. Press **D** to toggle short methods. Select **Appendix** or press **A** to open the supporting views. Press **Escape** to return to the talk. **Home** and **End** move to the first and last views of whichever deck is open.
+
+The [PDF](datum-line-deck.pdf) has **20 pages**. Pages 1–10 follow the talk. Pages 11–20 cover the [appendix](https://kat-titter.github.io/datum-line/#A0), starting with its index.
+
+| Appendix | Supporting material |
+| --- | --- |
+| [A0](https://kat-titter.github.io/datum-line/#A0) | Index |
+| [A1](https://kat-titter.github.io/datum-line/#A1) | The partner’s delivery and the pooling question |
+| [A2](https://kat-titter.github.io/datum-line/#A2) | Nuclear area across 11 labs and the [AMG 900 mechanism](explainers/amg900/index.html) |
+| [A3](https://kat-titter.github.io/datum-line/#A3) | Compare untreated cells from different labs |
+| [A4](https://kat-titter.github.io/datum-line/#A4) | How accurately a classifier identifies the lab |
+| [A5](https://kat-titter.github.io/datum-line/#A5) | A map of control wells across labs |
+| [A6](https://kat-titter.github.io/datum-line/#A6) | Control drift and drug responses over time |
+| [A7](https://kat-titter.github.io/datum-line/#A7) | Lab identification before and after alignment |
+| [A8](https://kat-titter.github.io/datum-line/#A8) | How reference size affects agreement |
+| [A9](https://kat-titter.github.io/datum-line/#A9) | Threshold calibration at equal plate counts |
+
+The separate [archive](https://kat-titter.github.io/datum-line/archive.html) retains earlier views and 25 supporting boards, including the [market scenario on archive board A22](https://kat-titter.github.io/datum-line/archive.html#A22). Its board numbers are independent of the appendix above.
 
 ## 3. The evidence
 
@@ -174,9 +191,9 @@ The published application [US 2025/0284864 A1](https://patents.google.com/patent
 
 | Path | Contents |
 | --- | --- |
-| [index.html](index.html) | Interactive deck with embedded images and fonts from Google Fonts |
-| [datum-line-deck.pdf](datum-line-deck.pdf) | Twenty pages including the appendix index |
-| [archive.html](archive.html) | Extended deck with supporting boards |
+| [index.html](index.html) | Five-minute talk and optional appendix, with embedded images and fonts from Google Fonts |
+| [datum-line-deck.pdf](datum-line-deck.pdf) | 20 pages covering 10 talk views, the appendix index and 9 supporting views |
+| [archive.html](archive.html) | Earlier views and 25 separately numbered archive boards |
 | [preview.png](preview.png) | Title slide for link previews |
 | [docs/](docs/) | Supporting documents and index |
 | [analysis/](analysis/) | Public analysis scripts and reproduction guide |

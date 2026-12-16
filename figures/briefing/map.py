@@ -22,7 +22,7 @@ def map_key():
     key+='<circle cx="157" cy="545" r="6" fill="#0a5c46"/>'
     key+=label(177,556,'DMSO well',size=31.9)
     key+='<circle cx="406" cy="545" r="23" fill="white" stroke="#549883" stroke-width="4"/>'
-    key+=label(406,556,'6','middle',700,INK,31.9)+label(444,556,'Lab average',size=31.9)
+    key+=label(444,556,'Lab average',size=31.9)
     key+='<circle cx="698" cy="545" r="6" fill="#be1e74"/>'
     key+=label(718,556,'Lab 2 in June',size=31.9)
     return key+'</g>'

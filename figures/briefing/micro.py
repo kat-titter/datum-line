@@ -38,35 +38,76 @@ def _lab(s):
 
 
 def _game(s):
+    """04A and 04B share the same image grid. The right panel is the held-out confusion matrix."""
+    from pathlib import Path
+    import json
+
     s=_sub(s,r'Were these all grown in one lab\?<br>.*?</span>', 'Did one lab grow all these cells?<br><span style="color:#0c7559;">Tap an image to reveal its lab</span>')
-    s=_sub(s,r'Which lab grew them\?<br>.*?</span>', 'A classifier identified the lab<br><span style="color:#0c7559;">from control wells alone</span>')
+    s=_sub(s,r'Which lab grew them\?<br>.*?</span>', 'A classifier identified the lab <span style="color:#0c7559;">using only DMSO wells</span>')
     s=s.replace('same cells: <b', 'Cell line <b').replace('same stain: <span>', 'Assay <span>').replace('Cell Painting</b>, six dyes','Cell Painting</b>').replace('DMSO</b> vehicle control: solvent only, no drug','DMSO</b> control')
     s=s.replace('>public</b> JUMP data','>JUMP</b> data')
     s=s.replace('More public cell data<span','DMSO controls from 11 labs<span').replace('AI thirsty for large data pools','Performance on held-out plates')
-    s=s.replace('names the lab<br>chance 9%', 'balanced accuracy<br>9% by chance').replace('>named lab</text>', '>Predicted lab</text>').replace('>true lab</text>', '>Actual lab</text>')
-    s=_sub(s,r'<div class="bio" .*?(?=<div class="foot")','''<div class="bio" data-stage="key" style="position:absolute;left:674px;top:618px;width:512px;display:flex;align-items:center;justify-content:center;gap:9px;font:22px Archivo,Helvetica,sans-serif;color:#454c50">
-    <span>Share per row</span><i style="width:20px;height:20px;border-radius:4px;background:#e4e8e9"></i><span>None</span><i style="width:20px;height:20px;border-radius:4px;background:#a3dcc6"></i><span>Few</span><i style="width:20px;height:20px;border-radius:4px;background:#0a5c46"></i><span>Most</span></div>''')
     s=s.replace('>nuclei<span class="pdf">','>Nuclei<span class="pdf">').replace('>cell body<span class="pdf">','>Cell body<span class="pdf">')
     s=s.replace('class="flow step-0"','class="flow step-0" data-lab-test="1"',1)
+
+    # Read the source table before constructing the axes. JSON uses lexicographic
+    # source order, while the image grid and both matrix axes use numeric lab IDs.
+    a=json.loads((Path(__file__).resolve().parents[2]/'results'/'e1.json').read_text())['all_sources']
+    cm=a['confusion_matrix']
+    labs=[int(name.split('_')[-1]) for name in cm['labels']]
+    order=sorted(range(len(labs)),key=labs.__getitem__)
+    raw=cm['rows_true_cols_pred']
+    n=len(order)
+    assert n==11 and sum(map(sum,raw))==a['n_wells']
+    assert abs(a['chance']-1/n)<1e-9
+    # Only three bins occur in E1. Fail if any new data would need another bin.
+    bins=[('#e0e5e6','0%'),('#85cfb4','&gt;0 to &lt;1%'),('#0a5c46','99–100%')]
+    x0,y0,dx,dy,w,h=72,68,29,25,25,21
+    xmid=x0+((n-1)*dx+w)/2
+    ymid=y0+((n-1)*dy+h)/2
+    texts=[f'<text x="{xmid}" y="20" text-anchor="middle">Predicted lab</text>',
+           f'<text transform="translate(21,{ymid}) rotate(-90)" text-anchor="middle">Actual lab</text>']
+    cells=[]
+    for i,ri in enumerate(order):
+        y=y0+i*dy
+        texts.append(f'<text x="{x0+i*dx+w/2}" y="54" text-anchor="middle">{labs[ri]}</text>')
+        texts.append(f'<text x="58" y="{y+h/2+7.5}" text-anchor="end">{labs[ri]}</text>')
+        total=sum(raw[ri])
+        for j,cj in enumerate(order):
+            v=raw[ri][cj]
+            p=v/total
+            assert p==0 or 0<p<.01 or .99<=p<=1,(labs[ri],labs[cj],p)
+            color=bins[0 if p==0 else 1 if p<.01 else 2][0]
+            title=f'Lab {labs[ri]} predicted as lab {labs[cj]}: {v:,} of {total:,} wells ({p:.3%})'
+            cells.append(f'<rect class="f" style="animation-delay:{.30+.025*(i+j):.2f}s" x="{x0+dx*j}" y="{y}" width="{w}" height="{h}" rx="4" fill="{color}"><title>{title}</title></rect>')
+    key=['<text x="416" y="85" font-weight="600">Share of row</text>']
+    for i,(color,label) in enumerate(bins):
+        y=105+38*i
+        key.append(f'<rect x="416" y="{y}" width="{w}" height="{h}" rx="4" fill="{color}"/><text x="450" y="{y+18}">{label}</text>')
+    matrix=f'''<div class="stat" style="position:absolute;left:648px;top:204px;width:576px;font:22px Archivo,Helvetica,sans-serif;color:#454c50">
+    <div class="lab-score" data-stage="number"><b>{a['balanced_accuracy']:.1%}</b><span data-stage="label">balanced accuracy <span>({a['chance']:.0%} by chance)</span></span></div>
+    <div class="cm"><svg viewBox="0 0 576 348" width="576" height="348" role="img" aria-label="Rows are actual labs and columns are predictions for {a['n_wells']:,} held-out wells. Each row sums to 100 percent." font-size="22" fill="#454c50" style="display:block">
+    {''.join(texts)}{''.join(cells)}<g data-stage="key">{''.join(key)}</g></svg></div></div>'''
+    s=_sub(s,r'<div class="stat" .*?(?=<div class="foot")',matrix)
     css="""<style id="micro-keys">
     [data-lab-test].step-0 .peek .startag {display:none!important}
     [data-lab-test].step-0 .peek:has(.startag) .tag {background:#be1e74!important}
     [data-lab-test].step-1 .tile:has(.startag) .tag {background:#be1e74!important}
     [data-lab-test].step-1 .startag {display:none!important}
     [data-lab-test] .h {width:1168px!important}
-    [data-lab-test] .hint,[data-lab-test] .wn-m,[data-lab-test] .wn-l>.pdf,[data-lab-test] .cm>.pdf {display:none!important}
-    [data-lab-test].step-0 .same {top:195px!important;left:56px!important;gap:36px!important}
-    [data-lab-test] .src03 {left:auto!important;right:56px;top:192px!important}
-    [data-lab-test].step-0 .grid {width:1150px!important;left:65px!important;top:230px!important;gap:10px!important}
-    [data-lab-test] .stain-cap {justify-content:center}
-    [data-lab-test].step-0 .stain-cap {left:65px!important;top:620px!important;width:1150px}
-    [data-lab-test].step-1 .stain-cap {left:56px!important;top:618px!important;width:500px}
-    [data-lab-test].step-1 .grid {width:500px!important;top:225px!important}
-    [data-lab-test] .wn {top:184px!important}
-    [data-lab-test] .stat {top:224px!important}
+    [data-lab-test] .hint,[data-lab-test] .wn-m,[data-lab-test] .wn-l>.pdf {display:none!important}
+    [data-lab-test].step-0 .same {top:188px!important;left:56px!important;gap:36px!important}
+    [data-lab-test] .src03 {left:auto!important;right:56px;top:185px!important}
+    [data-lab-test].step-0 .grid {width:1168px!important;left:56px!important;top:225px!important;gap:10px!important}
+    [data-lab-test] .stain-cap {justify-content:flex-start;left:56px!important;top:619px!important}
+    [data-lab-test].step-1 .grid {width:540px!important;top:204px!important}
+    [data-lab-test] .wn {top:157px!important}
+    [data-lab-test] .wn-r {left:648px!important}
+    [data-lab-test] .lab-score {display:flex;align-items:baseline;gap:18px;white-space:nowrap;height:88px}
+    [data-lab-test] .lab-score b {font-size:72px;line-height:.95;letter-spacing:-.045em;color:#14171a}
     [data-lab-test] .stain-cap .chan {gap:26px!important}
     [data-lab-test] .stain-cap .chan>span {gap:8px!important;white-space:nowrap}
-    [data-lab-test].step-0 .stat,[data-lab-test].step-0 .bio,[data-lab-test].step-0 .wn,[data-lab-test] .cite {pointer-events:none}
+    [data-lab-test].step-0 .stat, [data-lab-test].step-0 .wn,[data-lab-test] .cite {pointer-events:none}
     @media (prefers-reduced-motion:reduce) { [data-lab-test] .grid .tile, [data-lab-test].step-1 .tag {opacity:1!important} }
     </style>"""
     return s.replace('</template>',css+'</template>')
