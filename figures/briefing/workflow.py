@@ -48,14 +48,14 @@ def _plate():
       <path d="M112 70 L129 53 H567 Q578 53 578 64 V362 Q578 373 567 373 H123 Q112 373 112 362 Z"
             stroke="#bac4c3" stroke-width="2" fill="white"/>
       <g fill="#dce2e3">{''.join(others)}</g>
-      <g fill="#0c7559" class="f" style="animation-delay:0.4s">{''.join(controls)}</g>
-      <g class="f" style="animation-delay:0.8s" fill="#0c7559">
-        <circle cx="150.75" cy="74.25" r="10" fill="none" stroke="#0c7559" stroke-width="2.5"/>
+      <g fill="#be1e74" class="f" style="animation-delay:0.4s">{''.join(controls)}</g>
+      <g class="f" style="animation-delay:0.8s" fill="#be1e74">
+        <circle cx="150.75" cy="74.25" r="10" fill="none" stroke="#be1e74" stroke-width="2.5"/>
         <text x="150.75" y="34" text-anchor="middle" font-weight="700">A02</text>
         <path d="M143.75 41 h14 l-7 11 Z"/>
       </g>
       <g fill="#454c50">
-        <circle cx="154" cy="401" r="8.5" fill="#0c7559"/><text x="173" y="409">{len(controls)} DMSO wells</text>
+        <circle cx="154" cy="401" r="8.5" fill="#be1e74"/><text x="173" y="409">{len(controls)} DMSO wells</text>
         <circle cx="367" cy="401" r="8.5" fill="#dce2e3"/><text x="386" y="409">{len(others)} other wells</text>
       </g>
       <path class="f" style="animation-delay:1.1s" d="M650 193 L680 213 L650 233 Z" fill="#454c50"/>

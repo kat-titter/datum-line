@@ -69,7 +69,7 @@ python figures/build_docs.py
 python figures/build_deck_pdf.py index.html /tmp/datum-line-print.html
 ```
 
-The last command writes the print layout. Use Chromium to print that HTML to PDF with backgrounds on and browser headers and footers off. The 20-page deck includes three views of slide 05, four of slide 06 and a prospective pilot on slide 07. The earlier market scenario remains on archive board A22.
+The last command writes the print layout. Use Chromium to print that HTML to PDF with backgrounds on and browser headers and footers off. The first ten pages are the talk, followed by the appendix index and nine supporting views. The [matching Lab 2 fields](control-drift/README.md#matched-control-images) are embedded in the deck. The earlier market scenario remains on archive board A22.
 
 ## What each script does
 

@@ -18,7 +18,30 @@ def install(s):
                 'Use the arrow keys or click to advance. Press D for methods, A for the appendix and Esc to return.')
     s=s.replace('Documents: white paper, product vision, roadmap, landscape, brand','Supporting documents ↗')
     s=s.replace('const deck=document.getElementById', 'const ROUTE='+json.dumps(pages)+';\nconst deck=document.getElementById')
-    return s[:s.index('META.forEach((m,i)=>')]+SCRIPT+s[s.rindex('</script>'):]
+    return share_images(s[:s.index('META.forEach((m,i)=>')]+SCRIPT+s[s.rindex('</script>'):])
+
+def share_images(s):
+    """Store a single full-resolution copy of each repeated micrograph in the offline deck."""
+    from collections import Counter
+    attr=re.compile(r' (src|href)="(data:image/jpeg;base64,[A-Za-z0-9+/=]{12000,})"')
+    counts=Counter(m[2] for m in attr.finditer(s))
+    keys={uri:n for n,uri in enumerate(u for u,count in counts.items() if count>1)}
+    if not keys:return s
+    s=attr.sub(lambda m:f' data-field-{m[1]}="{keys[m[2]]}"' if m[2] in keys else m[0],s)
+    script='<script id="dl-fields">\n{\nconst images='+json.dumps(list(keys))+';'+r'''
+for(const template of document.querySelectorAll('template')){
+  for(const attr of ['src','href']){
+    const key='data-field-'+attr;
+    for(const field of template.content.querySelectorAll('['+key+']')){
+      field.setAttribute(attr,images[+field.getAttribute(key)]);
+      field.removeAttribute(key);
+    }
+  }
+}
+}
+</script>'''
+    return s.replace('<main id="deck">',script+'<main id="deck">',1)
+
 
 SCRIPT=r"""
 // Each view has its own scroll position. The appendix is mounted only on request.
@@ -44,23 +67,28 @@ function mount(open){
       for(const k in m.steps)root.querySelectorAll('[data-h="'+k+'"]').forEach(e=>e.textContent=m.steps[k][step]);
     }
     if(i===3&&step===0){
-      const fields=[...root.querySelectorAll('.grid .tile')];
-      for(const tile of fields){
-        const number=tile.querySelector('.tag').textContent.trim();
-        tile.setAttribute('role','button');
-        tile.tabIndex=0;
-        tile.setAttribute('aria-label','Enlarge Lab '+number+' control field');
-        tile.setAttribute('aria-pressed',String(tile.classList.contains('focus-field')));
-        const select=event=>{
-          event.preventDefault();event.stopPropagation();
-          for(const el of fields){
-            el.classList.toggle('focus-field',el===tile);
-            el.setAttribute('aria-pressed',String(el===tile));
-          }
-        };
-        tile.onclick=select;
-        tile.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')select(event);};
+      const viewer=root.querySelector('.field-view'), photo=viewer.querySelector('img');
+      let source;
+      function close(){
+        viewer.hidden=true;
+        source?.focus({preventScroll:true});
       }
+      for(const tile of root.querySelectorAll('.gallery .field')){
+        tile.onclick=()=>{
+          source=tile;
+          const img=tile.querySelector('img');
+          viewer.dataset.lab=tile.dataset.lab;
+          viewer.querySelector('.identity').textContent=tile.textContent;
+          photo.src=img.src;photo.alt=img.alt;photo.style.transform=img.style.transform;
+          viewer.hidden=false;
+          viewer.focus({preventScroll:true});
+        };
+      }
+      viewer.onclick=close;
+      viewer.onkeydown=e=>{
+        if(e.key==='Escape'){e.preventDefault();close();}
+        if(e.key==='Tab'){e.preventDefault();close();}
+      };
     }
     const style=document.createElement('style');
     style.textContent='.pdf{display:none!important}.pdfv{visibility:hidden!important}';
@@ -110,9 +138,9 @@ addEventListener('click',e=>{
 });
 for(const key of ['wheel','touchstart','pointerdown'])addEventListener(key,()=>{tgt=null;},{passive:true});
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key;
-  if(k==='Enter'&&e.composedPath().some(n=>n.tagName==='A'))return;
+  if((k==='Enter'||k===' ')&&e.composedPath().some(n=>n.tagName==='A'||n.tagName==='BUTTON'))return;
   const base=Date.now()-last<700&&tgt!==null?tgt:cur();
   if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(base+1);}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();go(base-1);}

@@ -1,0 +1,81 @@
+{
+  "dataset": "cpg0016-jump",
+  "source": "source_2",
+  "treatment": "DMSO",
+  "perturbation": "JCP2022_033924",
+  "metadata_commit": "016e865fa0691244e0860943e41c7d6a88ed2580",
+  "pixels": 996,
+  "microns_per_pixel": 0.65,
+  "field_width_um": 647.4,
+  "colors": {
+    "DNA": [
+      239,
+      116,
+      173
+    ],
+    "AGP": [
+      63,
+      224,
+      160
+    ]
+  },
+  "upper": {
+    "DNA": 13484,
+    "AGP": 34865
+  },
+  "transfer": "min(1, asinh(40 * value / upper) / asinh(40)), per channel with common bounds across batches. DNA over AGP. Full fields.",
+  "fields": [
+    {
+      "batch": "20210726_Batch_7",
+      "plate": "1086293386",
+      "well": "C04",
+      "site": 1,
+      "manifest": "https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/workspace/load_data_csv/20210726_Batch_7/1086293386/load_data.csv",
+      "channels": {
+        "DNA": {
+          "url": "https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/images/20210726_Batch_7/images/1086293386/1086293386_C04_T0001F001L01A01Z01C01.tif",
+          "sha256": "2d02270d4b927a755de144b5267e71eeacd67f9b7bdce9fd821e81b0b6fb7036",
+          "min": 0,
+          "median": 28,
+          "p998": 1336,
+          "max": 2957
+        },
+        "AGP": {
+          "url": "https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/images/20210726_Batch_7/images/1086293386/1086293386_C04_T0001F001L01A04Z01C04.tif",
+          "sha256": "e6860ca0aeedc3418c789b387227c121c0baffe4bbe69c26cf7083803695e00c",
+          "min": 0,
+          "median": 134,
+          "p998": 4365,
+          "max": 12541
+        }
+      },
+      "render": "batch-7.jpg"
+    },
+    {
+      "batch": "20210830_Batch_11",
+      "plate": "1086290477",
+      "well": "C04",
+      "site": 1,
+      "manifest": "https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/workspace/load_data_csv/20210830_Batch_11/1086290477/load_data.csv",
+      "channels": {
+        "DNA": {
+          "url": "https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/images/20210830_Batch_11/images/1086290477/1086290477_C04_T0001F001L01A01Z01C01.tif",
+          "sha256": "1f6021f00db12979036f3bf331bba438e7abfa0afec4988fadcb0a66a7f81059",
+          "min": 0,
+          "median": 76,
+          "p998": 13484,
+          "max": 22966
+        },
+        "AGP": {
+          "url": "https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_2/images/20210830_Batch_11/images/1086290477/1086290477_C04_T0001F001L01A04Z01C04.tif",
+          "sha256": "a3990810dd1b5b980ee74ccd86b9f3fa4d16717e853013c4bf6d5dee0b3479ce",
+          "min": 309,
+          "median": 1133,
+          "p998": 34865,
+          "max": 65134
+        }
+      },
+      "render": "batch-11.jpg"
+    }
+  ]
+}
