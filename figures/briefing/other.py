@@ -1,7 +1,7 @@
 """Jump to any supporting view or its underlying evidence without advancing the talk."""
 
 
-def index(t,link,web,analysis):
+def index(t,link,web,analysis,last_talk):
     slides=[
         'Lab 2 images from Batches 7 and 11','Why review Batch 11?','From a plate to a DMSO image',
         'Can a classifier identify the lab?', 'How far apart are the labs?', 'Drift and drug reproducibility',
@@ -34,4 +34,4 @@ def index(t,link,web,analysis):
     .contents .item{display:flex;align-items:center;height:48px;border-bottom:1px solid #d3d8da;color:#14171a;text-decoration:none}
     .contents a.item:hover,.contents a.item:focus-visible{color:#0c7559;text-decoration:underline}
     .contents strong{display:inline-block;width:54px;font:500 20px 'IBM Plex Mono',monospace;color:#0c7559}
-    </style><div class="contents"><h2>Figures and supporting documents</h2><nav><a href="#10">Back to talk</a>''' + link(('All documents',web+'docs/')) + '</nav><div class="cols">'+''.join(cols)+'</div></div></template>'
+    </style><div class="contents"><h2>Figures and supporting documents</h2><nav><a href="#''' + last_talk + '''">Back to talk</a>''' + link(('All documents',web+'docs/')) + '</nav><div class="cols">'+''.join(cols)+'</div></div></template>'

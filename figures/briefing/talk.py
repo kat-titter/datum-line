@@ -1,6 +1,7 @@
 """Install the short talk after the full archive has been assembled and reordered."""
 from pathlib import Path
 import re
+from parts import set_meta
 from . import anomaly, founder, micro, map as maps, controls, business, other, alignment, decision, workflow, route
 root=Path(__file__).resolve().parents[2]
 repo='https://github.com/kat-titter/datum-line/'
@@ -30,6 +31,8 @@ R18=res('Cell images','e18-median-cell.json')
 views={
 1:[
  ('Founder','','The patent summaries link to all four grants.',[]),
+ ('Same question, every lab','A U2OS cell from Lab 2, grown with DMSO and no drug.','DMSO is the solvent control. The image shows a representative cell from Lab 2.',[R18,data]),
+ ('Time and money','Kat Titterton estimates the cost and delay based on her screening experience.','Kat Titterton estimates $50,000 per run and three runs a week. Waiting for advice or repeating a screen can take months.',[res('Image credits','search-tiles.json')]),
  ('Batch images','Each field spans 647 µm. Both use the same intensity scale.','Plates 1086293386 and 1086290477. Staining, imaging and cell state can all change the signal. Each field is one example.',[('Batch 7',web+'figures/assets/lab2/batch-7.jpg'),('Batch 11',web+'figures/assets/lab2/batch-11.jpg'),source_link]),
  ('Batch comparison',decision.count_note,decision.count_detail,[pair_link,res('Plate counts','cell-count-1053600681.csv'),('Statistics',analysis+'#plate-counts')])],
 2:[
@@ -102,7 +105,7 @@ def edit(m):
         t=business.transform(t,k)
         if k==8:
             t=t.replace('{benchmark_link}',link(('normalization benchmark',web+'benchmark/')))
-    if k==10:t=other.index(t,link,web,analysis)
+    if k==10:t=other.index(t,link,web,analysis,route.LAST_TALK)
     if k==9:
         t=t.replace('There&#8217;s a tile for your lab.','There’s a tile for your lab').replace('Let&#8217;s map &#8220;normal&#8221; together.','Let’s map “normal” together').replace('Have control images? Talk to me.','Talk to Kat Titterton').replace('to start a nonprofit FRO, 18 months','for the first 18 months').replace('font-size:72px; font-weight:700;','font-size:64px; font-weight:700;')
         t=t.replace('>kat-titter.github.io/datum-line</a>',f'>kat-titter.github.io/datum-line&nbsp;{ARROW}</a>')
@@ -115,7 +118,6 @@ def edit(m):
         card=t[a:b].replace('Co-inventor at Axiom Bio</span>',f'Co-inventor at AxiomBio {ARROW}</span>')
         assert 'U.S. patents granted' in card and ARROW in card
         t=t[:a]+f'<a href="{docs("patents")}" aria-label="Patent summaries and grants" target="_blank" rel="noopener" style="flex:1; display:flex; text-decoration:none; color:inherit;">{card}</a>'+t[b:]
-        t=t.replace('</template>','<style>.benches,.step-0 .s,.step-1 .s2,.step-2 .s1{display:none!important}.flow.step-1 .s.s1{inset:0!important;display:block!important;opacity:1!important}</style></template>')
     if k==4:
         t=anomaly.add(t).replace('Lab 2 · DMSO drift','Lab 2 DMSO drift')
     if k==5:
@@ -124,6 +126,7 @@ def edit(m):
     return nav(t,k)
 
 def render(s):
+    s,_=set_meta(s,'Founder',{'tag':[v[0] for v in views[1]]})
     s=re.sub(r'<template id="t(\d+)">.*?</template>',edit,s,flags=re.S)
     s=s.replace('["The map", "The proof"]','["The map", "The proof", "Control check"]')
     s=s.replace('["The alignment", "The actives", "The standard"]','["The alignment", "The actives", "The standard", "Threshold calibration"]')

@@ -123,7 +123,7 @@ def large_pair():
         body+=[text(x,155,b.name,26,INK,600),text(x+392,155,b.date,22,GRAY,400,'end'),
                photo(j,x,174,392,True)]
     body.extend([stain_key(112,607),text(1056,607,'DMSO, well C04, site 1',anc='end')])
-    return ('<div class="s s1" style="position:absolute;inset:0;z-index:5">'
+    return ('<div class="s s3" style="position:absolute;inset:0;z-index:5">'
             +'<svg width="1168" height="638" role="img" aria-label="Two DMSO control fields five weeks apart in Lab 2, on one shared scale." '
             +'style="position:absolute;left:56px;top:0;font-family:Archivo,Helvetica,sans-serif">'
             +f'<text x="0" y="117" font-size="44" font-weight="600" fill="{INK}"><tspan fill="{PINK}">Lab 2</tspan> controls, five weeks apart</text>'+''.join(body)+'</svg></div>')
@@ -167,10 +167,10 @@ def contrast(t):
             text(LEFT+12,y+46,f'{len(b.plates)} plates, {b.wells} DMSO wells',22,GRAY)]
         descriptions.append(f'{b.name}, {b.date}, {len(b.plates)} plates, {b.wells} DMSO wells, {b.count:.2f} ± {b.sd:.2f} estimated nuclei per image field.')
     alt='Lab 2. DMSO images share the same intensity scale. Whiskers show one sample standard deviation across plates. '+' '.join(descriptions)
-    a=t.index('<div class="s s1"')
-    b=t.index('<div class="team"',a)
+    # Append both batch views after the original question and cost slides.
+    b=t.index('<div class="team"')
     headline=title('Do these cells look “normal”?',f'The count rose by {diff:.2f} nuclei per field (+{percent:.2f}%)',False)
-    return t[:a]+large_pair()+'<div class="s s2" style="position:absolute;inset:0;z-index:5">'+headline+card(s,alt,False)+'</div>'+t[b:]
+    return t[:b]+large_pair()+'<div class="s s4" style="position:absolute;inset:0;z-index:5">'+headline+card(s,alt,False)+'</div>'+t[b:]
 
 def threshold(t):
     s=[text(32,51,'Source of the threshold',23,INK,600),text(420,51,'Error from a 5% flag rate (percentage points)',23,INK,600),
