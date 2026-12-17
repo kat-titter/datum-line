@@ -16,6 +16,8 @@ CSS="""<style id="founder-layout">
 [data-founder] .ft.evidence>a>div,[data-founder] .ft.evidence>div {justify-content:center!important;padding:12px 21px!important}
 [data-founder] .ft.evidence>a>div>span:last-child,[data-founder] .ft.evidence>div>span:last-child {color:#454c50!important}
 [data-founder] .pdf,[data-founder] .pdfv,[data-founder] .cue {display:none!important}
+[data-founder].step-0 .s {display:none!important}
+[data-founder].step-4 .s4 {opacity:1;pointer-events:auto}
 [data-founder] .s.s1 {top:86px!important;bottom:92px!important;background:none!important}
 [data-founder] .s.s1 {justify-content:flex-start!important;gap:0!important}
 [data-founder] .s.s1 h2 {margin-top:68px!important;font-size:92px!important}
@@ -27,7 +29,7 @@ CSS="""<style id="founder-layout">
 [data-founder] .cellkey {display:flex;align-items:center;justify-content:center;gap:10px;font:22px Archivo,Helvetica,sans-serif;color:#454c50}
 [data-founder] .cellkey i {width:17px;height:17px;border-radius:4px;background:#ef74ad}
 [data-founder] .cellkey i+i {margin-left:8px;background:#3fe0a0}
-[data-founder] .s.s2 {gap:30px!important}
+[data-founder] .s.s2 {gap:30px!important;background:none!important}
 [data-founder] .wc>span:first-child {font-size:28px!important;color:#14171a!important}
 [data-founder] .wc .cost>div>span:first-child {font-family:Archivo,Helvetica,sans-serif!important;letter-spacing:normal!important;text-transform:none!important}
 [data-founder] .s.s2 .cost.c2 {border-top:1px solid #dfe3e5}
@@ -59,4 +61,5 @@ def transform(t:str,k:int)->str:
     # The lab image is one representative cell, not a definition of normal.
     t=t.replace('>my cells, lab 2</span>','>Lab 2 DMSO control</span>').replace('>DMSO, no drug</span>', ' class="cellkey" data-stage="key"><i></i>Nucleus<i></i>Cell body</span>')
     t=t.replace('>&#8220;normal&#8221;</span>', '>Compare with</span>').replace('published images</span>','Published images</span>').replace('past data</span>','Past runs</span>')
+    t=re.sub(r'(?m)^[ \t]+$', '', t)
     return t.replace('</template>',CSS+'</template>')

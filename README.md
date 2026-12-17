@@ -26,24 +26,26 @@ The name comes from surveying. A datum line is a reference for measurements, suc
 
 ## 2. How to read the deck
 
-The **five-minute talk** has ten views, including all reveals. The suggested pace leaves the final 15 seconds for the invitation to partners.
+The **five-minute talk** has twelve views, including all reveals. The suggested pace leaves the final 15 seconds for the invitation to partners.
 
 | View | What to cover | Time | Finish by |
 | --- | --- | ---: | ---: |
 | 01 | Introduce Datum Line | 10 s | 0:10 |
 | 02 | Introduce the founder and her experience in high-content imaging | 20 s | 0:30 |
-| 03 | Can we pool two batches with similar numbers of nuclei per image field? | 35 s | 1:05 |
-| 04 | Compare the two flag rates and explain why a scientist would review Batch 11 | 30 s | 1:35 |
-| 05 | Show the 11 JUMP labs. Lab 2 appears twice so viewers can compare its batches | 45 s | 2:20 |
-| 06 | Compare the paired images and quantify the effect of [AMG 900](explainers/amg900/index.html) on nuclear area | 40 s | 3:00 |
-| 07 | Explain what improved after alignment and what the pilot still needs to test | 45 s | 3:45 |
-| 08 | Compare the proposed review with existing checks | 25 s | 4:10 |
-| 09 | Explain the 18-month pilot and the follow-on request for five years of FRO funding to expand the [benchmark](benchmark/README.md) | 35 s | 4:45 |
-| 10 | Invite a sponsor and partner lab to test the next delivery | 15 s | 5:00 |
+| 03 | Do my cells look “normal”? | 10 s | 0:40 |
+| 04 | Show how labs look for comparisons and what it can cost to guess or wait | 20 s | 1:00 |
+| 05 | Can we pool two batches with similar numbers of nuclei per image field? | 30 s | 1:30 |
+| 06 | Compare the two flag rates and explain why a scientist would review Batch 11 | 25 s | 1:55 |
+| 07 | Show the 11 JUMP labs. Lab 2 appears twice so viewers can compare its batches | 40 s | 2:35 |
+| 08 | Compare the paired images and quantify the effect of [AMG 900](explainers/amg900/index.html) on nuclear area | 35 s | 3:10 |
+| 09 | Explain what improved after alignment and what the pilot still needs to test | 40 s | 3:50 |
+| 10 | Compare the proposed review with existing checks | 20 s | 4:10 |
+| 11 | Explain the 18-month pilot and the follow-on request for five years of FRO funding to expand the [benchmark](benchmark/README.md) | 35 s | 4:45 |
+| 12 | Invite a sponsor and partner lab to test the next delivery | 15 s | 5:00 |
 
-On slide 05, select a field to enlarge it and select it again to close. Elsewhere, click to advance, or use **Space**, **Right Arrow** or **Page Down**. Use **Left Arrow** or **Page Up** to go back. Press **D** to toggle short methods. Select **Appendix** or press **A** to open the supporting views. Press **Escape** to return to the talk. **Home** and **End** move to the first and last views of whichever deck is open.
+On slide 07, select a field to enlarge it and select it again to close. Elsewhere, click to advance, or use **Space**, **Right Arrow** or **Page Down**. Use **Left Arrow** or **Page Up** to go back. Press **D** to toggle short methods. Select **Appendix** or press **A** to open the supporting views. Press **Escape** to return to the talk. **Home** and **End** move to the first and last views of whichever deck is open.
 
-The [PDF](datum-line-deck.pdf) has **20 pages**. Pages 1–10 follow the talk. Pages 11–20 cover the [appendix](https://kat-titter.github.io/datum-line/#A0), starting with its index.
+The [PDF](datum-line-deck.pdf) has **22 pages**. Pages 1–12 follow the talk. Pages 13–22 cover the [appendix](https://kat-titter.github.io/datum-line/#A0), starting with its index.
 
 | Appendix | Supporting material |
 | --- | --- |
@@ -202,7 +204,7 @@ The published application [US 2025/0284864 A1](https://patents.google.com/patent
 | Path | Contents |
 | --- | --- |
 | [index.html](index.html) | Five-minute talk and optional appendix, with embedded images and fonts from Google Fonts |
-| [datum-line-deck.pdf](datum-line-deck.pdf) | 20 pages covering 10 talk views, the appendix index and 9 supporting views |
+| [datum-line-deck.pdf](datum-line-deck.pdf) | 22 pages covering 12 talk views, the appendix index and 9 supporting views |
 | [archive.html](archive.html) | Earlier views and 25 separately numbered archive boards |
 | [preview.png](preview.png) | Title slide for link previews |
 | [docs/](docs/) | Supporting documents and index |

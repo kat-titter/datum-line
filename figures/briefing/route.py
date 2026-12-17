@@ -3,11 +3,12 @@ import json
 import re
 
 # (Source template, reveal) pairs. A reveal counts as a full view in the timing budget.
-CORE=[(0,0),(1,0),(1,2),(4,2),(3,0),(2,1),(5,1),(7,0),(8,0),(9,0)]
-EXTRA=[(10,0),(1,1),(6,0),(2,0),(3,1),(4,0),(4,1),(5,0),(5,2),(5,3)]
+CORE=[(0,0),(1,0),(1,1),(1,2),(1,4),(4,2),(3,0),(2,1),(5,1),(7,0),(8,0),(9,0)]
+EXTRA=[(10,0),(1,3),(6,0),(2,0),(3,1),(4,0),(4,1),(5,0),(5,2),(5,3)]
 names={v:f'{n:02}' for n,v in enumerate(CORE,1)}
 names.update({v:f'A{n}' for n,v in enumerate(EXTRA)})
-assert len(CORE)==10 and len(names)==len(CORE)+len(EXTRA)
+assert len(names)==len(CORE)+len(EXTRA)
+LAST_TALK=names[CORE[-1]]
 
 def install(s):
     meta=json.loads(re.search(r'const META=(\[.*?\]);',s,re.S)[1])
@@ -48,7 +49,8 @@ SCRIPT=r"""
 const legacy=Object.fromEntries(ROUTE.map(([i,s,id])=>[String(i+1).padStart(2,'0')+String.fromCharCode(97+s),id]));
 const appendix=id=>id.startsWith('A');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let extra=null,returnTo='10',tgt=null,last=0;
+const lastTalk=ROUTE.filter(([,,id])=>!appendix(id)).at(-1)[2];
+let extra=null,returnTo=lastTalk,tgt=null,last=0;
 const io=new IntersectionObserver(entries=>entries.forEach(e=>{
   if(e.intersectionRatio>=.3)e.target.classList.add('in');
 }),{threshold:[0,.3]});
@@ -94,7 +96,7 @@ function mount(open){
     style.textContent='.pdf{display:none!important}.pdfv{visibility:hidden!important}';
     root.appendChild(style);
     const n=secs.length;
-    if(n<9)st.classList.add('click');
+    if(id!==(open?ROUTE.at(-1)[2]:lastTalk))st.classList.add('click');
     st.addEventListener('click',e=>{
       if(e.defaultPrevented||e.composedPath().some(el=>['A','BUTTON'].includes(el.tagName)))return;
       go(n+1);
@@ -133,7 +135,7 @@ addEventListener('click',e=>{
   const href=a.getAttribute('href');
   if(href&&href.startsWith('#')){
     e.preventDefault();
-    visit(extra&&href==='#10'?returnTo:href.slice(1));
+    visit(extra&&href.slice(1)===lastTalk?returnTo:href.slice(1));
   }
 });
 for(const key of ['wheel','touchstart','pointerdown'])addEventListener(key,()=>{tgt=null;},{passive:true});
