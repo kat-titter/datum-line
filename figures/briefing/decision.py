@@ -181,7 +181,7 @@ def sentence(names):
     return names[0] if len(names)==1 else ', '.join(names[:-1])+' and '+names[-1]
 
 def family_row(name,y,x,x0,x1):
-    """One family: its name and mean shift, the shuffled band, then the interval and the dot. Pink when it moved."""
+    """One family: its name and mean absolute shift, the shuffled band, then the interval and the dot. Pink when it moved."""
     f=FAMILIES[name]
     flagged=name in moved
     c,weight=(PINK,600) if flagged else (INK,400)
@@ -201,7 +201,7 @@ def shift_axis(x,x0,x1,top,base,ticks):
         s+=[f'<path d="M{x(v):.1f} {base}v7" stroke="#666e72" stroke-width="2"/>',
             text(x(v),base+33,f'{v:g}',color=INK,anc='middle') if v else text(x0-6,base+33,'0 = no change',color=INK)]
     return s+[f'<path d="M{x0} {top}V{base}H{x1}" fill="none" stroke="#666e72" stroke-width="2"/>',
-              text((x0+x1)/2,base+66,'Mean shift (SDs of other labs’ DMSO wells)',22,INK,600,'middle'),
+              text((x0+x1)/2,base+66,'Mean absolute shift (SDs of other labs’ DMSO wells)',22,INK,600,'middle'),
               f'<rect x="{x0}" y="386" width="30" height="22" fill="#d5dadc"/>',text(x0+40,403,'Shuffled batches'),
               f'<circle cx="{x0+252}" cy="396" r="8" fill="{PINK}"/>',text(x0+268,403,'Moved: flagged',22,PINK)]
 

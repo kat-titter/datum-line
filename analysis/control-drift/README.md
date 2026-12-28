@@ -57,7 +57,7 @@ Did labs with similar counts cluster on the control map? We compared the 55 pair
 
 ## Agreement across labs
 
-[Slide 9](https://kat-titter.github.io/datum-line/#09) compares drug responses before and after a transformation fitted to DMSO controls. The baseline subtracts each plate’s DMSO mean. We compared a lab’s drug profile with the average of other labs’ profiles for that drug by cosine similarity. We paired scores by lab, batch and compound, then averaged over the available drugs in each batch. The seven selected drugs had shown prior agreement. Lab 9 had six. Four batches failed positive controls and were excluded.
+[Slide 11](https://kat-titter.github.io/datum-line/#11) compares drug responses before and after a transformation fitted to DMSO controls. The baseline subtracts each plate’s DMSO mean. We compared a lab’s drug profile with the average of other labs’ profiles for that drug by cosine similarity. We paired scores by lab, batch and compound, then averaged over the available drugs in each batch. The seven selected drugs had shown prior agreement. Lab 9 had six. Four batches failed positive controls and were excluded.
 
 | Comparison | Mean before | Mean after | Batches improved | Labs with higher means |
 | --- | ---: | ---: | ---: | ---: |

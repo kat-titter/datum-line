@@ -1,7 +1,8 @@
-"""Slide 05. Preserve the original map and use the matched E9/E10 timeline."""
+"""The map of DMSO wells (talk view 07) and the matched E9/E10 timeline (appendix A5)."""
 from pathlib import Path
 from datetime import date
-import csv, re, json
+import csv
+import math, re, json
 from functools import lru_cache
 from parts import greens
 
@@ -56,6 +57,21 @@ def apart(badge,gap):
                     badge[a][0]-=dx/d*push;badge[a][1]-=dy/d*push;badge[b][0]+=dx/d*push;badge[b][1]+=dy/d*push
     return badge
 
+def clear(badge,true,points,R,gap,box):
+    """Move a ring that covers a marked well to the nearest spot clear of every marked well and every other ring.
+
+    The slide says every well of the two compared batches is drawn, so no ring may sit on one. The search walks out
+    from the lab's true centre, so the lead line back to it stays short."""
+    x0,y0,x1,y1=box
+    free=lambda c,l:(all((c[0]-px)**2+(c[1]-py)**2>=(R+8)**2 for px,py in points)
+                     and all((c[0]-b[0])**2+(c[1]-b[1])**2>=gap**2 for k,b in badge.items() if k!=l)
+                     and x0+R<=c[0]<=x1-R and y0+R<=c[1]<=y1-R)
+    for l in sorted(badge,key=number):
+        if free(badge[l],l):continue
+        spots=((true[l][0]+r*math.cos(a*math.pi/18),true[l][1]+r*math.sin(a*math.pi/18)) for r in range(4,240,4) for a in range(36))
+        badge[l]=list(next(c for c in spots if free(c,l)))
+    return badge
+
 def rings(order,true,badge,shade,R,T):
     """One numbered ring per lab at its average, moved clear of its neighbours; a centre left outside its ring keeps a dot and a lead."""
     out=[]
@@ -63,7 +79,7 @@ def rings(order,true,badge,shade,R,T):
         c,ink=(shade[l],INK) if l in shade else (PINK,PINK)
         (x,y),(rx,ry)=true[l],badge[l]
         lead=''
-        if (rx-x)**2+(ry-y)**2>(R+7)**2:
+        if (rx-x)**2+(ry-y)**2>R**2:      # the average lies outside its ring: mark it and lead the ring back to it
             lead=f'<path d="M{x:.1f} {y:.1f}L{rx:.1f} {ry:.1f}" stroke="{SOFT}" stroke-width="2"/><circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{c}" stroke="#fff" stroke-width="1.5"/>'
         out.append(f'<g class="pop" style="animation-delay:{1.1+.06*number(l):.2f}s">{lead}<circle cx="{rx:.1f}" cy="{ry:.1f}" r="{R}" fill="#fff" stroke="{c}" stroke-width="5"/>'
                    +label(rx,ry+T*.35,number(l),'middle',700,ink,T)+'</g>')
@@ -78,6 +94,19 @@ def arrow(start,end,floor):
     n=(ux*ux+uy*uy)**.5
     ux,uy=ux/n,uy/n
     return path,' '.join(f'{tip[0]+a*ux+b*-uy:.1f},{tip[1]+a*uy+b*ux:.1f}' for a,b in ((16,0),(-4,9),(-4,-9)))
+
+def wells_svg(points,fill,r,rings,room):
+    """Dots for wells, leaving out those within `room` of a ring's centre."""
+    shown=[(x,y) for x,y in points if all((x-a)**2+(y-b)**2>=room**2 for a,b in rings)]
+    return f'<g fill="{fill}">'+''.join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}"/>' for x,y in shown)+'</g>'
+
+def first_label(words,ax,ay,marked,badge,R,T):
+    """The first batch's name beside its own wells, in their colour. It must clear every marked well and every ring."""
+    lx,ly=ax-64,ay-40
+    box=(lx-4.2*T,ly-T,lx,ly+6)
+    assert not any(box[0]-6<px<box[2]+6 and box[1]-6<py<box[3]+6 for px,py in marked), 'the Batch 7 label sits on a marked well'
+    assert not any(box[0]-R<rx<box[2]+R and box[1]-R<ry<box[3]+R for rx,ry in badge.values()), 'the Batch 7 label sits on a ring'
+    return '<g class="f" style="animation-delay:2.4s">'+label(lx,ly,words,'end',700,PINK,T)+'</g>'
 
 def colour_key(x,y,green,field,T):
     """The key holds the two colours. What a dot and a ring are is in the line under the figure."""
@@ -102,8 +131,10 @@ def reference_map():
 
     Lab 2 shows the two batches the count slide compares, so the room sees where the batch with the same count sits."""
     e23=load('e23-same-count-different-cells.json')
-    between=load('e13-baseline-density.json')['field_reference_by_labs']['1']['mean']
+    e13=load('e13-baseline-density.json')
+    between=e13['field_reference_by_labs']['1']['mean']
     moved=e23['map']['batch_7_to_batch_11']
+    assert e23['map']['spread']==e13['within_plate_spread'], 'both bars are multiples of one within-plate spread'
     assert moved>between, 'the headline says Batch 11 sits further from Batch 7 than labs sit from each other'
     with (DATA/'e2-embedding.csv').open() as f:rows=list(csv.DictReader(f))
     early,late=mine=list(compared(rows,e23).items())
@@ -112,10 +143,11 @@ def reference_map():
     others=sorted({r['lab'] for r in rows}-{'source_2'},key=number)
     shade=dict(zip(others,greens(len(others))))
     true={l:centre([r for r in rows if r['lab']==l],X,Y) for l in [*others,'source_2']}
-    badge=apart({l:list(p) for l,p in true.items()},2*R+14)
-    def dots(points,fill,r):
-        clear=[p for p in points if inside(p) and all((X(p)-a)**2+(Y(p)-b)**2>=(R+4)**2 for a,b in badge.values())]
-        return f'<g fill="{fill}">'+''.join(f'<circle cx="{X(p):.0f}" cy="{Y(p):.0f}" r="{r}"/>' for p in clear)+'</g>'
+    marked=[(X(p),Y(p)) for p in early[1]+late[1]]
+    badge=clear(apart({l:list(p) for l,p in true.items()},2*R+14),true,marked,R,2*R+14,(x0,y0,x0+w,y0+h))
+    def dots(points,fill,r,whole=False):
+        """Wells as dots. The field's wells leave room for the rings; the two compared batches are drawn whole."""
+        return wells_svg([(X(p),Y(p)) for p in points if inside(p)],fill,r,[] if whole else badge.values(),R+4)
     g=[f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="18" fill="#eceeef"/>']
     g+=[f'<g class="f" style="animation-delay:{.15+.09*k:.2f}s">'+dots([r for r in rows if r['lab']==l][::3],shade[l],3.6)+'</g>' for k,l in enumerate(others)]
     # Every well of the two batches is drawn. The arrow between them runs under the labs' rings.
@@ -123,12 +155,10 @@ def reference_map():
     path,head=arrow((ax,ay),(bx,by),y0+h-8)
     g.append(path)
     g+=rings([*others,'source_2'],true,badge,shade,R,T)
-    g.append('<g class="f" style="animation-delay:2.4s">'+dots(early[1],PINK,4.4)+'</g>')
-    g.append('<g class="f" style="animation-delay:4.2s">'+dots(late[1],PINK,4.4)+f'<polygon points="{head}" fill="{PINK}"/></g>')
-    # Labels sit in the empty lower part of the map, the first with a short line to its batch.
-    lx,ly=ax-150,y0+h-92
-    g.append(f'<g class="f" style="animation-delay:2.4s"><path d="M{lx+60:.0f} {ly-30:.0f}L{ax-14:.0f} {ay+22:.0f}" stroke="{PINK}" stroke-width="2.5"/>'
-             +label(lx,ly,name(early[0]),weight=700,colour=PINK,size=T)+'</g>')
+    g.append('<g class="f" style="animation-delay:2.4s">'+dots(early[1],PINK,4.4,True)+'</g>')
+    g.append('<g class="f" style="animation-delay:4.2s">'+dots(late[1],PINK,4.4,True)+f'<polygon points="{head}" fill="{PINK}"/></g>')
+    assert all(inside(p) for p in early[1]+late[1]), 'the reader line counts every well of both batches as drawn'
+    g.append(first_label(name(early[0]),ax,ay,marked,badge,R,T))
     g.append('<g class="f" style="animation-delay:4.2s">'+label(x0+w-24,by-62,name(late[0]),'end',700,PINK,T)+'</g>')
     g.append(label(x0+26,y0+h-22,'closer = more alike',size=T))
     g.append(colour_key(x0,y0+h+59,shade[others[2]],len(others),T))
