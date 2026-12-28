@@ -1,0 +1,514 @@
+{
+ "lab": "source_2",
+ "early": {
+  "batch": "20210726_Batch_7",
+  "date": "2021-07-26"
+ },
+ "late": {
+  "batch": "20210830_Batch_11",
+  "date": "2021-08-30"
+ },
+ "selection": "the pair was picked after the data were seen; one batch per arm, so the plate is the unit and the result is about these two batches",
+ "unit": "plate (DMSO wells averaged within a plate, every plate one vote)",
+ "count": {
+  "feature": "Nuclei_Number_Object_Number",
+  "quantity": "estimated nuclei per image field, 2 x value - 1",
+  "n_plates": [
+   18,
+   5
+  ],
+  "mean": [
+   164.4534604107892,
+   165.0194559733073
+  ],
+  "sd_across_plates": [
+   3.8999678786505414,
+   6.090504444799976
+  ],
+  "difference": 0.5659955625180828,
+  "ci95": [
+   -6.847062454746599,
+   7.979053579782764
+  ],
+  "percent": 0.34416762110342913,
+  "percent_ci95": [
+   -4.163525922557837,
+   4.851861164764696
+  ],
+  "welch_t": 0.19688934251871573,
+  "welch_df": 4.9479648304095205,
+  "p_welch": 0.8517457126156432,
+  "hedges_g": 0.12392756810043738,
+  "p_exact": 0.8015988588070968,
+  "n_labelings": 33649,
+  "every_labeling": true,
+  "significant_at_0.05": false,
+  "n_wells": [
+   928,
+   512
+  ],
+  "share_of_well_variance_between_plates": [
+   0.05650900167849681,
+   0.07573337201085806
+  ]
+ },
+ "features": {
+  "n": 3773,
+  "scale": "SD of the other ten labs' DMSO wells, z clipped to +-5",
+  "alpha": 0.05,
+  "n_labelings": 33649,
+  "every_labeling": true,
+  "resamples": 2000,
+  "on_slide": [
+   "nuclei count",
+   "nuclear size and shape",
+   "stain brightness",
+   "texture"
+  ],
+  "families": {
+   "cell size and shape": {
+    "n_features": 106,
+    "mean_abs_shift": 0.18194298906935394,
+    "p_exact": 2.9718565187672738e-05,
+    "shuffled_p95": 0.08031512603486284,
+    "ci95": [
+     0.16660392345256253,
+     0.20897870895671866
+    ],
+    "moved": 66,
+    "share_moved": 0.6226415094339622,
+    "median_shift": 0.00034446265824413305,
+    "share_up": 0.5188679245283019
+   },
+   "children": {
+    "n_features": 2,
+    "mean_abs_shift": 7.174633165352162e-09,
+    "p_exact": 0.3952569169960474,
+    "shuffled_p95": 7.174633165352162e-09,
+    "ci95": [
+     0.0,
+     2.704284809973423e-08
+    ],
+    "moved": 0,
+    "share_moved": 0.0,
+    "median_shift": 7.174633165352162e-09,
+    "share_up": 1.0
+   },
+   "correlation": {
+    "n_features": 138,
+    "mean_abs_shift": 0.4529411107027514,
+    "p_exact": 2.9718565187672738e-05,
+    "shuffled_p95": 0.20030334536965858,
+    "ci95": [
+     0.4411438784229373,
+     0.48075518281950796
+    ],
+    "moved": 117,
+    "share_moved": 0.8478260869565217,
+    "median_shift": 0.05658557701993866,
+    "share_up": 0.572463768115942
+   },
+   "granularity": {
+    "n_features": 192,
+    "mean_abs_shift": 0.4425938538536471,
+    "p_exact": 2.9718565187672738e-05,
+    "shuffled_p95": 0.1949789968705706,
+    "ci95": [
+     0.42190028223977105,
+     0.4750098633989957
+    ],
+    "moved": 142,
+    "share_moved": 0.7395833333333334,
+    "median_shift": -0.08331302647237432,
+    "share_up": 0.375
+   },
+   "location": {
+    "n_features": 18,
+    "mean_abs_shift": 0.014877130808653624,
+    "p_exact": 0.7912567981217867,
+    "shuffled_p95": 0.05129388819015564,
+    "ci95": [
+     0.006475777467061194,
+     0.07543092000263706
+    ],
+    "moved": 0,
+    "share_moved": 0.0,
+    "median_shift": 0.008546994074627168,
+    "share_up": 0.5555555555555556
+   },
+   "neighbors": {
+    "n_features": 12,
+    "mean_abs_shift": 0.10727889125959733,
+    "p_exact": 0.0008915569556301821,
+    "shuffled_p95": 0.06762312822963717,
+    "ci95": [
+     0.09536962595009418,
+     0.16465082914706447
+    ],
+    "moved": 6,
+    "share_moved": 0.5,
+    "median_shift": 0.04045380607799259,
+    "share_up": 1.0
+   },
+   "nuclear size and shape": {
+    "n_features": 54,
+    "mean_abs_shift": 0.3061680545887957,
+    "p_exact": 2.9718565187672738e-05,
+    "shuffled_p95": 0.12285575469579879,
+    "ci95": [
+     0.2858866370260695,
+     0.3318870481145769
+    ],
+    "moved": 42,
+    "share_moved": 0.7777777777777778,
+    "median_shift": 0.02114991258691873,
+    "share_up": 0.5925925925925926
+   },
+   "nuclei count": {
+    "n_features": 1,
+    "mean_abs_shift": 0.008619664112726966,
+    "p_exact": 0.8015988588070968,
+    "shuffled_p95": 0.06424680210925914,
+    "ci95": [
+     0.0008984698686334031,
+     0.09260748801959896
+    ],
+    "moved": 0,
+    "share_moved": 0.0,
+    "median_shift": 0.008619664112726966,
+    "share_up": 1.0
+   },
+   "number": {
+    "n_features": 1,
+    "mean_abs_shift": 0.008620307842890362,
+    "p_exact": 0.8015988588070968,
+    "shuffled_p95": 0.06425140844451052,
+    "ci95": [
+     0.0008985848062568303,
+     0.09261416604121525
+    ],
+    "moved": 0,
+    "share_moved": 0.0,
+    "median_shift": 0.008620307842890362,
+    "share_up": 1.0
+   },
+   "objectskeleton": {
+    "n_features": 4,
+    "mean_abs_shift": 0.052097450043247256,
+    "p_exact": 2.9718565187672738e-05,
+    "shuffled_p95": 0.0293162190600264,
+    "ci95": [
+     0.04163634151453151,
+     0.06332509178392308
+    ],
+    "moved": 2,
+    "share_moved": 0.5,
+    "median_shift": -0.004118105003403297,
+    "share_up": 0.0
+   },
+   "parent": {
+    "n_features": 2,
+    "mean_abs_shift": 0.0069742316449129815,
+    "p_exact": 0.8071265119320039,
+    "shuffled_p95": 0.053233239429968444,
+    "ci95": [
+     0.0009462127710381977,
+     0.0764789715823199
+    ],
+    "moved": 0,
+    "share_moved": 0.0,
+    "median_shift": 0.0069742316449129815,
+    "share_up": 1.0
+   },
+   "radialdistribution": {
+    "n_features": 322,
+    "mean_abs_shift": 0.394253999283153,
+    "p_exact": 2.9718565187672738e-05,
+    "shuffled_p95": 0.18185964567435312,
+    "ci95": [
+     0.3549878334391607,
+     0.4418177058483584
+    ],
+    "moved": 230,
+    "share_moved": 0.7142857142857143,
+    "median_shift": 0.020448830558194075,
+    "share_up": 0.6086956521739131
+   },
+   "stain brightness": {
+    "n_features": 180,
+    "mean_abs_shift": 2.237889276900901,
+    "p_exact": 2.9718565187672738e-05,
+    "shuffled_p95": 0.6402229473551441,
+    "ci95": [
+     2.207110524093525,
+     2.2700354219542587
+    ],
+    "moved": 178,
+    "share_moved": 0.9888888888888889,
+    "median_shift": 1.5670357281411136,
+    "share_up": 0.9666666666666667
+   },
+   "texture": {
+    "n_features": 1872,
+    "mean_abs_shift": 2.5061619987276966,
+    "p_exact": 2.9718565187672738e-05,
+    "shuffled_p95": 0.7536461911963569,
+    "ci95": [
+     2.480859310510288,
+     2.532012008620501
+    ],
+    "moved": 1830,
+    "share_moved": 0.9775641025641025,
+    "median_shift": 1.537041355945446,
+    "share_up": 0.6682692307692307
+   },
+   "whole image": {
+    "n_features": 869,
+    "mean_abs_shift": 1.6849898169972457,
+    "p_exact": 2.9718565187672738e-05,
+    "shuffled_p95": 0.5098005297329562,
+    "ci95": [
+     1.656331963196918,
+     1.7119646989833344
+    ],
+    "moved": 810,
+    "share_moved": 0.9321058688147296,
+    "median_shift": 0.5717343032360078,
+    "share_up": 0.7675489067894131
+   }
+  },
+  "all_moved": 3423,
+  "share_moved": 0.9072356215213359
+ },
+ "floor": {
+  "early": "20210719_Batch_6",
+  "late": "20210726_Batch_7",
+  "what": "Batch 7 against the batch run just before it, same table",
+  "n_plates": [
+   20,
+   18
+  ],
+  "n_labelings": 50000,
+  "every_labeling": false,
+  "families": {
+   "cell size and shape": {
+    "n_features": 106,
+    "mean_abs_shift": 0.05913455194341801,
+    "p_exact": 1.999960000799984e-05,
+    "shuffled_p95": 0.031255016809725096,
+    "ci95": [
+     0.05011080103294924,
+     0.07503169329851463
+    ],
+    "moved": 59,
+    "share_moved": 0.5566037735849056,
+    "median_shift": 0.012279007142340592,
+    "share_up": 0.5754716981132075
+   },
+   "children": {
+    "n_features": 2,
+    "mean_abs_shift": 2.759474593272415e-10,
+    "p_exact": 1.0,
+    "shuffled_p95": 5.518948548166591e-09,
+    "ci95": [
+     0.0,
+     8.554370295454916e-09
+    ],
+    "moved": 0,
+    "share_moved": 0.0,
+    "median_shift": 2.759474593272415e-10,
+    "share_up": 1.0
+   },
+   "correlation": {
+    "n_features": 138,
+    "mean_abs_shift": 0.22913119263077297,
+    "p_exact": 1.999960000799984e-05,
+    "shuffled_p95": 0.09666757038293967,
+    "ci95": [
+     0.18550059437356126,
+     0.27763493193522915
+    ],
+    "moved": 116,
+    "share_moved": 0.8405797101449275,
+    "median_shift": 0.08804392571802505,
+    "share_up": 0.6811594202898551
+   },
+   "granularity": {
+    "n_features": 192,
+    "mean_abs_shift": 0.21633679343628756,
+    "p_exact": 1.999960000799984e-05,
+    "shuffled_p95": 0.08898721735609358,
+    "ci95": [
+     0.178874856570101,
+     0.26243963365757905
+    ],
+    "moved": 153,
+    "share_moved": 0.796875,
+    "median_shift": -0.05620040831811453,
+    "share_up": 0.3958333333333333
+   },
+   "location": {
+    "n_features": 18,
+    "mean_abs_shift": 0.02211176802408057,
+    "p_exact": 0.36749265014699706,
+    "shuffled_p95": 0.03880220777933857,
+    "ci95": [
+     0.008227026814311237,
+     0.057365183594326144
+    ],
+    "moved": 2,
+    "share_moved": 0.1111111111111111,
+    "median_shift": -0.02158270486527014,
+    "share_up": 0.0
+   },
+   "neighbors": {
+    "n_features": 12,
+    "mean_abs_shift": 0.07806686629069794,
+    "p_exact": 0.0009599808003839923,
+    "shuffled_p95": 0.04858505296072466,
+    "ci95": [
+     0.05359240926531963,
+     0.11213604409678797
+    ],
+    "moved": 8,
+    "share_moved": 0.6666666666666666,
+    "median_shift": -0.08298687178779479,
+    "share_up": 0.16666666666666666
+   },
+   "nuclear size and shape": {
+    "n_features": 54,
+    "mean_abs_shift": 0.0631582314954989,
+    "p_exact": 1.999960000799984e-05,
+    "shuffled_p95": 0.0306264127036128,
+    "ci95": [
+     0.05143096201046112,
+     0.07782515630284693
+    ],
+    "moved": 32,
+    "share_moved": 0.5925925925925926,
+    "median_shift": -0.007083603518980464,
+    "share_up": 0.4074074074074074
+   },
+   "nuclei count": {
+    "n_features": 1,
+    "mean_abs_shift": 0.1277400652567543,
+    "p_exact": 5.999880002399952e-05,
+    "shuffled_p95": 0.06766113352444411,
+    "ci95": [
+     0.0747301886892981,
+     0.17997937389545965
+    ],
+    "moved": 1,
+    "share_moved": 1.0,
+    "median_shift": -0.1277400652567543,
+    "share_up": 0.0
+   },
+   "number": {
+    "n_features": 1,
+    "mean_abs_shift": 0.1277492086092631,
+    "p_exact": 5.999880002399952e-05,
+    "shuffled_p95": 0.06766597530908058,
+    "ci95": [
+     0.07473553708030117,
+     0.17999225233164096
+    ],
+    "moved": 1,
+    "share_moved": 1.0,
+    "median_shift": -0.1277492086092631,
+    "share_up": 0.0
+   },
+   "objectskeleton": {
+    "n_features": 4,
+    "mean_abs_shift": 0.028646047609099338,
+    "p_exact": 5.999880002399952e-05,
+    "shuffled_p95": 0.015205621939687164,
+    "ci95": [
+     0.01662177512874928,
+     0.04159900502120664
+    ],
+    "moved": 4,
+    "share_moved": 1.0,
+    "median_shift": 0.003497182665806677,
+    "share_up": 1.0
+   },
+   "parent": {
+    "n_features": 2,
+    "mean_abs_shift": 0.10705326194012588,
+    "p_exact": 5.999880002399952e-05,
+    "shuffled_p95": 0.0561476029428065,
+    "ci95": [
+     0.0623878540553981,
+     0.14993634095415467
+    ],
+    "moved": 2,
+    "share_moved": 1.0,
+    "median_shift": -0.10705326194012588,
+    "share_up": 0.0
+   },
+   "radialdistribution": {
+    "n_features": 322,
+    "mean_abs_shift": 0.1749715167169543,
+    "p_exact": 1.999960000799984e-05,
+    "shuffled_p95": 0.08183318746559916,
+    "ci95": [
+     0.12847871926052315,
+     0.22814383448475156
+    ],
+    "moved": 227,
+    "share_moved": 0.7049689440993789,
+    "median_shift": -0.01906367117814986,
+    "share_up": 0.38819875776397517
+   },
+   "stain brightness": {
+    "n_features": 180,
+    "mean_abs_shift": 0.06672501509240973,
+    "p_exact": 1.999960000799984e-05,
+    "shuffled_p95": 0.02346464712881766,
+    "ci95": [
+     0.05728387334197563,
+     0.07594810481330798
+    ],
+    "moved": 180,
+    "share_moved": 1.0,
+    "median_shift": 0.05035700350999828,
+    "share_up": 0.9555555555555556
+   },
+   "texture": {
+    "n_features": 1872,
+    "mean_abs_shift": 0.2967109269096853,
+    "p_exact": 1.999960000799984e-05,
+    "shuffled_p95": 0.10547511396065083,
+    "ci95": [
+     0.2556854636142157,
+     0.3384540289987541
+    ],
+    "moved": 1825,
+    "share_moved": 0.9748931623931624,
+    "median_shift": 0.024975674047514274,
+    "share_up": 0.6987179487179487
+   },
+   "whole image": {
+    "n_features": 869,
+    "mean_abs_shift": 0.19742349519584557,
+    "p_exact": 1.999960000799984e-05,
+    "shuffled_p95": 0.071686050239308,
+    "ci95": [
+     0.16749947764104303,
+     0.22626042282733577
+    ],
+    "moved": 806,
+    "share_moved": 0.9275028768699655,
+    "median_shift": 0.027445784873432633,
+    "share_up": 0.7042577675489068
+   }
+  }
+ },
+ "map": {
+  "unit": "within-plate spread over all eleven labs, all features: the unit of e13's distance between two labs",
+  "spread": 11.83,
+  "spread_from": "results/e13-baseline-density.json",
+  "scaling": "features z-scored on the other ten labs here, on all eleven in e13",
+  "batch_7_to_batch_11": 12.711017628884253,
+  "batch_before_to_batch_7": 2.2050778160217908
+ }
+}

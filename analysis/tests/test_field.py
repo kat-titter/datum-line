@@ -6,12 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
-
-import field as fd
 import e9_replay as e9
 import e10_certificate_predicts_answer as e10
+import field as fd
+import numpy as np
+import pandas as pd
 
 
 def synthetic(shift_last_batch=0.0, n_features=40, seed=0):
@@ -32,6 +31,38 @@ def synthetic(shift_last_batch=0.0, n_features=40, seed=0):
                     X.append(x)
     d = pd.DataFrame(rows)
     return d, pd.DataFrame(np.array(X, 'float32'), columns=[f'Cells_Texture_f{i}' for i in range(n_features)])
+
+
+class OneLabLoader(unittest.TestCase):
+    def test_one_lab_read_by_plate_matches_the_whole_table(self):
+        import os
+
+        import e1_lab_classifier as e1
+        d, X = synthetic(shift_last_batch=2.0)
+        X = X.assign(Cells_Texture_null=np.r_[np.nan, np.ones(len(X) - 1)].astype('float32'), Cells_Texture_flat=np.float32(3))
+        whole = fd.Field(d, e1.feature_matrix(pd.concat([d, X], axis=1)).drop(columns=[fd.COUNT], errors='ignore'), 'source_2')
+        here, wells = os.getcwd(), e1.WELLS
+        with tempfile.TemporaryDirectory() as folder:
+            try:
+                os.chdir(folder)
+                os.mkdir('metadata')
+                e1.WELLS = Path('wells')
+                d[['Metadata_Source', 'Metadata_Plate', 'Metadata_Batch']].drop_duplicates().to_csv('metadata/plate.csv.gz', index=False)
+                for (lab, plate), rows in d.groupby(['Metadata_Source', 'Metadata_Plate']):
+                    Path('wells', lab).mkdir(parents=True, exist_ok=True)
+                    pd.concat([rows[['Metadata_Source', 'Metadata_Plate', 'Metadata_Well', fd.COUNT]], X.loc[rows.index]], axis=1).to_parquet(f'wells/{lab}/{plate}.parquet')
+                own, Xo, scale = fd.load_lab('source_2')
+            finally:
+                os.chdir(here)
+                e1.WELLS = wells
+        self.assertEqual(list(Xo.columns), list(whole.features))            # the null and the constant columns are gone
+        self.assertEqual(scale['n_wells'], int((d.Metadata_Source != 'source_2').sum()))
+        one = fd.Field(own, Xo, 'source_2', scale={**scale, 'spread': whole.spread})
+        rows = whole.of('source_2')
+        self.assertEqual(list(one.plates), list(whole.plates[rows]))
+        np.testing.assert_allclose(one.cent, whole.cent[rows], atol=1e-4)
+        np.testing.assert_allclose(one.cells, whole.cells[rows])
+        self.assertEqual(one.spread, whole.spread)
 
 
 class PosconLoader(unittest.TestCase):

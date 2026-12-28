@@ -80,10 +80,6 @@ diff=late.count-early.count
 percent=100*diff/early.count
 test=ttest_ind(late.plates,early.plates,equal_var=False,alternative='two-sided')
 interval=test.confidence_interval()
-count_note=f'Mean ± 1 SD across plates. Exploratory Welch test, <i>p</i> = {test.pvalue:.2f}'
-count_detail=(f'95% CI for the change, {interval.low:.2f} to +{interval.high:.2f} nuclei per field. '
-              'The test assumes independent plates in two selected batches. It cannot establish equivalence.').replace('-','−')
-
 # Two examples from all-DMSO plates. The radiometric transfer function and
 # physical width are identical across the two fields. Values are batch means.
 IMAGES=ROOT/'figures/assets/lab2'
@@ -134,12 +130,16 @@ RIGHT=1126
 ROWS=(122,262)
 LAB_COLOR='#d84b92'
 
-def axis(maximum,unit,percent_ticks=False):
-    x=lambda v:LEFT+(RIGHT-LEFT)*v/maximum
+def fields(note=lambda b:''):
+    """The two matched control fields, with their stain key. Both views of the pair open on this block."""
     g=[text(26,36,'Lab 2',24,PINK,600),text(100,36,'DMSO controls',24,INK,600)]
     for j,(px,b) in enumerate([(26,early),(301,late)]):
-        g.extend([text(px+131,70,b.name,22,INK,600,'middle'),photo(j,px,86,262)])
-    g.extend([stain_key(26,403),text(563,403,'(shared intensity scale)',21,GRAY,400,'end')])
+        g.extend([text(px+131,70,b.name+note(b),22,INK,600,'middle'),photo(j,px,86,262)])
+    return g+[stain_key(26,403),text(563,403,'(shared intensity scale)',21,GRAY,400,'end')]
+
+def axis(maximum,unit,percent_ticks=False):
+    x=lambda v:LEFT+(RIGHT-LEFT)*v/maximum
+    g=fields()
     for i in range(5):
         v=maximum*i/4
         tick=f'{v:.0%}' if percent_ticks else f'{v:.0f}'
@@ -158,19 +158,78 @@ def bar(x,y,value,lo,hi):
     return (f'<rect x="{LEFT}" y="{y-17}" width="{x(value)-LEFT:.2f}" height="34" fill="{LAB_COLOR}"/>'
             f'<path d="{whisk}" stroke="#000" stroke-width="2.6" fill="none"/>')
 
+# The count and the feature families on one axis (analysis/e23). The unit is one SD of the other ten labs' DMSO wells.
+E23=json.loads((ROOT/'results/e23-same-count-different-cells.json').read_text())
+COUNT=E23['count']
+FAMILIES=E23['features']['families']
+SHOWN=E23['features']['on_slide']
+assert E23['early']['batch']==early.metric['batch'] and E23['late']['batch']==late.metric['batch']
+assert COUNT['n_plates']==[len(early.plates),len(late.plates)] and COUNT['n_wells']==[early.wells,late.wells]
+assert abs(COUNT['difference']-diff)<5e-3 and abs(COUNT['p_welch']-test.pvalue)<1e-4
+assert abs(COUNT['ci95'][0]-interval.low)<5e-3 and abs(COUNT['ci95'][1]-interval.high)<5e-3
+moved=[g for g in SHOWN if FAMILIES[g]['p_exact']<E23['features']['alpha']]
+# The headline calls the count the same only when neither test finds a change and its own family stays in the shuffled range.
+assert not COUNT['significant_at_0.05'] and COUNT['p_exact']>=.05 and 'nuclei count' not in moved
+assert COUNT['ci95'][0]<0<COUNT['ci95'][1]
+minus=lambda v:v.replace('-','−')
+count_change=minus(f"{COUNT['percent']:+.1f}% (95% CI {COUNT['percent_ci95'][0]:+.1f}% to {COUNT['percent_ci95'][1]:+.1f}%)")
+count_note=''      # the unit is on the axis, n on the images, the count's interval in the headline and its p on its row
+count_detail=minus(f"Plates are the unit. Welch test for the count. Dot, a family’s mean shift. Line, 95% interval. Gray, the 95th percentile with batch labels shuffled. Count change {diff:+.2f} nuclei per field, 95% CI {interval.low:+.2f} to {interval.high:+.2f}. Exact permutation p = {COUNT['p_exact']:.2f}. "
+                   f"Families were fixed by CellProfiler measurement type before the comparison. Two selected batches. Equivalence is not established.")
+
+def sentence(names):
+    return names[0] if len(names)==1 else ', '.join(names[:-1])+' and '+names[-1]
+
+def family_row(name,y,x,x0,x1):
+    """One family: its name and mean absolute shift, the shuffled band, then the interval and the dot. Pink when it moved."""
+    f=FAMILIES[name]
+    flagged=name in moved
+    c,weight=(PINK,600) if flagged else (INK,400)
+    lo,hi=f['ci95']
+    value=f"{f['mean_abs_shift']:.2f}"
+    if name=='nuclei count':value+=f', p = {test.pvalue:.2f}'
+    return [text(x0+10,y+22,name.capitalize(),22,INK,weight),
+            text(x1,y+22,value,22,c,weight,'end'),
+            f'<rect x="{x0}" y="{y+31:.1f}" width="{x(f["shuffled_p95"])-x0:.1f}" height="22" fill="#d5dadc"/>',
+            f'<path d="M{x(lo):.1f} {y+42:.1f}H{x(hi):.1f}" stroke="{c}" stroke-width="3"/>',
+            f'<circle cx="{x(f["mean_abs_shift"]):.1f}" cy="{y+42:.1f}" r="8" fill="{c}"/>']
+
+def shift_axis(x,x0,x1,top,base,ticks):
+    """The shared axis, zero named as no change, and the key for the band and the pink dot."""
+    s=[]
+    for v in ticks:
+        s+=[f'<path d="M{x(v):.1f} {base}v7" stroke="#666e72" stroke-width="2"/>',
+            text(x(v),base+33,f'{v:g}',color=INK,anc='middle') if v else text(x0-6,base+33,'0 = no change',color=INK)]
+    return s+[f'<path d="M{x0} {top}V{base}H{x1}" fill="none" stroke="#666e72" stroke-width="2"/>',
+              text((x0+x1)/2,base+66,'Mean absolute shift (SDs of other labs’ DMSO wells)',22,INK,600,'middle'),
+              f'<rect x="{x0}" y="386" width="30" height="22" fill="#d5dadc"/>',text(x0+40,403,'Shuffled batches'),
+              f'<circle cx="{x0+252}" cy="396" r="8" fill="{PINK}"/>',text(x0+268,403,'Moved: flagged',22,PINK)]
+
+def contrast_alt():
+    rows=' '.join(f"{g.capitalize()}, {FAMILIES[g]['n_features']} features, mean shift {FAMILIES[g]['mean_abs_shift']:.2f} SD, "
+                  f"95% interval {FAMILIES[g]['ci95'][0]:.2f} to {FAMILIES[g]['ci95'][1]:.2f}, shuffled 95th percentile {FAMILIES[g]['shuffled_p95']:.2f}." for g in SHOWN)
+    return (f'Lab 2 DMSO controls, {early.name} ({early.date}, {len(early.plates)} plates, {early.wells} wells) and {late.name} ({late.date}, {len(late.plates)} plates, {late.wells} wells). '
+            f'Images share one intensity scale. Estimated nuclei per field {early.count:.2f} and {late.count:.2f}. Shifts in SDs of the other ten labs. '+rows)
+
 def contrast(t):
-    s,x=axis(200,'Estimated nuclei per image field')
-    descriptions=[]
-    for b,y in zip((early,late),ROWS):
-        s+=[bar(x,y,b.count,b.count-b.sd,b.count+b.sd),
-            text(LEFT+12,y-31,f'{b.count:.2f} ± {b.sd:.2f}',24,INK,600),
-            text(LEFT+12,y+46,f'{len(b.plates)} plates, {b.wells} DMSO wells',22,GRAY)]
-        descriptions.append(f'{b.name}, {b.date}, {len(b.plates)} plates, {b.wells} DMSO wells, {b.count:.2f} ± {b.sd:.2f} estimated nuclei per image field.')
-    alt='Lab 2. DMSO images share the same intensity scale. Whiskers show one sample standard deviation across plates. '+' '.join(descriptions)
+    """One view: the two fields, the count on zero, and the feature families that moved."""
+    x0,x1,top,base=600,1140,62,300
+    worst=max(FAMILIES[g]['ci95'][1] for g in SHOWN)
+    step=next(v for v in (.25,.5,1,2) if worst/v<=4.5)
+    maximum=step*(int(worst/step)+1)
+    def x(v):return x0+(x1-x0)*v/maximum
+    s=fields(lambda b:f', {len(b.plates)} plates')
+    pitch=(base-top)/len(SHOWN)
+    for j,name in enumerate(SHOWN):
+        s+=family_row(name,top+pitch*j,x,x0,x1)
+    s+=shift_axis(x,x0,x1,top,base,[step*i for i in range(int(maximum/step)+1)])
     # Append both batch views after the original question and cost slides.
     b=t.index('<div class="team"')
-    headline=title('Do these cells look “normal”?',f'The count rose by {diff:.2f} nuclei per field (+{percent:.2f}%)',False)
-    return t[:b]+large_pair()+'<div class="s s4" style="position:absolute;inset:0;z-index:5">'+headline+card(s,alt,False)+'</div>'+t[b:]
+    # The headline names the families that moved by more than one SD of the field. Every family that moved is pink on the figure.
+    large=[g for g in moved if FAMILIES[g]['mean_abs_shift']>1]
+    assert large
+    headline=title(f'Same count: {count_change}',f'Different cells: {sentence(large)} moved',False)
+    return t[:b]+large_pair()+'<div class="s s4" style="position:absolute;inset:0;z-index:5">'+headline+card(s,contrast_alt(),False)+'</div>'+t[b:]
 
 def threshold(t):
     s=[text(32,51,'Source of the threshold',23,INK,600),text(420,51,'Error from a 5% flag rate (percentage points)',23,INK,600),

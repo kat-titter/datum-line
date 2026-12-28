@@ -4,8 +4,8 @@
 def index(t,link,web,analysis,last_talk):
     slides=[
         'Lab 2 images from Batches 7 and 11','Why review Batch 11?','From a plate to a DMSO image',
-        'Can a classifier identify the lab?', 'How far apart are the labs?', 'Drift and drug reproducibility',
-        'Lab identification after alignment','How many labs make a reference?','Calibrating alerts at equal plate counts',
+        'Can a classifier identify the lab?', 'Drift and drug reproducibility',
+        'How many labs make a reference?','Calibrating alerts at equal plate counts',
     ]
     refs=[
         ('All 25 evidence boards',web+'archive.html#A0'),

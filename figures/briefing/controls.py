@@ -101,7 +101,7 @@ def transform(t:str,k:int)->str:
         m=t.index('</span>',start)+len('</span>')
         end=t.index('</span></div>',m)
         t=t[:m]+' '+caption+t[end:]
-    rewrite(0,'After DMSO alignment, a linear model’s',f'lab identification accuracy falls from {old:.1%} to {new:.1%}',chart,
+    rewrite(0,'Aligned on DMSO controls, the labs fall together',f'Lab identification fell from {old:.1%} to {new:.1%} (chance {e["named"]["chance"]:.1%})',chart,
             f'Same {n} wells on two principal components. Lab 2 oversampled for display (e22). Logistic regression on 38,063 held-out wells from 11 labs, five folds by plate. Both methods share a PCA basis. Squared features raise aligned accuracy to 44.3% (e20). JUMP [7].')
     rewrite(2,f'From one lab to five, maps differ {fall:.0%} less','Drug response agreement then levels off',curves(ref,e['curve']),
             'Left, distance between disjoint lab sets falls from 6.22 to 2.80 over 400 draws per size (e13). Right, similarity to other labs’ drug responses rises from 0.756 to 0.782, up in 118 of 125 batches (e20). Shading spans draws of labs. One draw at ten. JUMP [7].')

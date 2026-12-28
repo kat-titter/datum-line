@@ -3,8 +3,10 @@ import json
 import re
 
 # (Source template, reveal) pairs. A reveal counts as a full view in the timing budget.
-CORE=[(0,0),(1,0),(1,1),(1,2),(1,4),(4,2),(3,0),(2,1),(5,1),(7,0),(8,0),(9,0)]
-EXTRA=[(10,0),(1,3),(6,0),(2,0),(3,1),(4,0),(4,1),(5,0),(5,2),(5,3)]
+# The talk reads as one chain: same count, different features, the control check, the batch on the map,
+# each lab's own baseline, then the labs aligned on their controls.
+CORE=[(0,0),(1,0),(1,1),(1,2),(1,4),(4,2),(4,0),(3,0),(5,0),(2,1),(5,1),(7,0),(8,0),(9,0)]
+EXTRA=[(10,0),(1,3),(6,0),(2,0),(3,1),(4,1),(5,2),(5,3)]
 names={v:f'{n:02}' for n,v in enumerate(CORE,1)}
 names.update({v:f'A{n}' for n,v in enumerate(EXTRA)})
 assert len(names)==len(CORE)+len(EXTRA)
