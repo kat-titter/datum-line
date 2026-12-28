@@ -41,6 +41,55 @@ def load():
     return d, X
 
 
+def load_lab(lab):
+    """One lab's untreated wells and the scale the other labs set, read one plate file at a time.
+
+    load() holds every lab's wells at once, several GB with the copies Field makes. A comparison inside one lab needs
+    only that lab's wells and each feature's mean and SD over the other labs, so this keeps running sums instead.
+    The columns follow load() and Field: in every plate file, never null or infinite, and not constant, over all wells
+    or over the other labs. Returns that lab's (d, X) and the scale for Field(d, X, lab, scale=...)."""
+    plates = pd.read_csv('metadata/plate.csv.gz', dtype=str)
+    batch_of = dict(zip(zip(plates.Metadata_Source, plates.Metadata_Plate), plates.Metadata_Batch))
+    names = offset = None
+    own, n = [], 0
+    for f in sorted(e1.WELLS.glob('*/*.parquet')):
+        t = pd.read_parquet(f)
+        t['Metadata_Plate'] = t['Metadata_Plate'].astype(str)
+        t['Metadata_Batch'] = [batch_of.get(key) for key in zip(t.Metadata_Source, t.Metadata_Plate)]
+        t = t[t.Metadata_Batch.notna()]                 # as load(): a plate without a batch is left out
+        if t.empty:
+            continue
+        if names is None:
+            names = [c for c in t.columns if not c.startswith('Metadata_')]
+            bad = np.zeros(len(names), bool)
+            low, high = np.full(len(names), np.inf), np.full(len(names), -np.inf)
+            ref_low, ref_high = low.copy(), high.copy()
+            total, squares = np.zeros(len(names)), np.zeros(len(names))
+        V = t.reindex(columns=names).apply(pd.to_numeric, errors='coerce').to_numpy('float32')
+        bad |= ~np.isfinite(V).all(axis=0)
+        low, high = np.minimum(low, V.min(axis=0)), np.maximum(high, V.max(axis=0))
+        mine = (t.Metadata_Source == lab).to_numpy()
+        if mine.any():
+            own.append((t.loc[mine, ['Metadata_Source', 'Metadata_Plate', 'Metadata_Well', 'Metadata_Batch', COUNT]], V[mine]))
+        R = V[~mine].astype('float64')
+        if len(R):
+            if offset is None:
+                offset = np.nan_to_num(R.mean(axis=0), posinf=0, neginf=0)      # sums around a typical value, so squares stay exact
+            ref_low, ref_high = np.minimum(ref_low, R.min(axis=0)), np.maximum(ref_high, R.max(axis=0))
+            with np.errstate(invalid='ignore', over='ignore'):
+                total += (R - offset).sum(axis=0)
+                squares += ((R - offset) ** 2).sum(axis=0)
+            n += len(R)
+    with np.errstate(invalid='ignore'):
+        keep = ~bad & (high > low) & (ref_high > ref_low)
+        mean = total / n + offset
+        sd = np.sqrt(squares / n - (total / n) ** 2)
+    d = pd.concat([m for m, _ in own], ignore_index=True)
+    order = d.sort_values(['Metadata_Source', 'Metadata_Plate', 'Metadata_Well']).index
+    X = pd.DataFrame(np.concatenate([v for _, v in own])[order][:, keep], columns=np.array(names)[keep])
+    return d.loc[order].reset_index(drop=True), X, {'mean': mean[keep].astype('float32'), 'sd': sd[keep].astype('float32'), 'n_wells': n}
+
+
 def stamp(*inputs):
     """A short name for what a kept file was built from: when an input changes the name does, so nothing stale is read."""
     return hashlib.sha1(json.dumps(inputs, sort_keys=True, default=sorted).encode()).hexdigest()[:12]
@@ -174,13 +223,14 @@ def ordered_batches(names):
 class Field:
     """Plate centroids in a space scaled on the reference labs only."""
 
-    def __init__(self, d, X, judged_lab, clip=CLIP, drop_labs=(), keep=None):
+    def __init__(self, d, X, judged_lab, clip=CLIP, drop_labs=(), keep=None, scale=None):
+        """scale: the reference labs' mean, sd and within-plate spread, when d holds the judged lab alone (load_lab)."""
         lab = d.Metadata_Source.to_numpy()
         cols = np.ones(X.shape[1], bool) if keep is None else np.asarray(keep)
         Xv = X.to_numpy()[:, cols] if keep is not None else X.to_numpy()
         # judged_lab=None: nobody is being judged, so every lab is part of the reference
         ref = (lab != judged_lab) & ~np.isin(lab, list(drop_labs))
-        mu, sd = Xv[ref].mean(axis=0), Xv[ref].std(axis=0)
+        mu, sd = (scale['mean'], scale['sd']) if scale else (Xv[ref].mean(axis=0), Xv[ref].std(axis=0))
         ok = sd > 0
         Z = (Xv[:, ok] - mu[ok]) / sd[ok]
         if clip:
@@ -201,7 +251,7 @@ class Field:
         in_ref = ref[starts]
         spread = [np.linalg.norm(Z[s:s + n] - self.cent[k], axis=1).mean()
                   for k, (s, n) in enumerate(zip(starts, counts)) if in_ref[k]]
-        self.spread = float(np.mean(spread))
+        self.spread = scale['spread'] if scale else float(np.mean(spread))
         cells = 2 * pd.to_numeric(d[COUNT], errors='coerce').to_numpy() - 1
         self.cells = np.add.reduceat(np.nan_to_num(cells), starts) / counts
         self.ref_labs = sorted(set(self.lab[in_ref]))

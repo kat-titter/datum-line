@@ -504,3 +504,31 @@ Images: e15's frozen-model embedding of one DMSO well per plate (site 1), each d
 Not testable from the cache, dose: Every cached positive control is 5 µM at every lab. JUMP ran library compounds at one dose a lab (10 µM; source_7 0.625 µM), so within the compound plates dose and lab are the same split. The well metadata records no dose. A dose series measured in one lab: cpg0004-lincs (Broad, Cell Painting, A549 cells), per-plate well-level profiles, 2017_12_05_Batch2: 134 plates, 328 MB (sizes from the bucket listing, 7 Dec 2026). Not downloaded.
 
 Not testable from the cache, field of view: The cached profiles are means over every field of a well. The cached images (e15) are one field, site 1, of one DMSO well per plate; e16 and e18 keep one site too. Several sites of the wells e15 imaged: the same load_data_csv e15 reads lists every site.
+
+## e23: same count, different cells
+
+lab 2, DMSO wells, Batch 7 (2021-07-26) against Batch 11 (2021-08-30). The pair was picked after the data were seen; one batch per arm, so the plate is the unit and the result is about these two batches. Unit: plate (DMSO wells averaged within a plate, every plate one vote).
+
+Count (estimated nuclei per image field, 2 x value - 1): Batch 7 164.45 (SD 3.90, 18 plates, 928 wells), Batch 11 165.02 (SD 6.09, 5 plates, 512 wells). Difference +0.566 (+0.34%), 95% CI -6.85 to +7.98 (-4.2% to +4.9%). Welch t = 0.197, df = 4.95, p = 0.852; exact permutation p = 0.802 over 33,649 labelings of the plates; Hedges' g = +0.12. Not significant at 0.05. The interval is wide and this is not a test of equivalence. Share of well-to-well count variance between plates: 5.7% and 7.6%, which is why the plate is the unit.
+
+Every feature on one scale (SD of the other ten labs' DMSO wells, z clipped to +-5), late minus early over plate means. A family's size is the mean absolute shift of its features; its interval resamples plates within each batch (2,000 draws); its p is the exact permutation of the batch labels (33,649 labelings); shuffled is the 95th percentile of the same size under those labelings; floor is the same size for Batch 7 against Batch 6, the batch run just before it. Families were fixed by CellProfiler measurement type before the comparison. 3,423 of 3,773 features have p under 0.05 (90.7%).
+
+| family | features | mean absolute shift (SD) | 95% interval | shuffled 95th | exact p | features moved | floor | on the slide |
+|---|---|---|---|---|---|---|---|---|
+| texture | 1,872 | 2.51 | 2.48 to 2.53 | 0.75 | 0.00003 | 97.8% | 0.30 | yes |
+| stain brightness | 180 | 2.24 | 2.21 to 2.27 | 0.64 | 0.00003 | 98.9% | 0.07 | yes |
+| whole image | 869 | 1.68 | 1.66 to 1.71 | 0.51 | 0.00003 | 93.2% | 0.20 |  |
+| correlation | 138 | 0.45 | 0.44 to 0.48 | 0.20 | 0.00003 | 84.8% | 0.23 |  |
+| granularity | 192 | 0.44 | 0.42 to 0.48 | 0.19 | 0.00003 | 74.0% | 0.22 |  |
+| radialdistribution | 322 | 0.39 | 0.35 to 0.44 | 0.18 | 0.00003 | 71.4% | 0.17 |  |
+| nuclear size and shape | 54 | 0.31 | 0.29 to 0.33 | 0.12 | 0.00003 | 77.8% | 0.06 | yes |
+| cell size and shape | 106 | 0.18 | 0.17 to 0.21 | 0.08 | 0.00003 | 62.3% | 0.06 |  |
+| neighbors | 12 | 0.11 | 0.10 to 0.16 | 0.07 | 0.00089 | 50.0% | 0.08 |  |
+| objectskeleton | 4 | 0.05 | 0.04 to 0.06 | 0.03 | 0.00003 | 50.0% | 0.03 |  |
+| location | 18 | 0.01 | 0.01 to 0.08 | 0.05 | 0.79126 | 0.0% | 0.02 |  |
+| number | 1 | 0.01 | 0.00 to 0.09 | 0.06 | 0.80160 | 0.0% | 0.13 |  |
+| nuclei count | 1 | 0.01 | 0.00 to 0.09 | 0.06 | 0.80160 | 0.0% | 0.13 | yes |
+| parent | 2 | 0.01 | 0.00 to 0.08 | 0.05 | 0.80713 | 0.0% | 0.11 |  |
+| children | 2 | 0.00 | 0.00 to 0.00 | 0.00 | 0.39526 | 0.0% | 0.00 |  |
+
+On the map, in all features: Batch 7 to Batch 11 is 12.58 within-plate spreads; Batch 6 to Batch 7 is 2.18 (spread 11.95 from results/e9-replay.json).
