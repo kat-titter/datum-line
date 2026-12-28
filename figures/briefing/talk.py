@@ -13,6 +13,10 @@ def results(name):return repo+'blob/main/analysis/control-drift/'+name+'.csv'
 def res(label,filename):
     assert (root/'results'/filename).exists()
     return (label,base+'results/'+filename)
+def now(label,filename):
+    # A result newer than the pinned commit links to main.
+    assert (root/'results'/filename).exists()
+    return (label,repo+'blob/main/results/'+filename)
 def docs(name):return web+'docs/'+name+'.html'
 def arc(i):return web+'archive.html#A'+str(i)
 pair_link=('Compare images','#A1')
@@ -34,7 +38,7 @@ views={
  ('Same question, every lab','A U2OS cell from Lab 2, grown with DMSO and no drug.','DMSO is the solvent control. The image shows a representative cell from Lab 2.',[R18,data]),
  ('Time and money','Kat Titterton estimates the cost and delay based on her screening experience.','Kat Titterton estimates $50,000 per run and three runs a week. Waiting for advice or repeating a screen can take months.',[res('Image credits','search-tiles.json')]),
  ('Batch images','Each field spans 647 µm. Both use the same intensity scale.','Plates 1086293386 and 1086290477. Staining, imaging and cell state can all change the signal. Each field is one example.',[('Batch 7',web+'figures/assets/lab2/batch-7.jpg'),('Batch 11',web+'figures/assets/lab2/batch-11.jpg'),source_link]),
- ('Batch comparison',decision.count_note,decision.count_detail,[pair_link,res('Plate counts','cell-count-1053600681.csv'),('Statistics',analysis+'#plate-counts')])],
+ ('Batch comparison',decision.count_note,decision.count_detail,[pair_link,res('Plate counts','cell-count-1053600681.csv'),now('Features','e23-feature-shifts.csv'),('Statistics',analysis+'#plate-counts')])],
 2:[
  ('Control wells','Lab 2, plate 1053597806. DMSO is the solvent used to deliver a drug.','Illustrative plate from Batch 5. Each pink well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
  ('Positive control','Representative cells above each lab’s median response across plates','The crops show representative cells. Each bar summarizes nuclear area across plates at one lab.',[R18,res('Plate summary','e19-rank-order.json'),prod])],
@@ -42,11 +46,11 @@ views={
  ('DMSO controls','U2OS cells in DMSO. Each field spans 627 µm.','Lab 2’s two fields share one intensity scale. Other labs use individual settings. Compare brightness only within the Lab 2 pair.',[pair_link,('Other fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
  ('Lab identification','93,228 wells across five held-out plate groups','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
 4:[
- ('Reference map','Each point is a DMSO well','Lab pairs with similar counts were no closer on this 2D map (rank correlation 0.01). The distances at right use all features.',[R2,('Count test',analysis+'#counts-and-texture'),white]),
+ ('Reference map','One dot is one DMSO well. A numbered ring is a lab’s average.',maps.detail(),[R2,now('Distances','e23-same-count-different-cells.json'),white]),
  ('Batch drift','Both traces use lab 2’s first batch as the baseline','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
  ('Control check','Four test wells per plate. Median and 10th–90th percentiles over 100 splits','In the fields shown, Batch 11 had 8.9× the mean raw DNA intensity and 9.1× the cell body signal of Batch 7. The model flags unusual profiles.',[pair_link,('Batches',results('by_batch')),('Intensity',analysis+'#raw-intensity'),('Methods',analysis)])],
 5:[
- ('Lab identification','38,063 held-out wells, 601 shown','We held out entire plates when testing the linear classifier. Adding squared features raised balanced accuracy to 44.3%.',[res('Map data','e22-points.csv'),R20,white]),
+ ('Aligned controls','38,063 held-out wells, 601 shown','We held out entire plates when testing the linear classifier. Adding squared features raised balanced accuracy to 44.3%.',[res('Map data','e22-points.csv'),R20,white]),
  ('DMSO alignment',alignment.caption,alignment.details,[res('JUMP data','e12-points.csv'),('Statistics',analysis+'#agreement-across-labs'),white]),
  ('Reference size','Each added lab also contributes more wells','Left, 400 draws per size. Right, three per size and one at ten labs. Shading shows variation across draws.',[R13,R20,res('Batch data','e20-points.csv')]),
  ('Threshold calibration','6,584 DMSO wells, 11 labs and 100 splits','Each method scored the same wells in the same two-dimensional projection. The local statistical model uses an F distribution.',[('Calibration data',results('calibration')),('Methods',analysis),white])],
@@ -99,7 +103,7 @@ def edit(m):
     if k==5:
         t=controls.transform(t,k)
         t=decision.threshold(alignment.replace_chart(t))
-        t=t.replace('After DMSO alignment, a linear model’s','With DMSO alignment, a linear model’s').replace('From one lab to five, maps differ 55% less','Five-lab maps differ 55% less than one-lab maps').replace('Drug response agreement then levels off','Agreement on known drugs rose most at first')
+        t=t.replace('From one lab to five, maps differ 55% less','Five-lab maps differ 55% less than one-lab maps').replace('Drug response agreement then levels off','Agreement on known drugs rose most at first')
     if k==6:t=decision.decision(t)
     if k in (7,8):
         t=business.transform(t,k)
@@ -120,8 +124,6 @@ def edit(m):
         t=t[:a]+f'<a href="{docs("patents")}" aria-label="Patent summaries and grants" target="_blank" rel="noopener" style="flex:1; display:flex; text-decoration:none; color:inherit;">{card}</a>'+t[b:]
     if k==4:
         t=anomaly.add(t).replace('Lab 2 · DMSO drift','Lab 2 DMSO drift')
-    if k==5:
-        t=t.replace('With DMSO alignment, a linear model’s','Local controls cut lab identification to 13.0%').replace('lab identification accuracy falls from 99.9% to 11.8%','Alignment across labs brought it to 11.8%')
     t=re.sub(r'(animation-delay:\s*)([0-9.]+)s',lambda m:m[1]+format(float(m[2])*.26,'.3f')+'s',t)
     return nav(t,k)
 

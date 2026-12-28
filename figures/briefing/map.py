@@ -1,7 +1,9 @@
 """Slide 05. Preserve the original map and use the matched E9/E10 timeline."""
 from pathlib import Path
 from datetime import date
-import re, json
+import csv, re, json
+from functools import lru_cache
+from parts import greens
 
 DATA=Path(__file__).resolve().parents[2]/'results'
 INK='#14171a'
@@ -16,28 +18,147 @@ def label(x,y,s,anchor='start',weight=400,colour=SOFT,size=22):
     return (f'<text x="{x}" y="{y}" font-family="Archivo, Helvetica, sans-serif" font-size="{size}" '
             f'font-weight="{weight}" fill="{colour}" text-anchor="{anchor}">{s}</text>')
 
-def map_key():
-    # x=520 is the centre of the 1000-unit panel. Size to the rendered 22px.
-    key='<g class="f" style="animation-delay:1.4s">'
-    key+='<circle cx="157" cy="545" r="6" fill="#0a5c46"/>'
-    key+=label(177,556,'DMSO well',size=31.9)
-    key+='<circle cx="406" cy="545" r="23" fill="white" stroke="#549883" stroke-width="4"/>'
-    key+=label(444,556,'Lab average',size=31.9)
-    key+='<circle cx="698" cy="545" r="6" fill="#be1e74"/>'
-    key+=label(718,556,'Lab 2 in June',size=31.9)
-    return key+'</g>'
+def batch_of():
+    """Plate to batch for Lab 2, from the committed plate counts."""
+    with (DATA/'cell-count-1053600681.csv').open() as f:
+        return {r['plate']:r['batch'] for r in csv.DictReader(f)}
 
-def ruler():
-    value=load('e13-baseline-density.json')['field_reference_by_labs']['1']['mean']
-    right='<g class="f" style="animation-delay:1.9s">'
-    right+=label(1090,133,f'{value:.1f}×',weight=700,colour=GREEN,size=104.3)
-    right+=label(1090,190,'Mean distance between labs',weight=700,colour=INK,size=31.9)
-    right+=label(1090,234,'in units of within-plate spread',size=31.9)
-    for y,unit,caption,c,delay in [(341,1,'Within a plate',SOFT,2.0),(457,value,'Between labs',GREEN,2.4)]:
-        right+=label(1090,y-22,caption,size=31.9)
-        right+=f'<rect class="bar" x="1090" y="{y}" width="{70*unit:.1f}" height="24" fill="{c}" style="animation-delay:{delay}s"/>'
-        right+=label(round(1110+70*unit,1),y+23,f'{unit:g}×' if unit==1 else f'{unit:.1f}×',colour=c,size=31.9)
-    return right+'</g>'
+def window(rows,marked,x0,y0,w,h,pad=.06):
+    """One scale for both axes. Holds the middle 99% of wells, as the archive map does, and every well of the marked batches."""
+    def limits(key):
+        v=sorted(float(r[key]) for r in rows)
+        lo,hi=v[int(.005*(len(v)-1))],v[int(.995*(len(v)-1))]
+        m=[float(r[key]) for r in marked]
+        lo,hi=min(lo,*m),max(hi,*m)
+        return lo-pad*(hi-lo),hi+pad*(hi-lo)
+    (a,b),(c,d)=limits('pc1'),limits('pc2')
+    unit=min(w/(b-a),h/(d-c))
+    a,c=(a+b)/2-w/unit/2,(c+d)/2-h/unit/2
+    inside=lambda r:0<=float(r['pc1'])-a<=w/unit and 0<=float(r['pc2'])-c<=h/unit
+    return (lambda r:x0+(float(r['pc1'])-a)*unit),(lambda r:y0+h-(float(r['pc2'])-c)*unit),inside
+
+def centre(points,X,Y):
+    """A lab's average: the mean of its plates, each plate one vote."""
+    plates={}
+    for r in points:plates.setdefault(r['plate'],[]).append((X(r),Y(r)))
+    means=[[sum(v)/len(v) for v in zip(*p)] for p in plates.values()]
+    return [sum(v)/len(v) for v in zip(*means)]
+
+def apart(badge,gap):
+    """Move rings that touch apart along the line between them. The true centre keeps a dot and a lead line."""
+    for _ in range(80):
+        for i,a in enumerate(badge):
+            for b in list(badge)[i+1:]:
+                dx,dy=badge[b][0]-badge[a][0],badge[b][1]-badge[a][1]
+                d=max((dx*dx+dy*dy)**.5,.1)
+                if d<gap:
+                    push=(gap-d)/2
+                    badge[a][0]-=dx/d*push;badge[a][1]-=dy/d*push;badge[b][0]+=dx/d*push;badge[b][1]+=dy/d*push
+    return badge
+
+def rings(order,true,badge,shade,R,T):
+    """One numbered ring per lab at its average, moved clear of its neighbours; a centre left outside its ring keeps a dot and a lead."""
+    out=[]
+    for l in order:
+        c,ink=(shade[l],INK) if l in shade else (PINK,PINK)
+        (x,y),(rx,ry)=true[l],badge[l]
+        lead=''
+        if (rx-x)**2+(ry-y)**2>(R+7)**2:
+            lead=f'<path d="M{x:.1f} {y:.1f}L{rx:.1f} {ry:.1f}" stroke="{SOFT}" stroke-width="2"/><circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{c}" stroke="#fff" stroke-width="1.5"/>'
+        out.append(f'<g class="pop" style="animation-delay:{1.1+.06*number(l):.2f}s">{lead}<circle cx="{rx:.1f}" cy="{ry:.1f}" r="{R}" fill="#fff" stroke="{c}" stroke-width="5"/>'
+                   +label(rx,ry+T*.35,number(l),'middle',700,ink,T)+'</g>')
+    return out
+
+def arrow(start,end,floor):
+    """A curve from one batch to the other along the map's floor, and the points of a head that follows its last stretch."""
+    (ax,ay),(bx,by)=start,end
+    bend,tip=((ax+bx)/2-60,floor),(bx-40,by-6)
+    path=f'<path class="draw" pathLength="1" style="animation-delay:3.0s" d="M{ax:.0f} {ay:.0f}Q{bend[0]:.0f} {bend[1]:.0f} {tip[0]:.0f} {tip[1]:.0f}" fill="none" stroke="{PINK}" stroke-width="3.5"/>'
+    ux,uy=tip[0]-bend[0],tip[1]-bend[1]
+    n=(ux*ux+uy*uy)**.5
+    ux,uy=ux/n,uy/n
+    return path,' '.join(f'{tip[0]+a*ux+b*-uy:.1f},{tip[1]+a*uy+b*ux:.1f}' for a,b in ((16,0),(-4,9),(-4,-9)))
+
+def colour_key(x,y,green,field,T):
+    """The key holds the two colours. What a dot and a ring are is in the line under the figure."""
+    return (f'<circle cx="{x+14}" cy="{y-11}" r="6" fill="{PINK}"/><circle cx="{x+52}" cy="{y-11}" r="16" fill="#fff" stroke="{PINK}" stroke-width="4"/>'+label(x+82,y,'Lab 2',size=T)
+            +f'<circle cx="{x+234}" cy="{y-11}" r="6" fill="{green}"/><circle cx="{x+272}" cy="{y-11}" r="16" fill="#fff" stroke="{green}" stroke-width="4"/>'
+            +label(x+302,y,f'The field, {field} other labs',size=T))
+
+def number(lab):return int(lab.split('_')[1])
+
+def name(batch):return 'Batch '+batch.rsplit('_',1)[1]
+
+def compared(rows,e23):
+    """Lab 2's wells in the two batches the count slide compares, by batch."""
+    batch=batch_of()
+    mine={b:[r for r in rows if r['lab']=='source_2' and batch[r['plate']]==b] for b in (e23['early']['batch'],e23['late']['batch'])}
+    assert [len({r['plate'] for r in v}) for v in mine.values()]==e23['count']['n_plates']
+    return mine
+
+@lru_cache(maxsize=1)
+def reference_map():
+    """Talk view of the map. DMSO wells on the first two principal components (results/e2), Lab 2 in pink and the field in green.
+
+    Lab 2 shows the two batches the count slide compares, so the room sees where the batch with the same count sits."""
+    e23=load('e23-same-count-different-cells.json')
+    between=load('e13-baseline-density.json')['field_reference_by_labs']['1']['mean']
+    moved=e23['map']['batch_7_to_batch_11']
+    assert moved>between, 'the headline says Batch 11 sits further from Batch 7 than labs sit from each other'
+    with (DATA/'e2-embedding.csv').open() as f:rows=list(csv.DictReader(f))
+    early,late=mine=list(compared(rows,e23).items())
+    x0,y0,w,h,R,T=20,20,1000,466,25,31.9
+    X,Y,inside=window(rows,early[1]+late[1],x0,y0,w,h)
+    others=sorted({r['lab'] for r in rows}-{'source_2'},key=number)
+    shade=dict(zip(others,greens(len(others))))
+    true={l:centre([r for r in rows if r['lab']==l],X,Y) for l in [*others,'source_2']}
+    badge=apart({l:list(p) for l,p in true.items()},2*R+14)
+    def dots(points,fill,r):
+        clear=[p for p in points if inside(p) and all((X(p)-a)**2+(Y(p)-b)**2>=(R+4)**2 for a,b in badge.values())]
+        return f'<g fill="{fill}">'+''.join(f'<circle cx="{X(p):.0f}" cy="{Y(p):.0f}" r="{r}"/>' for p in clear)+'</g>'
+    g=[f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="18" fill="#eceeef"/>']
+    g+=[f'<g class="f" style="animation-delay:{.15+.09*k:.2f}s">'+dots([r for r in rows if r['lab']==l][::3],shade[l],3.6)+'</g>' for k,l in enumerate(others)]
+    # Every well of the two batches is drawn. The arrow between them runs under the labs' rings.
+    (ax,ay),(bx,by)=centre(early[1],X,Y),centre(late[1],X,Y)
+    path,head=arrow((ax,ay),(bx,by),y0+h-8)
+    g.append(path)
+    g+=rings([*others,'source_2'],true,badge,shade,R,T)
+    g.append('<g class="f" style="animation-delay:2.4s">'+dots(early[1],PINK,4.4)+'</g>')
+    g.append('<g class="f" style="animation-delay:4.2s">'+dots(late[1],PINK,4.4)+f'<polygon points="{head}" fill="{PINK}"/></g>')
+    # Labels sit in the empty lower part of the map, the first with a short line to its batch.
+    lx,ly=ax-150,y0+h-92
+    g.append(f'<g class="f" style="animation-delay:2.4s"><path d="M{lx+60:.0f} {ly-30:.0f}L{ax-14:.0f} {ay+22:.0f}" stroke="{PINK}" stroke-width="2.5"/>'
+             +label(lx,ly,name(early[0]),weight=700,colour=PINK,size=T)+'</g>')
+    g.append('<g class="f" style="animation-delay:4.2s">'+label(x0+w-24,by-62,name(late[0]),'end',700,PINK,T)+'</g>')
+    g.append(label(x0+26,y0+h-22,'closer = more alike',size=T))
+    g.append(colour_key(x0,y0+h+59,shade[others[2]],len(others),T))
+    g+=ruler(moved,between)
+    wells=[len(v) for _,v in mine]
+    alt=(f'DMSO wells from {len(others)+1} labs on two principal components. Each lab forms its own group. Lab 2 {name(early[0])} ({wells[0]} wells) sits beside Lab 2 and Lab 6. '
+         f'{name(late[0])} ({wells[1]} wells) sits at the far edge. In all features the two batches are {moved:.1f} within-plate spreads apart. Two labs average {between:.1f}.')
+    figure=(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 608" preserveAspectRatio="xMidYMid meet" role="img" data-map-revision="3" aria-label="{alt}" '
+            'style="display:block; width:100%; height:auto;">'+''.join(g)+'</svg>')
+    return figure,moved,between,wells
+
+def detail():
+    """The reader's line for the map view, with its counts from the data."""
+    wells=reference_map()[3]
+    features=load('e9-replay.json')['labs']['source_2']['n_features']
+    return (f'Eight wells per plate. Batch 7, {wells[0]} wells. Batch 11, {wells[1]}. Other labs, one well in three drawn. '
+            f'The 2D map is for the eye. Distances at right use all {features:,} features.')
+
+def ruler(moved,between):
+    """The measured distance beside the projection: a 2D map is only for the eye. One bar per distance, on one scale."""
+    unit=500/moved
+    g=['<g class="f" style="animation-delay:4.6s">']
+    g.append(label(1090,133,f'{moved:.1f}×',weight=700,colour=PINK,size=104.3))
+    g.append(label(1090,190,'Batch 7 to Batch 11',weight=700,colour=INK,size=31.9))
+    g.append(f'<rect x="1090" y="212" width="{unit*moved:.1f}" height="24" fill="{PINK}"/>')
+    for y,value,caption,c in [(330,between,'Between two labs',GREEN),(440,1,'Within a plate',SOFT)]:
+        g.append(label(1090,y-18,caption,size=31.9))
+        g.append(f'<rect x="1090" y="{y}" width="{unit*value:.1f}" height="24" fill="{c}"/>')
+        g.append(label(round(1104+unit*value,1),y+23,f'{value:.0f}×' if value==1 else f'{value:.1f}×',colour=c,size=31.9))
+    return g+['</g>']
 
 def timeline():
     e9=load('e9-replay.json')['labs']['source_2']['batches']
@@ -87,15 +208,17 @@ def timeline():
 def transform(t: str,k: int)->str:
     if 'data-map-revision="2"' in t: return t
     assert '<template id="t4">' in t
-    for i,(a,b) in enumerate([('One cell line across 11 labs','Each lab has its own “normal”'),('As control cells drift from baseline,','drug responses become less reproducible')]):
+    figure,moved,between,_=reference_map()
+    heads=[('On the map, Batch 11 sits far from Batch 7',f'{moved:.1f}× a plate’s spread apart. Two labs average {between:.1f}×'),
+           ('As control cells drift from baseline,','drug responses become less reproducible')]
+    for i,(a,b) in enumerate(heads):
         t,n=re.subn(f'(<h2 class="s s{i}"[^>]+>).*?</h2>',lambda m:m[1].replace('width:900px','width:1168px')+a+'<br><span style="color:#3fe0a0;">'+b+'</span></h2>',t,count=1)
         assert n==1
-    start=t.index('<g class="f" style="animation-delay:2.9s"><circle cx="34"')
-    end=t.index('<style>@keyframes dl-fly',start)
-    t=t[:start]+map_key()+t[end:]
-    start=t.index('<g class="f" style="animation-delay:2.4s"><text x="1090.0"')
-    end=t.index('</svg>',start)
-    t=t[:start]+ruler()+t[end:]
+    # The talk draws its own map: a wider window that holds Batch 11, the two batches marked, and no image data.
+    start=t.index('<svg',t.index('<div class="s s0" style="position:absolute; inset:0; display:flex; align-items:center;">'))
+    end=t.index('</svg>',start)+6
+    assert 'dl-fly' in t[start:end]
+    t=t[:start]+figure+t[end:]
     start=t.index('aria-label="Left: lab 2')
     end=t.index('</svg>',start)
     t=t[:start]+('data-map-revision="2" aria-label="Lab 2, June to October 2021. Its three flagged batches had the lowest agreement with its first drug responses. Across labs, greater control drift correlated with lower drug response similarity." style="display:block; width:100%; height:100%;">')+timeline()+t[end:]

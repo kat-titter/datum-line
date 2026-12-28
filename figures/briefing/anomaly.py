@@ -13,6 +13,6 @@ def add(t):
                       d.text(d.LEFT+170,y-31,'Review before pooling',21,d.INK,600)])
         g.append(d.text(d.LEFT+8,y+46,f"{int(r['test_wells'])} wells tested per split",22,d.GRAY))
     caption='Median share of unusual DMSO wells in Lab 2. Batch 7, 8.3% of 72 scored wells. Batch 11, 60% of 20. Whiskers show the 10th to 90th percentiles over 100 splits. Review is proposed for Batch 11.'
-    heading=d.title('Can we pool both batches?', 'Cell counts alone miss the change in the controls')
+    heading=d.title(f"The control check flags {float(d.late.metric['median']):.0%} of Batch 11 wells", 'Cell count alone misses this change in the controls')
     i=t.index('<h2 class="s s1"')
     return t[:i]+'<div class="s s2">'+heading+d.card(g,caption)+'</div>'+t[i:]
