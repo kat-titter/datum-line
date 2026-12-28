@@ -531,4 +531,4 @@ Every feature on one scale (SD of the other ten labs' DMSO wells, z clipped to +
 | parent | 2 | 0.01 | 0.00 to 0.08 | 0.05 | 0.80713 | 0.0% | 0.11 |  |
 | children | 2 | 0.00 | 0.00 to 0.00 | 0.00 | 0.39526 | 0.0% | 0.00 |  |
 
-On the map, in all features: Batch 7 to Batch 11 is 12.58 within-plate spreads; Batch 6 to Batch 7 is 2.18 (spread 11.95 from results/e9-replay.json).
+On the map, in all features: Batch 7 to Batch 11 is 12.71 within-plate spreads; Batch 6 to Batch 7 is 2.21 (spread 11.83 from results/e13-baseline-density.json, the unit of e13's 6.2 between two labs; features z-scored on the other ten labs here, on all eleven in e13).

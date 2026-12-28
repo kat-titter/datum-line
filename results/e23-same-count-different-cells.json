@@ -294,7 +294,7 @@
    "cell size and shape": {
     "n_features": 106,
     "mean_abs_shift": 0.05913455194341801,
-    "p_exact": 0.0,
+    "p_exact": 1.999960000799984e-05,
     "shuffled_p95": 0.031255016809725096,
     "ci95": [
      0.05011080103294924,
@@ -322,7 +322,7 @@
    "correlation": {
     "n_features": 138,
     "mean_abs_shift": 0.22913119263077297,
-    "p_exact": 0.0,
+    "p_exact": 1.999960000799984e-05,
     "shuffled_p95": 0.09666757038293967,
     "ci95": [
      0.18550059437356126,
@@ -336,7 +336,7 @@
    "granularity": {
     "n_features": 192,
     "mean_abs_shift": 0.21633679343628756,
-    "p_exact": 0.0,
+    "p_exact": 1.999960000799984e-05,
     "shuffled_p95": 0.08898721735609358,
     "ci95": [
      0.178874856570101,
@@ -350,7 +350,7 @@
    "location": {
     "n_features": 18,
     "mean_abs_shift": 0.02211176802408057,
-    "p_exact": 0.36748,
+    "p_exact": 0.36749265014699706,
     "shuffled_p95": 0.03880220777933857,
     "ci95": [
      0.008227026814311237,
@@ -364,7 +364,7 @@
    "neighbors": {
     "n_features": 12,
     "mean_abs_shift": 0.07806686629069794,
-    "p_exact": 0.00094,
+    "p_exact": 0.0009599808003839923,
     "shuffled_p95": 0.04858505296072466,
     "ci95": [
      0.05359240926531963,
@@ -378,7 +378,7 @@
    "nuclear size and shape": {
     "n_features": 54,
     "mean_abs_shift": 0.0631582314954989,
-    "p_exact": 0.0,
+    "p_exact": 1.999960000799984e-05,
     "shuffled_p95": 0.0306264127036128,
     "ci95": [
      0.05143096201046112,
@@ -392,7 +392,7 @@
    "nuclei count": {
     "n_features": 1,
     "mean_abs_shift": 0.1277400652567543,
-    "p_exact": 4e-05,
+    "p_exact": 5.999880002399952e-05,
     "shuffled_p95": 0.06766113352444411,
     "ci95": [
      0.0747301886892981,
@@ -406,7 +406,7 @@
    "number": {
     "n_features": 1,
     "mean_abs_shift": 0.1277492086092631,
-    "p_exact": 4e-05,
+    "p_exact": 5.999880002399952e-05,
     "shuffled_p95": 0.06766597530908058,
     "ci95": [
      0.07473553708030117,
@@ -420,7 +420,7 @@
    "objectskeleton": {
     "n_features": 4,
     "mean_abs_shift": 0.028646047609099338,
-    "p_exact": 4e-05,
+    "p_exact": 5.999880002399952e-05,
     "shuffled_p95": 0.015205621939687164,
     "ci95": [
      0.01662177512874928,
@@ -434,7 +434,7 @@
    "parent": {
     "n_features": 2,
     "mean_abs_shift": 0.10705326194012588,
-    "p_exact": 4e-05,
+    "p_exact": 5.999880002399952e-05,
     "shuffled_p95": 0.0561476029428065,
     "ci95": [
      0.0623878540553981,
@@ -448,7 +448,7 @@
    "radialdistribution": {
     "n_features": 322,
     "mean_abs_shift": 0.1749715167169543,
-    "p_exact": 0.0,
+    "p_exact": 1.999960000799984e-05,
     "shuffled_p95": 0.08183318746559916,
     "ci95": [
      0.12847871926052315,
@@ -462,7 +462,7 @@
    "stain brightness": {
     "n_features": 180,
     "mean_abs_shift": 0.06672501509240973,
-    "p_exact": 0.0,
+    "p_exact": 1.999960000799984e-05,
     "shuffled_p95": 0.02346464712881766,
     "ci95": [
      0.05728387334197563,
@@ -476,7 +476,7 @@
    "texture": {
     "n_features": 1872,
     "mean_abs_shift": 0.2967109269096853,
-    "p_exact": 0.0,
+    "p_exact": 1.999960000799984e-05,
     "shuffled_p95": 0.10547511396065083,
     "ci95": [
      0.2556854636142157,
@@ -490,7 +490,7 @@
    "whole image": {
     "n_features": 869,
     "mean_abs_shift": 0.19742349519584557,
-    "p_exact": 0.0,
+    "p_exact": 1.999960000799984e-05,
     "shuffled_p95": 0.071686050239308,
     "ci95": [
      0.16749947764104303,
@@ -504,10 +504,11 @@
   }
  },
  "map": {
-  "unit": "within-plate spread of the field, all features",
-  "spread": 11.95,
-  "spread_from": "results/e9-replay.json",
-  "batch_7_to_batch_11": 12.583375610853617,
-  "batch_before_to_batch_7": 2.1829347751914465
+  "unit": "within-plate spread over all eleven labs, all features: the unit of e13's distance between two labs",
+  "spread": 11.83,
+  "spread_from": "results/e13-baseline-density.json",
+  "scaling": "features z-scored on the other ten labs here, on all eleven in e13",
+  "batch_7_to_batch_11": 12.711017628884253,
+  "batch_before_to_batch_7": 2.2050778160217908
  }
 }

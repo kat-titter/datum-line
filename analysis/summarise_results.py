@@ -506,6 +506,7 @@ def e23_section():
     if not e23:
         return []
     c, F, floor, m = e23['count'], e23['features'], e23['floor']['families'], e23['map']
+    e13_between = load('e13-baseline-density.json')['field_reference_by_labs']['1']['mean']
     name = lambda b: 'Batch ' + b.rsplit('_', 1)[1]
     early, late = name(e23['early']['batch']), name(e23['late']['batch'])
     verdict = 'not significant' if not c['significant_at_0.05'] else 'significant'
@@ -530,7 +531,7 @@ def e23_section():
                      f"{pct(v['share_moved'])} | {floor[g]['mean_abs_shift']:.2f} | {'yes' if g in F['on_slide'] else ''} |")
     lines += ['', f"On the map, in all features: {early} to {late} is {m['batch_7_to_batch_11']:.2f} within-plate spreads; "
               f"{name(e23['floor']['early'])} to {name(e23['floor']['late'])} is {m['batch_before_to_batch_7']:.2f} "
-              f"(spread {m['spread']} from {m['spread_from']}).", '']
+              f"(spread {m['spread']} from {m['spread_from']}, the unit of e13's {e13_between:.1f} between two labs; {m['scaling']}).", '']
     return lines
 
 

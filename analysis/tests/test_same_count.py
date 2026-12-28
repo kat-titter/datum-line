@@ -45,6 +45,15 @@ class SameCount(unittest.TestCase):
         self.assertGreater(size['still']['p_exact'], 0.05)
         self.assertLess(size['still']['mean_abs_shift'], size['still']['shuffled_p95'])
 
+    def test_a_sampled_null_counts_the_observed_labeling_so_p_is_never_zero(self):
+        X, late, groups = toy(n_early=12, n_late=10, moved=5.0)
+        _, p, size, n, every = e23.exact(X, late, groups, np.random.default_rng(0))
+        self.assertFalse(every)
+        self.assertEqual(n, e23.LIMIT)
+        self.assertGreater(p.min(), 0)
+        self.assertLessEqual(size['moved']['p_exact'], 2 / (n + 1))
+        self.assertGreater(size['moved']['p_exact'], 0)
+
     def test_shuffled_labels_move_about_one_feature_in_twenty(self):
         X, late, _ = toy(moved=0.0, seed=1)
         shares = []

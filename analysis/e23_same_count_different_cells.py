@@ -20,10 +20,12 @@ The rule, fixed before any feature was looked at:
   size       a family's size is the mean absolute shift of its features, with a 95% interval from resampling plates
              within each batch, and its own exact permutation p.
   floor      the same table for Batch 7 against the batch run just before it: what two neighbouring batches differ by.
-  map        the distance between the two batches' centres in all features, in within-plate spreads (the map's unit).
+  map        the distance between the two batches' centres in all features, in e13's within-plate spread, the unit of
+             e13's mean distance between two labs, which the map draws beside it.
 
 Usage:  PYTHONPATH=analysis python analysis/e23_same_count_different_cells.py
-Needs:  cache/wells/, metadata/, results/e9-replay.json (the field's within-plate spread, and the drift it must reproduce)
+Needs:  cache/wells/, metadata/, results/e9-replay.json (the field's within-plate spread, and the drift it must reproduce),
+        results/e13-baseline-density.json (the unit of the map's distances)
 Writes: results/e23-same-count-different-cells.json, results/e23-feature-shifts.csv
 """
 import itertools
@@ -84,10 +86,14 @@ def shift(X, late):
 def exact(X, late, groups=None, rng=None):
     """Permutation of the batch labels over plates, exact when every labeling can be listed. Returns the observed shift
     per column, its two-sided p, for each group of columns the observed mean absolute shift with its p and the shuffled
-    95th percentile, the number of labelings and whether they were every one."""
+    95th percentile, the number of labelings and whether they were every one.
+
+    When the labelings are too many to list, they are sampled and the observed one is counted with them, (count + 1) /
+    (draws + 1), so a p is never 0. The key stays p_exact; every_labeling says which kind it is."""
     obs = shift(X, late)[0]
     deals, every = labelings(len(late), int(late.sum()), rng)
     as_big = np.zeros(X.shape[1])
+    seen_too = 0 if every else 1
     groups = groups or {}
     null = {g: [] for g in groups}
     for a in range(0, len(deals), CHUNK):
@@ -98,8 +104,9 @@ def exact(X, late, groups=None, rng=None):
     size = {}
     for g, cols in groups.items():
         dealt, seen = np.concatenate(null[g]), float(np.abs(obs[cols]).mean())
-        size[g] = {'mean_abs_shift': seen, 'p_exact': float((dealt >= seen - 1e-9).mean()), 'shuffled_p95': float(np.quantile(dealt, .95))}
-    return obs, as_big / len(deals), size, len(deals), every
+        p = ((dealt >= seen - 1e-9).sum() + seen_too) / (len(dealt) + seen_too)
+        size[g] = {'mean_abs_shift': seen, 'p_exact': float(p), 'shuffled_p95': float(np.quantile(dealt, .95))}
+    return obs, (as_big + seen_too) / (len(deals) + seen_too), size, len(deals), every
 
 
 def resampled(X, late, groups, rng, draws=BOOT):
@@ -205,10 +212,15 @@ def main():
 
     table, families, (n_deals, every) = compare(F, rows[EARLY], rows[LATE], rng)
     _, floor, (floor_deals, floor_every) = compare(F, rows[before], rows[EARLY], rng)
+    # The map sets these distances beside e13's mean distance between two labs, so they take e13's unit: the
+    # within-plate spread over all eleven labs. The features here are scaled on the other ten labs, there on all eleven.
+    with open('results/e13-baseline-density.json') as f:
+        e13 = json.load(f)
+    assert e13['n_features'] == F.n_features, (e13['n_features'], F.n_features)
     centre = {b: F.cent[rows[b]].mean(axis=0) for b in rows}
 
     def apart(a, b):
-        return float(np.linalg.norm(centre[a] - centre[b]) / F.spread)
+        return float(np.linalg.norm(centre[a] - centre[b]) / e13['within_plate_spread'])
     assert set(SLIDE) <= set(families), set(SLIDE) - set(families)
     out = {'lab': LAB, 'early': {'batch': EARLY, 'date': str(dates[EARLY].date())}, 'late': {'batch': LATE, 'date': str(dates[LATE].date())},
            'selection': 'the pair was picked after the data were seen; one batch per arm, so the plate is the unit and the result is about these two batches',
@@ -220,7 +232,9 @@ def main():
            'floor': {'early': before, 'late': EARLY, 'what': 'Batch 7 against the batch run just before it, same table',
                      'n_plates': [len(rows[before]), len(rows[EARLY])], 'n_labelings': int(floor_deals), 'every_labeling': floor_every,
                      'families': {g: floor[g] for g in families}},
-           'map': {'unit': 'within-plate spread of the field, all features', 'spread': F.spread, 'spread_from': 'results/e9-replay.json',
+           'map': {'unit': 'within-plate spread over all eleven labs, all features: the unit of e13\'s distance between two labs',
+                   'spread': e13['within_plate_spread'], 'spread_from': 'results/e13-baseline-density.json',
+                   'scaling': 'features z-scored on the other ten labs here, on all eleven in e13',
                    'batch_7_to_batch_11': apart(EARLY, LATE), 'batch_before_to_batch_7': apart(before, EARLY)}}
     with open('results/e23-same-count-different-cells.json', 'w') as f:
         json.dump(out, f, indent=1)
