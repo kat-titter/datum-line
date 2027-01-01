@@ -242,40 +242,53 @@ def timeline():
     events={b['batch']:b for b in e9}
     assert len(series)==len(events)==13 and all(b['drift']==events[b['batch']]['from_baseline'] for b in series)
     assert [b['run'] for b in series if b['outside']]==[11,12,13]
-    x=lambda day:round(66+(day-date(2021,6,1)).days*4.8,1)
+    # One plot, two y axes: drift on the left in pink, drug response similarity on the right in green, on one date axis,
+    # so the two lines cross where the drift rises. Each axis takes its line's colour, which names the line without a key row.
+    # Both scales are the ones the two panels had (0 to 15 and 0.5 to 1). Gridlines follow the left axis; the right axis has its own ticks.
+    x0,x1,top,foot=76,690,20,309
+    x=lambda day:round(x0+(day-date(2021,6,1)).days*(x1-x0)/135,1)
+    green_text='#0a7457'      # the green that passes AA as text on the card; the line keeps the deck's mark green
     g=[]
-    for i,(field,y,lo,hi,ticks,title) in enumerate([
-        ('drift',46,0,15,[0,5,10,15],'Lab 2 · DMSO drift from June baseline (plate spreads)'),
-        ('agree_own_baseline',207,.5,1,[.5,.75,1],'Drug response vs June baseline (cosine similarity)')]):
-        height=113
-        Y=lambda z:round(y+height*(hi-z)/(hi-lo),1)
-        g.append(label(66,y-16,title,weight=700,colour=INK))
-        g.append(f'<rect x="66" y="{y}" width="648" height="{height}" fill="#eceeef"/>')
-        for v in ticks:
-            g.append(label(52,Y(v)+7,f'{v:g}','end'))
-            g.append(f'<path d="M66 {Y(v)} h648" stroke="#d1d6d8" stroke-width="1.4"/>')
-        g.append(f'<path d="M66 {y} v{height} h648" stroke="#666e72" fill="none" stroke-width="2"/>')
+    for n in range(4):
+        y=round(foot-(foot-top)*n/3,1)
+        g.append(f'<path d="M{x0} {y} H{x1}" stroke="#d1d6d8" stroke-width="1.4"/>')
+        g.append(label(x0-10,y+7,f'{5*n}','end',colour=PINK))
+    for n in range(3):
+        y=round(foot-(foot-top)*n/2,1)
+        g.append(f'<path d="M{x1} {y} h7" stroke="#666e72" stroke-width="2"/>')
+        g.append(label(x1+14,y+7,f'{.5+.25*n:g}',colour=green_text))
+    g.append(f'<path d="M{x0} {top} V{foot} H{x1} V{top}" stroke="#666e72" fill="none" stroke-width="2"/>')
+    middle=(top+foot)/2
+    for tx,title,colour in [(x0-50,'DMSO drift (plate spreads)',PINK),(x1+82,'Cosine similarity',green_text)]:
+        g.append(label(0,0,title,'middle',600,colour).replace('<text ',f'<text transform="translate({tx} {middle:g}) rotate(-90)" '))
+    for i,(field,lo,hi,colour) in enumerate([('drift',0,15,PINK),('agree_own_baseline',.5,1,GREEN)]):
+        Y=lambda z:round(top+(foot-top)*(hi-z)/(hi-lo),1)
         points=[(x(date.fromisoformat(events[b['batch']]['date'])),Y(b[field]),b) for b in series if b[field]!=None]
+        assert all(lo<=b[field]<=hi for _,_,b in points)
         d='M'+' L'.join(f'{a} {b}' for a,b,_ in points)
-        g.append(f'<path class="draw" pathLength="1" d="{d}" fill="none" stroke="{PINK}" stroke-width="3.4" stroke-linejoin="round" style="animation-delay:{i*.45}s"/>')
+        g.append(f'<path class="draw" pathLength="1" d="{d}" fill="none" stroke="{colour}" stroke-width="3.4" stroke-linejoin="round" style="animation-delay:{i*.45}s"/>')
         for px,py,point in points:
-            g.append(f'<g class="pop" style="animation-delay:{i*.45+.0025*(px-66):.2f}s"><circle cx="{px}" cy="{py}" r="6.5" fill="{PINK}"/>')
-            if point['outside']:
+            g.append(f'<g class="pop" style="animation-delay:{i*.45+.0025*(px-x0):.2f}s"><circle cx="{px}" cy="{py}" r="6.5" fill="{colour}"/>')
+            # The flag is read from the controls, so the ring sits on the drift point.
+            if point['outside'] and not i:
                 g.append(f'<circle cx="{px}" cy="{py}" r="12" stroke="{PINK}" stroke-width="2.5" fill="none"/>')
             g.append('</g>')
     for month in range(6,11):
         day=date(2021,month,1)
-        g.append(label(x(day),351,day.strftime('%b'),'middle'))
-        g.append(f'<path d="M{x(day)} 320 v7" stroke="#666e72" stroke-width="2"/>')
-    g.append(f'<circle cx="199" cy="383" r="6.5" fill="{PINK}"/>'+label(218,390,'Lab 2 batch'))
-    g.append(f'<circle cx="381" cy="383" r="6.5" fill="{PINK}"/><circle cx="381" cy="383" r="12" stroke="{PINK}" stroke-width="2.5" fill="none"/>'+label(405,390,'Flagged by controls'))
+        g.append(label(x(day),foot+29,day.strftime('%b'),'middle'))
+        g.append(f'<path d="M{x(day)} {foot} v7" stroke="#666e72" stroke-width="2"/>')
+    # The months carry no year, so the axis title names it. The key follows on the plot's left edge.
+    g.append(label((x0+x1)/2,foot+57,'Batch date (2021)','middle',600,INK))
+    ky=foot+80
+    g.append(f'<circle cx="{x0+6.5}" cy="{ky}" r="6.5" fill="{PINK}"/><circle cx="{x0+24.5}" cy="{ky}" r="6.5" fill="{GREEN}"/>'+label(x0+43,ky+7,'Lab 2 batch'))
+    g.append(f'<circle cx="{x0+196}" cy="{ky}" r="6.5" fill="{PINK}"/><circle cx="{x0+196}" cy="{ky}" r="12" stroke="{PINK}" stroke-width="2.5" fill="none"/>'+label(x0+220,ky+7,'Flagged by controls'))
     g.append('<g class="f" style="animation-delay:1.9s">')
-    g.append(label(795,82,f'Across {corr["n_labs"]} labs',weight=700,colour=INK))
-    g.append(label(795,173,f'−{abs(corr["spearman"]):.2f}',weight=700,colour=GREEN,size=72))
-    g.append(label(795,218,'Spearman correlation',weight=700,colour=INK))
-    g.append(label(795,251,'between control drift and'))
-    g.append(label(795,279,'drug response similarity'))
-    g.append(label(795,330,f'{corr["n_batches"]} follow-up batches'))
+    g.append(label(826,82,f'Across {corr["n_labs"]} labs',weight=700,colour=INK))
+    g.append(label(826,173,f'−{abs(corr["spearman"]):.2f}',weight=700,colour=GREEN,size=72))
+    g.append(label(826,218,'Spearman correlation',weight=700,colour=INK))
+    g.append(label(826,251,'between control drift and'))
+    g.append(label(826,279,'drug response similarity'))
+    g.append(label(826,330,f'{corr["n_batches"]} follow-up batches'))
     g.append('</g>')
     return ''.join(g)
 
@@ -297,5 +310,5 @@ def transform(t: str,k: int)->str:
     end=t.index('</svg>',start)
     t=t[:start]+('data-map-revision="2" aria-label="Lab 2, June to October 2021. Its three flagged batches had the lowest agreement with its first drug responses. Across labs, greater control drift correlated with lower drug response similarity." style="display:block; width:100%; height:100%;">')+timeline()+t[end:]
     t=re.sub('(<span [^>]*>fig 4</span>).*?</span></div>',lambda m:m[1]+
-             ' Lab 2, June–October 2021. Drift measures DMSO distance from baseline in within-plate spreads. Rings flag batches with most plates closer to another lab. Drug responses are compared with the first batch, so the lower series starts at batch 2. Spearman correlation after centering within lab, permutation p = 0.0005. JUMP [7], results/e9 and e10, archive A6</span></div>',t)
+             ' Lab 2, June–October 2021. Drift measures DMSO distance from baseline in within-plate spreads. Rings flag batches with most plates closer to another lab. Drug responses are compared with the first batch, so the green series starts at batch 2. Spearman correlation after centering within lab, permutation p = 0.0005. JUMP [7], results/e9 and e10, archive A6</span></div>',t)
     return t

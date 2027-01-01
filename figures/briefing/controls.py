@@ -96,28 +96,37 @@ def clouds(E):
     return svg(g,desc),len(wells)
 
 def curves(ref,curve):
-    g=[line(567,26,567,386)]
-    for i,(values,name) in enumerate([(ref,'Distance between reference maps'),({k:v["field\'s frame"]['agree'] for k,v in curve['by_reference_labs'].items()},'Agreement on the same drugs')]):
-        a=76+i*568
+    # Each panel's unit is its rotated y title, so the title above says only what is plotted and the unit is written once.
+    # The plots take the subtitle's row, and the right panel moves right to hold its own y title.
+    top,bottom=52,292
+    g=[line(552,26,552,bottom+64)]
+    for i,(values,name,unit) in enumerate([(ref,'Distance between reference maps','Distance (plate spreads)'),
+                                           ({k:v["field\'s frame"]['agree'] for k,v in curve['by_reference_labs'].items()},'Agreement on the same drugs','Cosine similarity')]):
+        a=80+i*580
         end=a+446
-        top,bottom=79,286
         steps=sorted(map(int,values))
         X=lambda k:a+18+(k-1)*410/(steps[-1]-1)
         Y=lambda v:bottom-((v-.74)/.05 if i else v/10)*(bottom-top)
         g.append(label(a+223,32,name,weight=700,fill=INK,px=24))
-        g.append(label(a+223,60,'Cosine similarity' if i else 'Within-plate spreads'))
-        for tick in ([.74,.75,.76,.77,.78,.79] if i else [0,2,4,6,8,10]):
+        ticks=[.74,.75,.76,.77,.78,.79] if i else [0,2,4,6,8,10]
+        for tick in ticks:
             g.append(line(a,Y(tick),end,Y(tick)))
             g.append(label(a-10,Y(tick)+7,f'{tick:.2f}' if i else str(tick),'end'))
+        g.append(f'<path d="M{a} {top}V{bottom}H{end}" fill="none" stroke="#666e72" stroke-width="2"/>')
+        g.append(label(0,0,unit,weight=600,fill=INK).replace('<text ',f'<text transform="translate({a-(66 if i else 46)} {(top+bottom)/2:g}) rotate(-90)" '))
         def path(m,seq):
             return ' '.join(f'{X(k):.1f},{Y(values[str(k)][m]):.1f}' for k in seq)
         g.append(f'<polygon points="{path("p10",steps)} {path("p90",reversed(steps))}" fill="{GREEN}" opacity=".17"/>')
         g.append(f'<polyline points="{path("mean",steps)}" stroke="{GREEN}" stroke-width="3.5" fill="none"/>')
         for k in steps:
-            g.append(label(X(k),313,k))
+            g.append(label(X(k),bottom+27,k))
+            g.append(line(X(k),bottom,X(k),bottom+7,'#666e72',2))
             g.append(f'<circle cx="{X(k):g}" cy="{Y(values[str(k)]["mean"]):.1f}" r="5.5" fill="{DARK}"/>')
-        g.append(label(a+223,345,'Labs in the reference',weight=500))
-    g.extend([line(375,380,415,380,GREEN,3.5),'<circle cx="395" cy="380" r="5.5" fill="#0c7559"/>',label(427,387,'Mean','start'),'<rect x="523" y="371" width="38" height="18" fill="#0f8f6c" opacity=".17"/>',label(573,387,'10th–90th percentile','start')])
+        g.append(label(a+223,bottom+57,'Labs in the reference',weight=600,fill=INK))
+    # One key for both panels, on the figure's left edge under the x title.
+    ky=bottom+88
+    g.extend([line(80,ky,120,ky,GREEN,3.5),f'<circle cx="100" cy="{ky}" r="5.5" fill="#0c7559"/>',label(132,ky+7,'Mean','start'),
+              f'<rect x="222" y="{ky-9}" width="38" height="18" fill="#0f8f6c" opacity=".17"/>',label(272,ky+7,'10th–90th percentile','start')])
     return svg(g,'Distance between two independently drawn reference maps decreases. Drug profile agreement rises over the first few reference labs, then levels off.')
 
 def transform(t:str,k:int)->str:

@@ -34,29 +34,42 @@ def _field():
 
 
 def _plate():
+    # The plate gives up 26 px of height to a row of column numbers, so a well's name can be read off its row and column.
+    # Rows step by three and columns by six from 1, so both ends of each are named at the 22 px floor.
+    pitch, r, rim = 17, 6.2, 19.5
+    left, top, bottom = 130, 79, 373
+    right = left + 23 * pitch + 2 * rim
+    assert top + 15 * pitch + 2 * rim == bottom
+    X = lambda col: left + rim + pitch * (col - 1)
+    Y = lambda row: top + rim + pitch * row
     controls, others = [], []
     for row in range(16):
         for col in range(1, 25):
-            x, y = 132.25 + 18.5 * (col - 1), 74.25 + 18.5 * row
             wells = controls if col in (2, 23) else others
-            wells.append(f'<circle cx="{x:g}" cy="{y:g}" r="6.7"/>')
+            wells.append(f'<circle cx="{X(col):g}" cy="{Y(row):g}" r="{r}"/>')
     assert len(controls) == 32 and len(others) == 352
+    letters = 'ABCDEFGHIJKLMNOP'
+    rows = ''.join(f'<text x="{left - 10}" y="{Y(row) + 7.5:g}" text-anchor="end">{letters[row]}</text>' for row in range(0, 16, 3))
+    cols = ''.join(f'<text x="{X(col):g}" y="{top - 8}" text-anchor="middle">{col}</text>' for col in (1, 6, 12, 18, 24))
+    ax, ay = X(2), Y(0)
     return f'''<svg viewBox="0 0 1168 430" width="1168" height="430" role="img"
       aria-label="Plate 1053597806 has 32 DMSO wells in columns 2 and 23, rows A through P. The field shows well A02, with pink nuclei and green cell bodies. Scale bar 100 micrometres."
       style="display:block" font-family="Archivo, Helvetica, sans-serif" font-size="22" fill="#14171a">
-      <text x="345" y="34" text-anchor="middle" font-size="24" font-weight="600">384-well plate</text>
-      <path d="M112 70 L129 53 H567 Q578 53 578 64 V362 Q578 373 567 373 H123 Q112 373 112 362 Z"
+      <text x="{(left + right) / 2:g}" y="34" text-anchor="middle" font-size="24" font-weight="600">384-well plate</text>
+      <path d="M{left} {top + 17} L{left + 17} {top} H{right - 11} Q{right} {top} {right} {top + 11} V{bottom - 11} Q{right} {bottom} {right - 11} {bottom} H{left + 11} Q{left} {bottom} {left} {bottom - 11} Z"
             stroke="#bac4c3" stroke-width="2" fill="white"/>
+      <g fill="#666e72">{rows}{cols}</g>
       <g fill="#dce2e3">{''.join(others)}</g>
       <g fill="#be1e74" class="f" style="animation-delay:0.4s">{''.join(controls)}</g>
       <g class="f" style="animation-delay:0.8s" fill="#be1e74">
-        <circle cx="150.75" cy="74.25" r="10" fill="none" stroke="#be1e74" stroke-width="2.5"/>
-        <text x="150.75" y="34" text-anchor="middle" font-weight="700">A02</text>
-        <path d="M143.75 41 h14 l-7 11 Z"/>
+        <circle cx="{ax:g}" cy="{ay:g}" r="10" fill="none" stroke="#be1e74" stroke-width="2.5"/>
+        <text x="{ax:g}" y="34" text-anchor="middle" font-weight="700">A02</text>
+        <path d="M{ax:g} 42 V{top - 12}" stroke="#be1e74" stroke-width="2" fill="none"/>
+        <path d="M{ax - 7:g} {top - 12} h14 l-7 11 Z"/>
       </g>
       <g fill="#454c50">
-        <circle cx="154" cy="401" r="8.5" fill="#be1e74"/><text x="173" y="409">{len(controls)} DMSO wells</text>
-        <circle cx="367" cy="401" r="8.5" fill="#dce2e3"/><text x="386" y="409">{len(others)} other wells</text>
+        <circle cx="{left + 8.5}" cy="401" r="8.5" fill="#be1e74"/><text x="{left + 27.5}" y="409">{len(controls)} DMSO wells</text>
+        <circle cx="{left + 221.5}" cy="401" r="8.5" fill="#dce2e3"/><text x="{left + 240.5}" y="409">{len(others)} other wells</text>
       </g>
       <path class="f" style="animation-delay:1.1s" d="M650 193 L680 213 L650 233 Z" fill="#454c50"/>
       {_field()}
