@@ -35,12 +35,12 @@ The **five-minute talk** has fourteen views, including all reveals. The suggeste
 | 03 | Do my cells look “normal”? | 10 s | 0:40 |
 | 04 | Show how labs look for comparisons and what it can cost to guess or wait | 20 s | 1:00 |
 | 05 | The problem: control cells vary inside a lab and between labs. Batch 11 sits far from Batch 7 at the same cell count | 25 s | 1:25 |
-| 06 | The solution: align every batch on its vehicle control (DMSO). A classifier can no longer name the lab | 30 s | 1:55 |
+| 06 | The solution: align every batch on its vehicle control (DMSO). A linear classifier then names the lab 11.8% of the time, close to the 9.1% expected by chance | 30 s | 1:55 |
 | 07 | Case study: [AMG 900](explainers/amg900/index.html) enlarges nuclei in all 11 labs, with the mechanism in three steps | 30 s | 2:25 |
-| 08 | What a lab gets for sharing control wells: drug profiles closer to other labs, and a model that names compounds better in a lab it never saw | 30 s | 2:55 |
+| 08 | What aligning on control wells gives: drug profiles closer to other labs, and a model that names compounds better in a lab it never saw | 30 s | 2:55 |
 | 09 | A control record that travels with a published result, so a reader can check it | 20 s | 3:15 |
 | 10 | The open [benchmark](benchmark/README.md): control wells that vary on purpose, and the methods compared on today's practice set | 20 s | 3:35 |
-| 11 | The sharing layer: control summaries, and what leaves the lab at each level | 20 s | 3:55 |
+| 11 | The proposed sharing layer: control summaries, and what would leave the lab at each level | 20 s | 3:55 |
 | 12 | Compare the proposed review with existing checks | 20 s | 4:15 |
 | 13 | Explain the 18-month pilot and the follow-on request for five years of FRO funding to expand the [benchmark](benchmark/README.md) | 30 s | 4:45 |
 | 14 | Invite a sponsor and partner lab to test the next delivery | 15 s | 5:00 |
@@ -59,6 +59,9 @@ The [PDF](datum-line-deck.pdf) has **25 pages**. Pages 1–14 follow the talk. P
 | [A5](https://kat-titter.github.io/datum-line/#A5) | Control drift and drug responses over time |
 | [A6](https://kat-titter.github.io/datum-line/#A6) | How reference size affects agreement |
 | [A7](https://kat-titter.github.io/datum-line/#A7) | Threshold calibration at equal plate counts |
+| [A8](https://kat-titter.github.io/datum-line/#A8) | Two batches with the same cell count and different cells |
+| [A9](https://kat-titter.github.io/datum-line/#A9) | The control check on Batch 11, beside cell count |
+| [A10](https://kat-titter.github.io/datum-line/#A10) | One field of DMSO wells from each of the 11 labs |
 
 The separate [archive](https://kat-titter.github.io/datum-line/archive.html) retains earlier views and 25 supporting boards, including the [market scenario on archive board A22](https://kat-titter.github.io/datum-line/archive.html#A22). Its board numbers are independent of the appendix above.
 

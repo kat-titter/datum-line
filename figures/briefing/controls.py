@@ -9,8 +9,12 @@ INK, SOFT, PINK, GREEN, DARK, GRID='#14171a','#454c50','#be1e74','#0f8f6c','#0c7
 E12=json.loads((R/'e12-field-normalization.json').read_text())
 assert (E12['k'],E12['shrink'])==(200,0.2)
 caption="601 of 38,063 held-out DMSO wells. Method: covariance alignment on controls (CORAL-style)"
-method=(f"Per batch, x′ = C_field^½ C_batch^−½ (x − m_batch), fitted on DMSO wells only, with C_batch shrunk {E12['shrink']} toward C_field, in {E12['k']} principal components "
-        'of features z-scored on the other labs’ DMSO wells. Whole plates were held out for the linear classifier. Both panels share two components; their variance shares are not stored. Squared features raise aligned accuracy to 44.3%.')
+NAMED=json.loads((R/'e20-alignment-by-labs.json').read_text())['named']['balanced_accuracy']
+CENTRED=NAMED["plate's DMSO mean removed"]['balanced_accuracy']
+assert NAMED["field's frame"]['balanced_accuracy']<CENTRED<NAMED['as measured']['balanced_accuracy']
+# Centre on the plate, covariance from the batch, reference from every lab (e20 and e22 call e12.frame with no lab left out).
+method=(f"Per well, x′ = C_all^½ C_batch^−½ (x − m_plate): m_plate is the mean of the plate’s DMSO wells, C_batch the covariance of the batch’s, shrunk {E12['shrink']} toward C_all, that of all 11 labs’, in {E12['k']} principal components "
+        f'of features z-scored on all labs’ DMSO wells. Half the DMSO wells set the alignment; the other half are shown and classified. Removing the plate mean alone brings lab identification to {CENTRED:.1%}. Whole plates were held out for the linear classifier. Both panels share two components; their variance shares are not stored. Squared features raise aligned accuracy to 44.3%.')
 def label(x,y,t,anchor='middle',weight=400,fill=SOFT,px=22):
     return f'<text x="{x:g}" y="{y:g}" text-anchor="{anchor}" font-size="{px}" fill="{fill}" font-weight="{weight}">{escape(str(t))}</text>'
 def line(x,y,X,Y,c=GRID,w=1.5,dash=''):
@@ -34,7 +38,7 @@ def clouds(E):
     n=h['n_labs']
     assert len({v['lab'] for v in wells})==n
     g=[gloss(24,'Vehicle control','the liquid that carries the compound, with no bioactive molecule in it. DMSO here'),
-       gloss(56,'Alignment','match each batch’s DMSO wells to the other labs’, then move its drug wells the same way'),
+       gloss(56,'Alignment','match each batch’s DMSO wells to a shared reference, then move its drug wells the same way'),
        line(0,76,1132,76)]
     top,bottom,wide,s=112,302,253,1.32
     mid=(top+bottom)/2
@@ -141,7 +145,7 @@ def transform(t:str,k:int)->str:
         t=t[:m]+' '+caption+t[end:]
     rewrite(0,'Solution: align every batch on its vehicle control',f'Lab identification fell from {old:.1%} to {new:.1%} (chance {e["named"]["chance"]:.1%})',chart,
             f'Same {n} wells on two principal components. Lab 2 oversampled for display (e22). Logistic regression on 38,063 held-out wells from 11 labs, five folds by plate. Both methods share a PCA basis. '
-            'Method (e12): covariance alignment on controls, CORAL-style. Features are z-scored on the other labs’ DMSO wells and projected on their first 200 principal components; each batch’s DMSO mean and covariance, shrunk 0.2 toward the other labs’, are moved onto theirs, and the same move is applied to its drug wells. Squared features raise aligned accuracy to 44.3% (e20). JUMP [7].')
+            'Method (e12): covariance alignment on controls, CORAL-style. Features are z-scored on all labs’ DMSO wells and projected on their first 200 principal components; each well is centred on its plate’s DMSO mean, then the batch’s DMSO covariance, shrunk 0.2 toward that of all labs, is moved onto it, and the same move is applied to its drug wells. Squared features raise aligned accuracy to 44.3% (e20). JUMP [7].')
     rewrite(2,f'From one lab to five, maps differ {fall:.0%} less','Drug response agreement then levels off',curves(ref,e['curve']),
             'Left, distance between disjoint lab sets falls from 6.22 to 2.80 over 400 draws per size (e13). Right, similarity to other labs’ drug responses rises from 0.756 to 0.782, up in 118 of 125 batches (e20). Shading spans draws of labs. One draw at ten. JUMP [7].')
     return t

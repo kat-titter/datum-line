@@ -56,7 +56,7 @@ details=(f"Left: each lab&#8217;s mean agreement with the other labs&#8217; aver
          f"AMG 900 in {amg_up}/{len(pairs)}. Against each lab&#8217;s own controls alone, {overall['better']}/{overall['n']} batches and {local_wins}/{len(labs)} lab means rose. "
          f"Nominal lab sign test, <i>p</i> ≈ {p_lab:.3f}; labs share reference data. "
          f"Right: logistic regression trained on ten labs, tested on the eleventh, {e21['n_plates']:,} plates; {lr['labs_at_0.99_or_more_in_every_arm']} labs score 0.99 or more either way. "
-         f"With training labels shuffled the AUC is {shuffled:.3f}. The alignment was learned on DMSO wells only; here it ran on pooled public profiles.")
+         f"With training labels shuffled the AUC is {shuffled:.3f}. The alignment was learned on DMSO wells only, against the DMSO wells of the other ten labs. It ran on pooled public profiles; no lab sent summaries.")
 
 ink='#14171a'
 gray='#454c50'
@@ -118,6 +118,6 @@ def replace_chart(t):
     head=original[:original.index('>',original.index('<h2'))+1]
     card=original[original.index('<div class="s s1">'):original.index('<svg ')]
     assert wins==len(labs)==len(auc)
-    headline=(f'Sharing only control wells made drug profiles clearer<br>'
+    headline=(f'Aligning on control wells made drug profiles clearer<br>'
               f'<span style="color:#3fe0a0;">{overall["gain"]}/{overall["n"]} batches moved closer to other labs ({overall["gain"]/overall["n"]:.0%})</span></h2>')
     return t[:a]+head+headline+card+make_graph()+'</div></div>'+t[b:]

@@ -19,7 +19,7 @@ Batch 11 minus Batch 7 was **+0.566 nuclei per field (+0.344% relative to Batch 
 
 ## Matched control images
 
-Slides 5 and 6 and [Appendix A1](https://kat-titter.github.io/datum-line/#A1) show full fields from the [JUMP Cell Painting dataset](https://github.com/jump-cellpainting/datasets), hosted by the [Cell Painting Gallery](https://registry.opendata.aws/cellpainting-gallery/) under CC0. We matched the unique all-DMSO plate in each batch, well C04 and site 1. The [JUMP metadata](https://github.com/jump-cellpainting/datasets/tree/016e865fa0691244e0860943e41c7d6a88ed2580/metadata) assign both wells to vehicle control `JCP2022_033924`.
+Appendix [A1](https://kat-titter.github.io/datum-line/#A1), [A8](https://kat-titter.github.io/datum-line/#A8) and [A9](https://kat-titter.github.io/datum-line/#A9) show full fields from the [JUMP Cell Painting dataset](https://github.com/jump-cellpainting/datasets), hosted by the [Cell Painting Gallery](https://registry.opendata.aws/cellpainting-gallery/) under CC0. We matched the unique all-DMSO plate in each batch, well C04 and site 1. The [JUMP metadata](https://github.com/jump-cellpainting/datasets/tree/016e865fa0691244e0860943e41c7d6a88ed2580/metadata) assign both wells to vehicle control `JCP2022_033924`.
 
 | Batch | Date | Plate manifest | Raw nuclei | Raw cell body | Display |
 | --- | --- | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ To regenerate the figures from the repository root, install Node.js 18 or later,
 
 ## Raw intensity
 
-**How much brighter was Batch 11?** We measured every pixel in each 16-bit source field, including background, before applying the display transform. The two C04 images on slides 5 and 6 show one field per batch. At a second DMSO position, A02, we checked site 1 on every plate in both batches. Each plate contributes one field to that comparison.
+**How much brighter was Batch 11?** We measured every pixel in each 16-bit source field, including background, before applying the display transform. The two C04 images on A8 and A9 show one field per batch. At a second DMSO position, A02, we checked site 1 on every plate in both batches. Each plate contributes one field to that comparison.
 
 | Well and channel | Batch 7 mean | Batch 11 mean | Ratio of means |
 | --- | ---: | ---: | ---: |
@@ -57,7 +57,7 @@ Did labs with similar counts cluster on the control map? We compared the 55 pair
 
 ## Agreement across labs
 
-[Slide 11](https://kat-titter.github.io/datum-line/#11) compares drug responses before and after a transformation fitted to DMSO controls. The baseline subtracts each plate’s DMSO mean. We compared a lab’s drug profile with the average of other labs’ profiles for that drug by cosine similarity. We paired scores by lab, batch and compound, then averaged over the available drugs in each batch. The seven selected drugs had shown prior agreement. Lab 9 had six. Four batches failed positive controls and were excluded.
+[Slide 08](https://kat-titter.github.io/datum-line/#08) compares drug responses before and after a transformation fitted to DMSO controls. The baseline subtracts each plate’s DMSO mean. We compared a lab’s drug profile with the average of other labs’ profiles for that drug by cosine similarity. We paired scores by lab, batch and compound, then averaged over the available drugs in each batch. The seven selected drugs had shown prior agreement. Lab 9 had six. Four batches failed positive controls and were excluded.
 
 | Comparison | Mean before | Mean after | Batches improved | Labs with higher means |
 | --- | ---: | ---: | ---: | ---: |

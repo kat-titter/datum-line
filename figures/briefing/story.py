@@ -18,7 +18,6 @@ load = lambda path: json.loads((R / path).read_text())
 E10 = load('results/e10-certificate-predicts-answer.json')['inside_labs']['drift_vs_agreement_with_own_baseline']
 E12 = load('results/e12-field-normalization.json')
 E19 = load('results/e19-rank-order.json')
-E18 = load('results/e18-median-cell.json')
 E22 = load('results/e22-variance-by-factor.json')
 PLAY = load('benchmark/scores.json')
 PIN = (R / 'metadata/COMMIT').read_text().split()[0]
@@ -35,15 +34,16 @@ def page(step, head, sub, body, alt):
 RHO, N_BATCH = E10['spearman'], E10['n_batches']
 assert RHO < E10['null_5pct'] < 0 and E10['n_labs'] == 11      # more drift, less agreement, beyond the shuffled batches
 FOLD = E19['fold_change_by_lab']['source_2']['AMG900']
-PLATE, BATCH = E18['labs']['source_2']['plates'][0], E18['labs']['source_2']['batches'][0]
+PLATES = E19['plates_by_lab']['source_2']
+assert 'per lab the median over plates' in E19['settings']['effect']      # the result belongs to every plate it was taken over, not to one
 K = E12['k']
 NUMBERS = K + K * (K + 1) // 2      # a mean and a symmetric covariance in k components
 
 
 def record():
     rows = [('Result', f'AMG 900, nuclear area {FOLD:.2f}× DMSO', PINK),
-            ('Plate', f'Lab 2, plate {PLATE}, {BATCH.split("_", 1)[1].replace("_", " ")}', PINK),
-            ('Control wells', 'Mean, covariance of DMSO wells', PINK),
+            ('Plates', f'Lab 2, median of {PLATES} plates', PINK),
+            ('Control wells', 'Mean, covariance of each batch', PINK),
             ('Reference', 'DMSO wells of 10 other labs', GREEN),
             ('Checksums', f'SHA-256, metadata commit {PIN[:7]}', GRAY)]
     g = [d.text(40, 48, 'Proposed record, one published result', 22, INK, 700)]
@@ -62,7 +62,7 @@ def record():
           d.text(846, 288, f'{N_BATCH} batches, {E10["n_labs"]} labs', 22, GRAY)]
     return page(1, 'A control record lets a reader check a published result',
                 minus(f'More control drift, less drug agreement ({RHO:.2f})'), g,
-                f'Left: a proposed record that travels with one published result, five linked entries: result, plate, control wells, reference, checksums. '
+                f'Left: a proposed record that travels with one published result, five linked entries: result, plates, control wells, reference, checksums. '
                 f'Right: across {N_BATCH} batches in {E10["n_labs"]} labs, control drift and drug-response agreement had a Spearman correlation of {RHO:.2f}.')
 
 
@@ -71,7 +71,7 @@ def record_caption():
 
 
 def record_detail():
-    return (f'The record is a proposal; no result here measures traceability. The correlation is between how far a batch&#8217;s DMSO wells sit from the lab&#8217;s own baseline '
+    return (f'The record is a proposal; no result here measures traceability. The result shown is the median over Lab 2&#8217;s {PLATES} plates, each a ratio to its own DMSO wells; it was not aligned to the reference the record would name. The correlation is between how far a batch&#8217;s DMSO wells sit from the lab&#8217;s own baseline '
             f'and how closely its drug responses match that baseline: Spearman {minus(f"{RHO:.3f}")}, shuffled batches {minus(str(E10["null_mean"]))} '
             f'(5th percentile {minus(str(E10["null_5pct"]))}), one-sided p = {E10["p_one_sided"]}. '
             f'Against the other labs&#8217; responses the correlation is {minus(str(load("results/e10-certificate-predicts-answer.json")["inside_labs"]["drift_vs_agreement_with_field"]["spearman"]))}. '
@@ -135,7 +135,7 @@ def playground_caption():
 def playground_detail():
     return (f'Left: nested variance of {N_DMSO:,} DMSO wells in 200 components, {E22["profiles"]["n_batches"]} batches and {E22["profiles"]["n_plates"]:,} plates; '
             'each level is the variance its groups add inside the level above. Public JUMP data cannot separate dose or field of view from lab, so a benchmark has to vary them on purpose. '
-            f'Right: a drug query is one plate&#8217;s response to one of seven drugs, matched to the nearest drug on the paired plate from the same lab; chance is one in seven. '
+            f'Right: a drug query is one plate&#8217;s response to one of seven drugs, matched to the nearest of seven reference profiles, each the mean over the 20 plates of the other ten labs; chance is one in seven. Each method was fitted on 16 DMSO wells per plate. '
             'It is a practice set: no verified failure labels and no blind leaderboard yet. '
             'Open benchmarks for biological AI are what the Astera Residency asks for; the residency runs 12 to 18 months.')
 
@@ -146,18 +146,16 @@ assert NUMBERS == 20300
 
 def summaries():
     cols = (40, 318, 740)
-    g = [d.text(cols[0], 46, 'Level', 22, INK, 700), d.text(cols[1], 46, 'Leaves the lab', 22, PINK, 700), d.text(cols[2], 46, 'Comes back', 22, GREEN, 700),
+    g = [d.text(cols[0], 46, 'Proposed level', 22, INK, 700), d.text(cols[1], 46, 'Leaves the lab', 22, PINK, 700), d.text(cols[2], 46, 'Comes back', 22, GREEN, 700),
          line(40, 62, 1128, 62)]
     rows = [('Run locally', ('Nothing',), ('Reference summary',)),
-            ('Control summaries', ('Mean and covariance of DMSO wells',), ('Aligned drug profiles',)),
+            ('Control summaries', ('Mean and covariance of DMSO wells',), ('Reference to align drug wells',)),
             ('Control images', ('Images of DMSO wells',), ('A benchmark entry',))]
     for i, (name, out, back) in enumerate(rows):
         y = 106 + 86 * i
         if i == 1:
-            g.append(f'<rect x="24" y="{y - 36}" width="1120" height="82" rx="10" fill="#eef1f2"/>')
+            g.append(f'<rect x="24" y="{y - 38}" width="1120" height="60" rx="10" fill="#eef1f2"/>')
         g.append(d.text(cols[0], y, name, 22, INK, 700 if i == 1 else 400))
-        if i == 1:
-            g.append(d.text(cols[0], y + 28, 'Tested in this talk', 22, GRAY))
         g += [d.text(cols[1], y + 28 * j, s, 22, GRAY) for j, s in enumerate(out)] + [d.text(cols[2], y + 28 * j, s, 22, GRAY) for j, s in enumerate(back)]
         if i < 2:
             g.append(line(40, y + 52 if i else y + 44, 1128, y + 52 if i else y + 44, RULE if i == 0 else 'none'))
@@ -166,17 +164,17 @@ def summaries():
           f'<text x="118" y="396" font-size="22" fill="{GRAY}">' + ''.join('<tspan' + (' dx="34"' if i else '') + f'>{t}</tspan>' for i, t in enumerate(tools)) + '</text>']
     return page(3, 'Sharing layer: control summaries',
                 f'About {NUMBERS:,} numbers per batch. No images, no drug wells', g,
-                f'Three levels of sharing. Run locally: nothing leaves, a reference summary comes back. Control summaries, the level tested in this talk: the mean and covariance of DMSO wells leave, '
-                f'about {NUMBERS:,} numbers per batch, and aligned drug profiles come back. Control images: images of DMSO wells leave, a benchmark entry comes back. '
+                f'Three proposed levels of sharing. Run locally: nothing leaves, a reference summary comes back. Control summaries: the mean and covariance of DMSO wells leave, '
+                f'about {NUMBERS:,} numbers per batch, and a reference comes back, which the lab uses to align its own drug wells. Control images: images of DMSO wells leave, a benchmark entry comes back. '
                 'Tools: ' + ', '.join(tools) + '.')
 
 
 def summaries_caption():
-    return 'Run on pooled public profiles. No model is trained across labs'
+    return 'Proposed. The alignment was tested on pooled public profiles, not on shared summaries'
 
 
 def summaries_detail():
-    return (f'The alignment as run needs, from each batch, the mean and covariance of its DMSO wells in {K} components: {K} + {K}&#215;{K + 1}/2 = {NUMBERS:,} numbers, a count derived from the method and not a measured file size. '
+    return (f'A batch&#8217;s summary would be the mean and covariance of its DMSO wells in {K} components: {K} + {K}&#215;{K + 1}/2 = {NUMBERS:,} numbers, a count derived from the method and not a measured file size. The covariance sets the alignment; the mean is needed to pool batches into a reference. Plate means and drug wells stay in the lab, which aligns its own drug wells. '
             'It is covariance alignment on summary statistics. It is not federated learning: no model is trained across labs and nothing is aggregated securely. '
             'It is not a privacy mechanism either: DMSO wells alone identify the lab. '
             'This analysis pooled public JUMP profiles in one place; building the reference from summaries alone has not been run. '
