@@ -52,6 +52,8 @@ SCRIPT=r"""
 // Each view has its own scroll position. The appendix is mounted only on request.
 const legacy=Object.fromEntries(ROUTE.map(([i,s,id])=>[String(i+1).padStart(2,'0')+String.fromCharCode(97+s),id]));
 const appendix=id=>id.startsWith('A');
+// A link drawn inside an SVG reports its tag name in lower case.
+const pressable=el=>/^(a|button)$/i.test(el.tagName);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const lastTalk=ROUTE.filter(([,,id])=>!appendix(id)).at(-1)[2];
 let extra=null,returnTo=lastTalk,tgt=null,last=0;
@@ -102,7 +104,7 @@ function mount(open){
     const n=secs.length;
     if(id!==(open?ROUTE.at(-1)[2]:lastTalk))st.classList.add('click');
     st.addEventListener('click',e=>{
-      if(e.defaultPrevented||e.composedPath().some(el=>['A','BUTTON'].includes(el.tagName)))return;
+      if(e.defaultPrevented||e.composedPath().some(pressable))return;
       go(n+1);
     });
     box.appendChild(st);sec.appendChild(box);deck.appendChild(sec);
@@ -134,7 +136,7 @@ function visit(id){
 jump();
 addEventListener('hashchange',jump);
 addEventListener('click',e=>{
-  const a=e.composedPath().find(el=>el.tagName==='A');
+  const a=e.composedPath().find(el=>/^a$/i.test(el.tagName));
   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   const href=a.getAttribute('href');
   if(href&&href.startsWith('#')){
@@ -146,7 +148,7 @@ for(const key of ['wheel','touchstart','pointerdown'])addEventListener(key,()=>{
 addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key;
-  if((k==='Enter'||k===' ')&&e.composedPath().some(n=>n.tagName==='A'||n.tagName==='BUTTON'))return;
+  if((k==='Enter'||k===' ')&&e.composedPath().some(pressable))return;
   const base=Date.now()-last<700&&tgt!==null?tgt:cur();
   if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(base+1);}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();go(base-1);}

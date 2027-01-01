@@ -77,7 +77,7 @@ def record_detail():
     return (f'The record is a proposal; no result here measures traceability. The result shown is the median over Lab 2&#8217;s {PLATES} plates, each a ratio to its own DMSO wells; it was not aligned to the reference the record would name. The correlation is between how far a batch&#8217;s DMSO wells sit from the lab&#8217;s own baseline '
             f'and how closely its drug responses match that baseline, after subtracting each lab&#8217;s mean: Spearman {minus(f"{RHO:.3f}")}; without that step, {minus(str(POOLED["spearman"]))}. Batches shuffled within their lab give {minus(str(E10["null_mean"]))} '
             f'(5th percentile {minus(str(E10["null_5pct"]))}), one-sided p &#8804; {E10["p_one_sided"]}, the floor of 2,000 permutations. '
-            f'Against the other labs&#8217; responses the correlation is {minus(str(load("results/e10-certificate-predicts-answer.json")["inside_labs"]["drift_vs_agreement_with_field"]["spearman"]))}. '
+            f'Against the other labs&#8217; responses, over all {load("results/e10-certificate-predicts-answer.json")["inside_labs"]["drift_vs_agreement_with_field"]["n_batches"]} batches, the correlation is {minus(str(load("results/e10-certificate-predicts-answer.json")["inside_labs"]["drift_vs_agreement_with_field"]["spearman"]))}. '
             f'The repository already pins the JUMP metadata commit ({PIN[:7]}) and lists SHA-256 checksums for the benchmark files.')
 
 
@@ -135,7 +135,7 @@ def playground_caption():
 
 def playground_detail():
     return (f'Left: nested variance of {N_DMSO:,} DMSO wells in 200 components, {E22["profiles"]["n_batches"]} batches and {E22["profiles"]["n_plates"]:,} plates; '
-            'each level is the variance its groups add inside the level above. Public JUMP data cannot separate dose or field of view from lab, so a benchmark has to vary them on purpose. '
+            'each level is the variance its groups add inside the level above. The public profiles average every field of a well, and each lab ran its compound library at one dose, so these data cannot show what either adds; the next dataset would vary both on purpose. '
             f'Right: a drug query is one plate&#8217;s response to one of seven drugs, matched to the nearest of seven reference profiles, each the mean over the 20 plates of the other ten labs; chance is one in seven. Each method was fitted on 16 DMSO wells per plate. '
             'It is a practice set: no verified failure labels and no blind leaderboard yet.')
 

@@ -10,7 +10,7 @@ INK, SOFT, PINK, GREEN, DARK, GRID='#14171a','#454c50','#be1e74','#0f8f6c','#0c7
 # The method as run (analysis/e12_field_normalization.py: K, SHRINK, batch_move), named in the figure legend and spelled out in the D note.
 E12=json.loads((R/'e12-field-normalization.json').read_text())
 assert (E12['k'],E12['shrink'])==(200,0.2)
-caption=("<b>CORAL-type covariance alignment of DMSO profiles.</b> Left, PCA (n = 601 of 38,063 wells excluded from fitting). "
+caption=("<b>CORAL-type covariance alignment of DMSO profiles.</b> Left, PCA (n = 601 of 38,063 wells not used to fit batch transforms). "
          "Right, logistic regression, fivefold cross-validation by plate")
 NAMED=json.loads((R/'e20-alignment-by-labs.json').read_text())['named']['balanced_accuracy']
 CENTRED=NAMED["plate's DMSO mean removed"]['balanced_accuracy']
