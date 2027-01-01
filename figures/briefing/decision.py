@@ -236,17 +236,23 @@ def contrast(t):
     return t[:b]+large_pair()+'<div class="s s4" style="position:absolute;inset:0;z-index:5">'+headline+card(s,contrast_alt(),False)+'</div>'+t[b:]
 
 def threshold(t):
-    s=[text(32,51,'Source of the threshold',23,INK,600),text(420,51,'Error from a 5% flag rate (percentage points)',23,INK,600),
-       text(420,84,'Lower is better')]
+    # Row names right-align against the zero line, which is drawn as the y axis. The x title sits under its axis with the
+    # unit and the good direction on one line, so the rows start 40 px higher and keep their pitch.
+    x0,x1,top,base=340,1068,62,337
+    unit=(x1-x0)/4
+    s=[text(x0-16,46,'Source of the threshold',23,INK,600,'end')]
     for j in range(5):
-        x=420+j*162
-        s+=[f'<path d="M{x} 102V370" stroke="#cdd5d6" stroke-width="1.5"/>',text(x,403,j,anc='middle')]
+        x=x0+j*unit
+        if j:s.append(f'<path d="M{x:g} {top}V{base}" stroke="#cdd5d6" stroke-width="1.5"/>')
+        s+=[f'<path d="M{x:g} {base}v7" stroke="#666e72" stroke-width="2"/>',text(x,base+33,j,anc='middle')]
+    pitch=(base-top)/5
     for j,(code,label) in enumerate([('own_first','Local first run'),('other_matched_first','Other labs, same plate count'),('other_first','Other labs, all first runs'),('own_prior','All earlier local runs'),('local_F','Local statistical model')]):
         val=float(cal[code]['median_pp'])
-        y=128+j*54
+        y=top+pitch*(j+.5)
         fill=GREEN if j in (1,2) else GRAY
-        s+=[text(32,y+8,label,23,INK),f'<rect x="420" y="{y-14}" width="{162*val}" height="28" fill="{fill}"/>',text(435+162*val,y+8,f'{val:.2f}',23,fill,600)]
-    s+=[horizontal(420,370,1068)]
+        s+=[text(x0-16,y+8,label,23,INK,anc='end'),f'<rect x="{x0}" y="{y-14:g}" width="{unit*val:g}" height="28" fill="{fill}"/>',text(x0+15+unit*val,y+8,f'{val:.2f}',23,fill,600)]
+    s+=[f'<path d="M{x0} {top}V{base}H{x1}" fill="none" stroke="#666e72" stroke-width="2"/>',
+        text((x0+x1)/2,base+66,'Error from a 5% flag rate (percentage points, lower is better)',22,INK,600,'middle')]
     result=title('A larger reference helped set the alert threshold','At equal plate counts, the advantage disappeared')
     result+=card(s,'External thresholds had 3.33 points of error at matched plate counts and 1.25 with the entire pool. Earlier local runs gave 1.24.')
     i=t.index('<h2 class="s s2"')
