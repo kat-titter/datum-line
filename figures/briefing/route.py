@@ -3,10 +3,11 @@ import json
 import re
 
 # (Source template, reveal) pairs. A reveal counts as a full view in the timing budget.
-# The talk reads as one chain: same count, different features, the control check, the batch on the map,
-# each lab's own baseline, then the labs aligned on their controls.
-CORE=[(0,0),(1,0),(1,1),(1,2),(1,4),(4,2),(4,0),(3,0),(5,0),(2,1),(5,1),(7,0),(8,0),(9,0)]
-EXTRA=[(10,0),(1,3),(6,0),(2,0),(3,1),(4,1),(5,2),(5,3)]
+# The solution carries the talk: the problem in one view (the map), alignment on the vehicle control, the AMG 900 case and
+# what alignment does for drug wells, then the record, the playground and the sharing layer (template 6, views 1 to 3).
+# The count and feature families, the control check and the eleven fields moved to the appendix after A7, so A1 to A7 keep their codes.
+CORE=[(0,0),(1,0),(1,1),(1,2),(4,0),(5,0),(2,1),(5,1),(6,1),(6,2),(6,3),(7,0),(8,0),(9,0)]
+EXTRA=[(10,0),(1,3),(6,0),(2,0),(3,1),(4,1),(5,2),(5,3),(1,4),(4,2),(3,0)]
 names={v:f'{n:02}' for n,v in enumerate(CORE,1)}
 names.update({v:f'A{n}' for n,v in enumerate(EXTRA)})
 assert len(names)==len(CORE)+len(EXTRA)

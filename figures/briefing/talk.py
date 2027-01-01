@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 from parts import set_meta
-from . import anomaly, founder, micro, map as maps, controls, business, other, alignment, decision, workflow, route
+from . import anomaly, founder, micro, map as maps, controls, business, other, alignment, decision, workflow, route, story, hero
 root=Path(__file__).resolve().parents[2]
 repo='https://github.com/kat-titter/datum-line/'
 web='https://kat-titter.github.io/datum-line/'
@@ -41,20 +41,23 @@ views={
  ('Batch comparison',decision.count_note,decision.count_detail,[pair_link,res('Plate counts','cell-count-1053600681.csv'),now('Features','e23-feature-shifts.csv'),('Statistics',analysis+'#plate-counts')])],
 2:[
  ('Control wells','Lab 2, plate 1053597806. DMSO is the solvent used to deliver a drug.','Illustrative plate from Batch 5. Each pink well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
- ('Positive control','Representative cells above each lab’s median response across plates','The crops show representative cells. Each bar summarizes nuclear area across plates at one lab.',[R18,res('Plate summary','e19-rank-order.json'),prod])],
+ ('Case study',hero.caption(),hero.detail(),[R18,res('Plate summary','e19-rank-order.json'),('Mechanism',web+'explainers/amg900/')])],
 3:[
  ('DMSO controls','U2OS cells in DMSO. Each field spans 627 µm.','Lab 2’s two fields share one intensity scale. Other labs use individual settings. Compare brightness only within the Lab 2 pair.',[pair_link,('Other fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
  ('Lab identification','93,228 wells across five held-out plate groups','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
 4:[
- ('Reference map','One dot is one DMSO well. A numbered ring is a lab’s average.',maps.detail(),[R2,now('Distances','e23-same-count-different-cells.json'),white]),
+ ('The problem',maps.caption(),maps.detail(),[R2,now('Distances','e23-same-count-different-cells.json'),white]),
  ('Batch drift','Both traces use lab 2’s first batch as the baseline','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
- ('Control check','Four test wells per plate. Median and 10th–90th percentiles over 100 splits','In the fields shown, Batch 11 had 8.9× the mean raw DNA intensity and 9.1× the cell body signal of Batch 7. The model flags unusual profiles.',[pair_link,('Batches',results('by_batch')),('Intensity',analysis+'#raw-intensity'),('Methods',analysis)])],
+ ('Control check','Four test wells per plate. Median, 10th–90th percentiles, 100 splits','In the fields shown, Batch 11 had 8.9× the mean raw DNA intensity and 9.1× the cell body signal of Batch 7. The model flags unusual profiles.',[pair_link,('Batches',results('by_batch')),('Intensity',analysis+'#raw-intensity'),('Methods',analysis)])],
 5:[
- ('Aligned controls','38,063 held-out wells, 601 shown','We held out entire plates when testing the linear classifier. Adding squared features raised balanced accuracy to 44.3%.',[res('Map data','e22-points.csv'),R20,white]),
- ('DMSO alignment',alignment.caption,alignment.details,[res('JUMP data','e12-points.csv'),('Statistics',analysis+'#agreement-across-labs'),white]),
+ ('The solution',controls.caption,controls.method,[res('Map data','e22-points.csv'),R20,white]),
+ ('What a lab gets',alignment.caption,alignment.details,[res('Batch data','e12-points.csv'),res('Model data','e21-auc-lift.json'),white]),
  ('Reference size','Each added lab also contributes more wells','Left, 400 draws per size. Right, three per size and one at ten labs. Shading shows variation across draws.',[R13,R20,res('Batch data','e20-points.csv')]),
  ('Threshold calibration','6,584 DMSO wells, 11 labs and 100 splits','Each method scored the same wells in the same two-dimensional projection. The local statistical model uses an F distribution.',[('Calibration data',results('calibration')),('Methods',analysis),white])],
-6:[('Proposed review','Cosine similarity to the first batch. Higher values indicate closer agreement.','Inspect the five plates and check the reference drugs. With one review per lab, profile drift and cell count each found the weakest batch in 5 of 11 labs.',[('Batch data',results('by_batch')),('Review test',results('triage')),prod])],
+6:[('Proposed review','Cosine similarity to the first batch. Higher values indicate closer agreement.','Inspect the five plates and check the reference drugs. With one review per lab, profile drift and cell count each found the weakest batch in 5 of 11 labs.',[('Batch data',results('by_batch')),('Review test',results('triage')),prod]),
+ ('Control record',story.record_caption(),story.record_detail(),[res('Batch data','e10-certificate-predicts-answer.json'),('Checksums',repo+'blob/main/benchmark/SHA256SUMS'),white]),
+ ('Benchmark playground',story.playground_caption(),story.playground_detail(),[('Playground',web+'benchmark/'),res('Variance data','e22-variance-by-factor.json'),('Funders',docs('funders'))]),
+ ('Sharing layer',story.summaries_caption(),story.summaries_detail(),[('Method',repo+'blob/main/analysis/e12_field_normalization.py'),res('Result','e12-field-normalization.json'),white])],
 7:[('Existing tools','','The lab supplies identity and contamination results. Datum Line would combine them with plate checks and a comparison across labs.',[('Landscape',docs('landscape'))])],
 8:[('Funding','','Pre-revenue. The 18-month budget includes $884,000 in planned costs and the same amount in contingency, rounded to $1.8M.',[('Budget',arc(21)),('Roadmap',docs('roadmap')),('Funding options',docs('funders'))])],
 10:[('Appendix','','',[])]}
@@ -71,6 +74,7 @@ def nav(t,k):
 .dlmeta .refrow{position:absolute;left:56px;right:56px;bottom:29px;display:flex;align-items:center;justify-content:space-between;gap:26px;min-height:33px}
 .dlmeta .sources{flex:none;display:flex;gap:19px;align-items:baseline;white-space:nowrap}
 .dlmeta a,.dlmeta a:visited{color:ACC;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;pointer-events:auto}
+.dlmeta.light{color:#454c50}.dlmeta.light a,.dlmeta.light a:visited,.dlmeta.light .kicker b{color:#0c7559}
 .dlmeta .reader{display:none}
 :host(.details) .dlmeta .reader{display:inline}
 :host(.details) .dlmeta .stage-note{display:none}
@@ -85,7 +89,7 @@ def nav(t,k):
         if len(v)>1 and k!=3:
             css+=f'<style>.flow.step-{j} .s:not(.s{j}){{display:none!important}}</style>'
         if len(v)>1:css+=f'<style>.flow:not(.step-{j}) ~ .nav{j}{{display:none!important}}</style>'
-        css+=f'<div class="dlmeta nav{j}"><div class="kicker"><b>{mark}</b>{title}</div><div class="refrow"><span><span class="stage-note">{caption}</span><span class="reader">{info}</span></span><span class="sources">{"".join(map(link,urls))}</span></div></div>'
+        css+=f'<div class="dlmeta nav{j}{" light" if (k,j) in story.LIGHT else ""}"><div class="kicker"><b>{mark}</b>{title}</div><div class="refrow"><span><span class="stage-note">{caption}</span><span class="reader">{info}</span></span><span class="sources">{"".join(map(link,urls))}</span></div></div>'
     return t.replace('</template>',css+'</template>')
 def edit(m):
     t=m[0];k=int(m[1])
@@ -97,14 +101,14 @@ def edit(m):
         t=t.replace('AMG900 enlarged nuclei in all 11 labs','Nuclei were larger with AMG900 in all 11 labs')
         t=t.replace('How AMG900 blocks cell division','How AMG900 affects cell division')
         t=t.replace('>Share per row</span>','>Row share</span>')
-    if k==2:t=workflow.transform(t).replace('AMG900','AMG 900')
+    if k==2:t=hero.transform(workflow.transform(t).replace('AMG900','AMG 900'))
     if k==4:
         t=maps.transform(t,k).replace('As control cells drift from baseline,','Greater drift in DMSO controls').replace('drug responses become less reproducible','tracked with less reproducible drug responses')
     if k==5:
         t=controls.transform(t,k)
         t=decision.threshold(alignment.replace_chart(t))
         t=t.replace('From one lab to five, maps differ 55% less','Five-lab maps differ 55% less than one-lab maps').replace('Drug response agreement then levels off','Agreement on known drugs rose most at first')
-    if k==6:t=decision.decision(t)
+    if k==6:t=story.add(decision.decision(t))
     if k in (7,8):
         t=business.transform(t,k)
         if k==8:
@@ -129,6 +133,7 @@ def edit(m):
 
 def render(s):
     s,_=set_meta(s,'Founder',{'tag':[v[0] for v in views[1]]})
+    s,_=set_meta(s,'Product',{'tag':[v[0] for v in views[6]]})
     s=re.sub(r'<template id="t(\d+)">.*?</template>',edit,s,flags=re.S)
     s=s.replace('["The map", "The proof"]','["The map", "The proof", "Control check"]')
     s=s.replace('["The alignment", "The actives", "The standard"]','["The alignment", "The actives", "The standard", "Threshold calibration"]')
