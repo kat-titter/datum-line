@@ -58,7 +58,7 @@ def record():
     g.append(line(808, 34, 808, 396))
     g += [d.text(846, 128, minus(f'{RHO:.2f}'), 72, INK, 700),
           d.text(846, 176, 'Spearman correlation', 22, INK, 700),
-          d.text(846, 208, 'Control drift against', 22, GRAY), d.text(846, 236, 'drug agreement', 22, GRAY),
+          d.text(846, 208, 'Control drift versus', 22, GRAY), d.text(846, 236, 'drug-profile similarity', 22, GRAY),
           d.text(846, 288, f'{N_BATCH} batches, {E10["n_labs"]} labs', 22, GRAY)]
     return page(1, 'A control record lets a reader check a published result',
                 minus(f'More control drift, less drug agreement ({RHO:.2f})'), g,
@@ -67,7 +67,7 @@ def record():
 
 
 def record_caption():
-    return 'Drift and agreement are measured against each lab&#8217;s first batch'
+    return (f'<b>Control drift and drug-profile reproducibility.</b> Both are measured relative to each laboratory&#8217;s first batch. One-sided permutation test, <i>P</i> = {E10["p_one_sided"]}')
 
 
 def record_detail():
@@ -110,18 +110,15 @@ def bars(g, x0, rows, top, unit, title, ticks, colour, fmt, width=330):
 
 
 def playground():
-    g = [d.text(40, 44, 'DMSO wells: variance by source', 22, INK, 700),
-         d.text(640, 44, 'Practice set: methods compared', 22, INK, 700)]
-    bars(g, 130, SHARE, 100, '%', 'Share of variance', (0, 25, 50, 75, 100), GREEN, lambda v: f'{v:.1f}')
-    X, y0, y1 = bars(g, 760, MATCH, QUERIES, f'of {QUERIES}', 'Drug queries matched', (0, 50, 100, 150), GRAY, lambda v: f'{v}')
+    g = [d.text(40, 44, 'Variance components, DMSO wells', 22, INK, 700),
+         d.text(640, 44, 'Normalization methods, practice set', 22, INK, 700)]
+    bars(g, 130, SHARE, 100, '%', 'Variance explained', (0, 25, 50, 75, 100), GREEN, lambda v: f'{v:.1f}')
+    X, y0, y1 = bars(g, 760, MATCH, QUERIES, f'of {QUERIES}', 'Compounds matched', (0, 50, 100, 150), GRAY, lambda v: f'{v}')
     g.append(line(f'{X(CHANCE):.1f}', y0, f'{X(CHANCE):.1f}', y1, INK, 2, 'stroke-dasharray="5 5"'))
     ky = y1 + 100
-    g += [f'<rect x="40" y="{ky - 17}" width="18" height="18" fill="{GREEN}"/>', d.text(66, ky, f'{N_DMSO:,} DMSO wells', 22, GRAY),
-          f'<rect x="640" y="{ky - 17}" width="18" height="18" fill="{GRAY}"/>', d.text(666, ky, 'Normalization method', 22, GRAY),
-          line(898, ky - 8, 930, ky - 8, INK, 2, 'stroke-dasharray="5 5"'), d.text(940, ky, f'Chance, {CHANCE:.0f}', 22, GRAY)]
-    g += [line(40, 362, 1128, 362), d.text(40, 402, 'Next', 22, INK, 700),
-          d.text(106, 402, 'Residency project, 12 to 18 months', 22, GRAY), d.text(520, 402, 'Vary dose and field of view', 22, GRAY),
-          d.text(856, 402, 'Blind the labels', 22, GRAY)]
+    g += [line(640, ky - 8, 672, ky - 8, INK, 2, 'stroke-dasharray="5 5"'), d.text(682, ky, f'Chance, {CHANCE:.0f}', 22, GRAY)]
+    g += [line(40, 362, 1128, 362), d.text(40, 402, 'Next dataset', 22, INK, 700),
+          d.text(190, 402, 'Vary dose and field of view', 22, GRAY), d.text(520, 402, 'Blind the labels', 22, GRAY)]
     return page(2, 'Open benchmark: control wells that vary on purpose',
                 f'Practice set: {dict(MATCH)["None"]} to {dict(MATCH)["Z-scored"]} of {QUERIES} drug matches', g,
                 f'Left: share of variance in {N_DMSO:,} DMSO wells by source: ' + ', '.join(f'{n.lower()} {v:.1f}%' for n, v in SHARE)
@@ -129,15 +126,15 @@ def playground():
 
 
 def playground_caption():
-    return f'Practice set v0.1: {len(PLAY["plates"])} plates, 11 labs, 7 drugs'
+    return (f'<b>Variance and normalization of DMSO profiles.</b> Left, nested components (n = {N_DMSO:,} wells). '
+            f'Right, leave-one-laboratory-out matching (n = {len(PLAY["plates"])} plates, {len(PLAY["drugs"])} compounds)')
 
 
 def playground_detail():
     return (f'Left: nested variance of {N_DMSO:,} DMSO wells in 200 components, {E22["profiles"]["n_batches"]} batches and {E22["profiles"]["n_plates"]:,} plates; '
             'each level is the variance its groups add inside the level above. Public JUMP data cannot separate dose or field of view from lab, so a benchmark has to vary them on purpose. '
             f'Right: a drug query is one plate&#8217;s response to one of seven drugs, matched to the nearest of seven reference profiles, each the mean over the 20 plates of the other ten labs; chance is one in seven. Each method was fitted on 16 DMSO wells per plate. '
-            'It is a practice set: no verified failure labels and no blind leaderboard yet. '
-            'Open benchmarks for biological AI are what the Astera Residency asks for; the residency runs 12 to 18 months.')
+            'It is a practice set: no verified failure labels and no blind leaderboard yet.')
 
 
 # 11 ------------------------------------------------------------------------------------------------------------------
@@ -146,7 +143,7 @@ assert NUMBERS == 20300
 
 def summaries():
     cols = (40, 318, 740)
-    g = [d.text(cols[0], 46, 'Proposed level', 22, INK, 700), d.text(cols[1], 46, 'Leaves the lab', 22, PINK, 700), d.text(cols[2], 46, 'Comes back', 22, GREEN, 700),
+    g = [d.text(cols[0], 46, 'Level', 22, INK, 700), d.text(cols[1], 46, 'Leaves the lab', 22, PINK, 700), d.text(cols[2], 46, 'Comes back', 22, GREEN, 700),
          line(40, 62, 1128, 62)]
     rows = [('Run locally', ('Nothing',), ('Reference summary',)),
             ('Control summaries', ('Mean and covariance of DMSO wells',), ('Reference to align drug wells',)),
@@ -162,7 +159,7 @@ def summaries():
     tools = ('CellProfiler', 'Parquet', f'PCA, {K} components', 'Covariance alignment', 'SHA-256')
     g += [line(40, 352, 1128, 352), d.text(40, 396, 'Tools', 22, INK, 700),
           f'<text x="118" y="396" font-size="22" fill="{GRAY}">' + ''.join('<tspan' + (' dx="34"' if i else '') + f'>{t}</tspan>' for i, t in enumerate(tools)) + '</text>']
-    return page(3, 'Sharing layer: control summaries',
+    return page(3, 'Proposed sharing layer: control summaries',
                 f'About {NUMBERS:,} numbers per batch. No images, no drug wells', g,
                 f'Three proposed levels of sharing. Run locally: nothing leaves, a reference summary comes back. Control summaries: the mean and covariance of DMSO wells leave, '
                 f'about {NUMBERS:,} numbers per batch, and a reference comes back, which the lab uses to align its own drug wells. Control images: images of DMSO wells leave, a benchmark entry comes back. '
@@ -170,7 +167,7 @@ def summaries():
 
 
 def summaries_caption():
-    return 'Proposed. The alignment was tested on pooled public profiles, not on shared summaries'
+    return '<b>Proposed exchange of control summary statistics.</b> Alignment was evaluated on pooled public profiles; exchange between laboratories has not been tested'
 
 
 def summaries_detail():

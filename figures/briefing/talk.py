@@ -35,28 +35,28 @@ R18=res('Cell images','e18-median-cell.json')
 views={
 1:[
  ('Founder','','The patent summaries link to all four grants.',[]),
- ('Same question, every lab','A U2OS cell from Lab 2, grown with DMSO and no drug.','DMSO is the solvent control. The image shows a representative cell from Lab 2.',[R18,data]),
- ('Time and money','Kat Titterton estimates the cost and delay based on her screening experience.','Kat Titterton estimates $50,000 per run and three runs a week. Waiting for advice or repeating a screen can take months.',[res('Image credits','search-tiles.json')]),
- ('Batch images','Each field spans 647 µm. Both use the same intensity scale.','Plates 1086293386 and 1086290477. Staining, imaging and cell state can all change the signal. Each field is one example.',[('Batch 7',web+'figures/assets/lab2/batch-7.jpg'),('Batch 11',web+'figures/assets/lab2/batch-11.jpg'),source_link]),
+ ('Same question, every lab','<b>Vehicle-treated U2OS cell, Lab 2.</b> DNA, pink; actin, Golgi and membrane, green','DMSO is the solvent control. The image shows a representative cell from Lab 2.',[R18,data]),
+ ('Time and money','<b>Sources of a control reference.</b> Cost and delay are estimates from screening experience, not measurements','Kat Titterton estimates $50,000 per run and three runs a week. Waiting for advice or repeating a screen can take months.',[res('Image credits','search-tiles.json')]),
+ ('Batch images','<b>DMSO-treated U2OS cells, Lab 2.</b> Acquired five weeks apart; identical intensity scaling. Field width, 647 µm','Plates 1086293386 and 1086290477. Staining, imaging and cell state can all change the signal. Each field is one example.',[('Batch 7',web+'figures/assets/lab2/batch-7.jpg'),('Batch 11',web+'figures/assets/lab2/batch-11.jpg'),source_link]),
  ('Batch comparison',decision.count_note,decision.count_detail,[pair_link,res('Plate counts','cell-count-1053600681.csv'),now('Features','e23-feature-shifts.csv'),('Statistics',analysis+'#plate-counts')])],
 2:[
- ('Control wells','Lab 2, plate 1053597806. DMSO is the solvent used to deliver a drug.','Illustrative plate from Batch 5. Each pink well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
+ ('Control wells','<b>Vehicle-control layout of a 384-well plate.</b> Lab 2, plate 1053597806. Right, one field of well A02','Illustrative plate from Batch 5. Each pink well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
  ('Case study',hero.caption(),hero.detail(),[R18,res('Plate summary','e19-rank-order.json'),('Mechanism',web+'explainers/amg900/')])],
 3:[
- ('DMSO controls','U2OS cells in DMSO. Each field spans 627 µm.','Lab 2’s two fields share one intensity scale. Other labs use individual settings. Compare brightness only within the Lab 2 pair.',[pair_link,('Other fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
- ('Lab identification','93,228 wells across five held-out plate groups','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
+ ('DMSO controls','<b>DMSO-treated U2OS cells, 11 laboratories.</b> Intensity is scaled within each laboratory. Field width, 627 µm','Lab 2’s two fields share one intensity scale. Other labs use individual settings. Compare brightness only within the Lab 2 pair.',[pair_link,('Other fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
+ ('Lab identification','<b>Laboratory classification.</b> Fivefold cross-validation by plate (n = 93,228 wells)','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
 4:[
  ('The problem',maps.caption(),maps.detail(),[R2,now('Distances','e23-same-count-different-cells.json'),white]),
- ('Batch drift','Both traces use lab 2’s first batch as the baseline','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
- ('Control check','Four test wells per plate. Median, 10th–90th percentiles, 100 splits','In the fields shown, Batch 11 had 8.9× the mean raw DNA intensity and 9.1× the cell body signal of Batch 7. The model flags unusual profiles.',[pair_link,('Batches',results('by_batch')),('Intensity',analysis+'#raw-intensity'),('Methods',analysis)])],
+ ('Batch drift','<b>Control drift and drug-profile similarity, Lab 2.</b> Both are measured relative to the first batch. Spearman correlation is within laboratories','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
+ ('Control check','<b>Outlier detection in DMSO wells, one-class SVM.</b> Bars, median; error bars, 10th–90th percentiles of 100 random splits','In the fields shown, Batch 11 had 8.9× the mean raw DNA intensity and 9.1× the cell body signal of Batch 7. The model flags unusual profiles.',[pair_link,('Batches',results('by_batch')),('Intensity',analysis+'#raw-intensity'),('Methods',analysis)])],
 5:[
  ('The solution',controls.caption,controls.method,[res('Map data','e22-points.csv'),R20,white]),
  ('What a lab gets',alignment.caption,alignment.details,[res('Batch data','e12-points.csv'),res('Model data','e21-auc-lift.json'),white]),
- ('Reference size','Each added lab also contributes more wells','Left, 400 draws per size. Right, three per size and one at ten labs. Shading shows variation across draws.',[R13,R20,res('Batch data','e20-points.csv')]),
- ('Threshold calibration','6,584 DMSO wells, 11 labs and 100 splits','Each method scored the same wells in the same two-dimensional projection. The local statistical model uses an F distribution.',[('Calibration data',results('calibration')),('Methods',analysis),white])],
-6:[('Proposed review','Cosine similarity to the first batch. Higher values indicate closer agreement.','Inspect the five plates and check the reference drugs. With one review per lab, profile drift and cell count each found the weakest batch in 5 of 11 labs.',[('Batch data',results('by_batch')),('Review test',results('triage')),prod]),
+ ('Reference size','<b>Reference stability by number of laboratories.</b> Lines, mean; shading, 10th–90th percentiles of random laboratory subsets','Left, 400 draws per size. Right, three per size and one at ten labs. Shading shows variation across draws.',[R13,R20,res('Batch data','e20-points.csv')]),
+ ('Threshold calibration','<b>Calibration of the alert threshold.</b> Deviation from a nominal 5% flag rate (n = 6,584 DMSO wells, 11 laboratories, 100 random splits)','Each method scored the same wells in the same two-dimensional projection. The local statistical model uses an F distribution.',[('Calibration data',results('calibration')),('Methods',analysis),white])],
+6:[('Proposed review','<b>Drug-profile reproducibility, Lab 2.</b> Cosine similarity to the first batch','Inspect the five plates and check the reference drugs. With one review per lab, profile drift and cell count each found the weakest batch in 5 of 11 labs.',[('Batch data',results('by_batch')),('Review test',results('triage')),prod]),
  ('Control record',story.record_caption(),story.record_detail(),[res('Batch data','e10-certificate-predicts-answer.json'),('Checksums',repo+'blob/main/benchmark/SHA256SUMS'),white]),
- ('Benchmark playground',story.playground_caption(),story.playground_detail(),[('Playground',web+'benchmark/'),res('Variance data','e22-variance-by-factor.json'),('Funders',docs('funders'))]),
+ ('Benchmark playground',story.playground_caption(),story.playground_detail(),[('Playground',web+'benchmark/'),res('Variance data','e22-variance-by-factor.json'),('Scores',repo+'blob/main/benchmark/scores.json')]),
  ('Sharing layer',story.summaries_caption(),story.summaries_detail(),[('Method',repo+'blob/main/analysis/e12_field_normalization.py'),res('Result','e12-field-normalization.json'),white])],
 7:[('Existing tools','','The lab supplies identity and contamination results. Datum Line would combine them with plate checks and a comparison across labs.',[('Landscape',docs('landscape'))])],
 8:[('Funding','','Pre-revenue. The 18-month budget includes $884,000 in planned costs and the same amount in contingency, rounded to $1.8M.',[('Budget',arc(21)),('Roadmap',docs('roadmap')),('Funding options',docs('funders'))])],
@@ -75,6 +75,7 @@ def nav(t,k):
 .dlmeta .sources{flex:none;display:flex;gap:19px;align-items:baseline;white-space:nowrap}
 .dlmeta a,.dlmeta a:visited{color:ACC;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;pointer-events:auto}
 .dlmeta.light{color:#454c50}.dlmeta.light a,.dlmeta.light a:visited,.dlmeta.light .kicker b{color:#0c7559}
+.dlmeta .stage-note{text-wrap:pretty}
 .dlmeta .reader{display:none}
 :host(.details) .dlmeta .reader{display:inline}
 :host(.details) .dlmeta .stage-note{display:none}
@@ -83,7 +84,9 @@ def nav(t,k):
     for j,(title,caption,info,urls) in enumerate(v):
         mark=route.names[k,j]
         if caption:
-            caption=f'<b>Fig. {mark.lstrip("0")}</b>&ensp;{caption}'
+            # A legend: bold title, panels in order, n and interval. A quantity never breaks from its sign or unit.
+            caption=re.sub(r'(?<=\bn) = |(?<=<i>P</i>) = ','&nbsp;=&nbsp;',re.sub(r'(?<=\d) (?=µ|&#181;)','&nbsp;',caption))
+            caption=f'<b>Fig. {mark.lstrip("0")} |</b> {caption}.'
         if mark.startswith('A') and k!=10:
             urls=[*urls,('Appendix','#A0')]
         if len(v)>1 and k!=3:

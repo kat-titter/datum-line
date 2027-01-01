@@ -177,7 +177,7 @@ assert not COUNT['significant_at_0.05'] and COUNT['p_exact']>=.05 and 'nuclei co
 assert COUNT['ci95'][0]<0<COUNT['ci95'][1]
 minus=lambda v:v.replace('-','−')
 count_change=minus(f"{COUNT['percent']:+.1f}% (95% CI {COUNT['percent_ci95'][0]:+.1f}% to {COUNT['percent_ci95'][1]:+.1f}%)")
-count_note=''      # the unit is on the axis, n on the images, the count's interval in the headline and its p on its row
+count_note=('<b>Morphological shift, Lab 2.</b> Dots, mean; lines, 95% CI; gray, 95th percentile of permuted batches. SD, other laboratories’ wells')      # SD is defined here because the axis carries only quantity and unit; n on the images, the count's interval in the headline and its p on its row
 count_detail=minus(f"Plates are the unit. Welch test for the count. Dot, a family’s mean shift. Line, 95% interval. Gray, the 95th percentile with batch labels shuffled. Count change {diff:+.2f} nuclei per field, 95% CI {interval.low:+.2f} to {interval.high:+.2f}. Exact permutation p = {COUNT['p_exact']:.2f}. "
                    f"Families were fixed by CellProfiler measurement type before the comparison. Two selected batches. Equivalence is not established.")
 
@@ -199,15 +199,15 @@ def family_row(name,y,x,x0,x1):
             f'<circle cx="{x(f["mean_abs_shift"]):.1f}" cy="{y+42:.1f}" r="8" fill="{c}"/>']
 
 def shift_axis(x,x0,x1,top,base,ticks):
-    """The shared axis, zero named as no change, and the key for the band and the pink dot."""
+    """The shared axis, and the key for the permutation null and the pink dot."""
     s=[]
     for v in ticks:
         s+=[f'<path d="M{x(v):.1f} {base}v7" stroke="#666e72" stroke-width="2"/>',
-            text(x(v),base+33,f'{v:g}',color=INK,anc='middle') if v else text(x0-6,base+33,'0 = no change',color=INK)]
+            text(x(v),base+33,f'{v:g}',color=INK,anc='middle')]
     return s+[f'<path d="M{x0} {top}V{base}H{x1}" fill="none" stroke="#666e72" stroke-width="2"/>',
-              text((x0+x1)/2,base+66,'Mean absolute shift (SDs of other labs’ DMSO wells)',22,INK,600,'middle'),
-              f'<rect x="{x0}" y="386" width="30" height="22" fill="#d5dadc"/>',text(x0+40,403,'Shuffled batches'),
-              f'<circle cx="{x0+252}" cy="396" r="8" fill="{PINK}"/>',text(x0+268,403,'Moved: flagged',22,PINK)]
+              text((x0+x1)/2,base+66,'Mean absolute shift (SD)',22,INK,600,'middle'),
+              f'<rect x="{x0}" y="386" width="30" height="22" fill="#d5dadc"/>',text(x0+40,403,'Permutation null'),
+              f'<circle cx="{x0+252}" cy="396" r="8" fill="{PINK}"/>',text(x0+268,403,'Exceeds null',22,PINK)]
 
 def contrast_alt():
     rows=' '.join(f"{g.capitalize()}, {FAMILIES[g]['n_features']} features, mean shift {FAMILIES[g]['mean_abs_shift']:.2f} SD, "

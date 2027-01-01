@@ -117,27 +117,15 @@ def colour_key(x,y,green,field,T):
     dot=lambda cx,c:f'<circle cx="{cx}" cy="{y-11}" r="6" fill="{c}"/>'
     return (dot(x+12,PINK)+label(x+28,y,'Lab 2',size=T)+dot(x+157,green)+label(x+173,y,f'{field} other labs',size=T)
             +dot(x+467,SOFT)+label(x+483,y,'DMSO well',size=T)
-            +f'<circle cx="{x+688}" cy="{y-11}" r="15" fill="#fff" stroke="{SOFT}" stroke-width="4"/>'+label(x+714,y,'Lab average',size=T))
+            +f'<circle cx="{x+688}" cy="{y-11}" r="15" fill="#fff" stroke="{SOFT}" stroke-width="4"/>'+label(x+714,y,'Lab centroid',size=T))
 
-def ticks(lo,hi,target=5):
-    """Round tick values inside a range: the step is 1, 2 or 5 times a power of ten."""
-    raw=(hi-lo)/target
-    step=min((m*10**math.floor(math.log10(raw)+k) for k in (0,1) for m in (1,2,5)),key=lambda v:abs(v-raw))
-    first=math.ceil(lo/step)
-    return [n*step for n in range(first,math.floor(hi/step)+1)]
-
-def axes(scale,x0,y0,w,h,share,T):
-    """Both axes of the projection: a line, ticks on round values and a title that says what the component is."""
-    fx,fy,(a,b),(c,d)=scale
-    minus=lambda v:f'{v:g}'.replace('-','−')
-    g=[f'<path d="M{x0} {y0}V{y0+h}H{x0+w}" fill="none" stroke="#666e72" stroke-width="2"/>']
-    for v in ticks(a,b):
-        g+=[f'<path d="M{fx(v):.1f} {y0+h}v9" stroke="#666e72" stroke-width="2"/>',label(round(fx(v),1),y0+h+40,minus(v),'middle',size=T)]
-    for v in ticks(c,d,4):
-        g+=[f'<path d="M{x0} {fy(v):.1f}h-9" stroke="#666e72" stroke-width="2"/>',label(x0-16,round(fy(v)+T*.35,1),minus(v),'end',size=T)]
-    g.append(label(x0+w/2,y0+h+82,f'PC1 ({share[0]:.1%} of variance)','middle',600,INK,T))
-    g.append(label(0,0,f'PC2 ({share[1]:.1%} of variance)','middle',600,INK,T).replace('<text ',f'<text transform="translate({x0-96} {y0+h/2}) rotate(-90)" ',1))
-    return g
+def corner(x,y,size,wells,arm=30,a='PC1',b='PC2'):
+    """The axes of a projection: a small L at the plot's lower left, naming its two directions. A projection's values have no unit
+    to read off, so it carries no ticks. `x`, `y` is the L's corner; no drawn well may sit under the mark or its two names."""
+    wide,tall=arm+6+2.2*size,arm+8+size
+    assert not any(x-6<px<x+wide and y-size*.4-4<py<y+size*.4+4 or x-6<px<x+2.2*size and y-tall-4<py<y+4 for px,py in wells), 'the corner mark sits on a well'
+    return (f'<path d="M{x} {y-arm}V{y}H{x+arm}" fill="none" stroke="{INK}" stroke-width="2.5"/>'
+            +label(x+arm+6,round(y+size*.35,1),a,weight=600,colour=INK,size=size)+label(x-2,y-arm-8,b,weight=600,colour=INK,size=size))
 
 def number(lab):return int(lab.split('_')[1])
 
@@ -164,18 +152,19 @@ def reference_map():
     with (DATA/'e2-embedding.csv').open() as f:rows=list(csv.DictReader(f))
     early,late=mine=list(compared(rows,e23).items())
     pca=load('e2-plate-position-1053600681.json')['pca']
-    assert pca['wells']==len(rows), 'the axis titles give the variance shares of the fit these wells were projected by'
-    x0,y0,w,h,R,T=128,12,800,404,25,31.9
+    assert pca['wells']==len(rows), 'the caption gives the variance shares of the fit these wells were projected by'
+    x0,y0,w,h,R,T=8,12,920,474,25,31.9
     X,Y,inside,scale=window(rows,early[1]+late[1],x0,y0,w,h)
     others=sorted({r['lab'] for r in rows}-{'source_2'},key=number)
     shade=dict(zip(others,greens(len(others))))
     true={l:centre([r for r in rows if r['lab']==l],X,Y) for l in [*others,'source_2']}
     marked=[(X(p),Y(p)) for p in early[1]+late[1]]
     badge=clear(apart({l:list(p) for l,p in true.items()},2*R+14),true,marked,R,2*R+14,(x0,y0,x0+w,y0+h))
+    drawn=[p for l in others for p in [r for r in rows if r['lab']==l][::3]]+early[1]+late[1]
     def dots(points,fill,r,whole=False):
         """Wells as dots. The field's wells leave room for the rings; the two compared batches are drawn whole."""
         return wells_svg([(X(p),Y(p)) for p in points if inside(p)],fill,r,[] if whole else badge.values(),R+4)
-    g=[f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" fill="#eceeef"/>']+axes(scale,x0,y0,w,h,pca['variance_explained'],T)
+    g=[f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" fill="#eceeef"/>',corner(x0+26,y0+h-26,T,[(X(p),Y(p)) for p in drawn if inside(p)],arm=42)]
     g+=[f'<g class="f" style="animation-delay:{.15+.09*k:.2f}s">'+dots([r for r in rows if r['lab']==l][::3],shade[l],3.6)+'</g>' for k,l in enumerate(others)]
     # Every well of the two batches is drawn. The arrow between them runs under the labs' rings.
     (ax,ay),(bx,by)=centre(early[1],X,Y),centre(late[1],X,Y)
@@ -187,7 +176,7 @@ def reference_map():
     assert all(inside(p) for p in early[1]+late[1]), 'the reader line counts every well of both batches as drawn'
     g.append(first_label(name(early[0]),ax,ay,marked,badge,R,T))
     g.append(f'<g class="f" style="animation-delay:4.2s;{HALO}">'+label(x0+w-24,by-62,name(late[0]),'end',700,PINK,T)+'</g>')
-    g.append(colour_key(8,y0+h+134,shade[others[2]],len(others),T))
+    g.append(colour_key(8,550,shade[others[2]],len(others),T))
     g+=ruler(moved,between,e23,load('e2-plate-position-1053600681.json')['n_features'],T)
     wells=[len(v) for _,v in mine]
     alt=(f'DMSO wells from {len(others)+1} labs on two principal components. Each lab forms its own group. Lab 2 {name(early[0])} ({wells[0]} wells) sits beside Lab 2 and Lab 6. '
@@ -199,14 +188,16 @@ def reference_map():
 def caption():
     """The stage line under the map: its n and what is drawn."""
     rows=load('e2-plate-position-1053600681.json')
-    return f"{rows['pca']['wells']:,} DMSO wells from {rows['n_labs']} labs, 8 per plate. PCA of {rows['n_features']:,} features."
+    one,two=rows['pca']['variance_explained'][:2]
+    return (f"<b>DMSO control profiles of {rows['n_labs']} laboratories.</b> Left, PCA (n = {rows['pca']['wells']:,} wells; PC1, {one:.1%}; PC2, {two:.1%} of variance). "
+            'Right, Euclidean distance between centroids, in mean within-plate spreads')
 
 def detail():
     """The reader's line for the map view, with its counts from the data."""
     wells=reference_map()[3]
     features=load('e9-replay.json')['labs']['source_2']['n_features']
     return (f'Eight wells per plate. Batch 7, {wells[0]} wells. Batch 11, {wells[1]}. Other labs, one well in three drawn. '
-            f'Closer on the map means more alike. The 2D map is for the eye. Distances at right use all {features:,} features. '
+            f'Closer on the map means more alike. The 2D map is for the eye. Distances at right use all {features:,} features, in multiples of the spread of DMSO wells within one plate. '
             f'Two labs: the mean distance between two single-lab reference maps (e13).')
 
 def ruler(moved,between,e23,features,T):
@@ -215,7 +206,7 @@ def ruler(moved,between,e23,features,T):
     A 2D map is only for the eye: the bars use every feature. The unit, one within-plate spread, is the third bar."""
     zero,per=1214,23.2
     minus=lambda v:v.replace('-','−')
-    g=['<g class="f" style="animation-delay:4.6s">',label(990,40,f'Distance, all {features:,} features',weight=700,colour=INK,size=T)]
+    g=['<g class="f" style="animation-delay:4.6s">',label(990,40,'Distance between DMSO profiles',weight=700,colour=INK,size=T)]
     for y,value,name,c,weight in [(84,moved,'Batch 7 to 11',PINK,700),(150,between,'Two labs',GREEN,400),(216,1,'One plate',SOFT,400)]:
         g.append(label(zero-16,y+26,name,'end',weight,c if c==PINK else INK,T))
         g.append(f'<rect x="{zero}" y="{y}" width="{per*value:.1f}" height="34" fill="{c}"/>')
@@ -225,7 +216,7 @@ def ruler(moved,between,e23,features,T):
     for v in (0,5,10,15):
         g+=[f'<path d="M{zero+per*v:.1f} {base}v9" stroke="#666e72" stroke-width="2"/>',label(round(zero+per*v,1),base+40,v,'middle',size=T)]
     mid=zero+per*7.5
-    g+=[label(mid,base+82,'Distance','middle',600,INK,T),label(mid,base+118,'(× within-plate spread)','middle',600,INK,T)]
+    g.append(label(mid,base+82,'Distance (plate spreads)','middle',600,INK,T))
     count=e23['count']
     assert not count['significant_at_0.05'] and count['percent_ci95'][0]<0<count['percent_ci95'][1], 'the line reads as no change in the count'
     g+=[f'<path d="M990 440H1620" stroke="#d1d6d8" stroke-width="2"/>',

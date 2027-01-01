@@ -43,7 +43,7 @@ To regenerate the figures from the repository root, install Node.js 18 or later,
 | A02, DNA | 67.2 | 779.5 | 11.6× |
 | A02, AGP (cell body) | 736.7 | 7,768.1 | 10.5× |
 
-In both channels at A02, all five Batch 11 fields had higher mean pixel values than all 18 Batch 7 fields. This check samples one well position per plate. It cannot separate the effects of acquisition settings, staining, background and cell state. The model on slide 6 scores multivariate profiles. This comparison does not establish which features caused the flags.
+In both channels at A02, all five Batch 11 fields had higher mean pixel values than all 18 Batch 7 fields. This check samples one well position per plate. It cannot separate the effects of acquisition settings, staining, background and cell state. The model on A9 scores multivariate profiles. This comparison does not establish which features caused the flags.
 
 [Measurements, checksums and TIFF links](lab2_intensity.csv) · [Reproduction script](brightness.py)
 

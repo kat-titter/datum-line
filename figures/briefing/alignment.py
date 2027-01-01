@@ -50,12 +50,14 @@ pairs=collections.defaultdict(dict)
 for v,m,l,bt in amg:pairs[l,bt][m]=v
 amg_up=sum(v['field']>v['raw'] for v in pairs.values())
 assert len(pairs)==overall['n'] and amg_up==119
-caption=(f"{overall['n']} batches, 7 drugs. Right: {e21['n_wells']:,} wells, AUC gain "
-         f"+{lift['mean']:.3f} (CI +{lift['ci95'][0]:.3f} to +{lift['ci95'][1]:.3f})")
-details=(f"Left: each lab&#8217;s mean agreement with the other labs&#8217; average response to the same drug; {overall['gain']}/{overall['n']} batches rose, "
+high=lr['labs_at_0.99_or_more_in_every_arm']
+assert high=='6 of 11'
+caption=(f"<b>Drug profiles before and after alignment.</b> Left, n = {overall['n']} batches. "
+         f"Right, held-out laboratories (n = {e21['n_wells']:,} wells); mean &#916;AUC, {lift['mean']:.3f} (95% CI, {lift['ci95'][0]:.3f}&#8211;{lift['ci95'][1]:.3f}); six &#8805; 0.99 in both arms")
+details=(f"Seven compounds. Plate-centered: each plate&#8217;s DMSO mean subtracted, the baseline for both panels. Left: each lab&#8217;s mean agreement with the other labs&#8217; average response to the same drug; {overall['gain']}/{overall['n']} batches rose (1 means the same response), "
          f"AMG 900 in {amg_up}/{len(pairs)}. Against each lab&#8217;s own controls alone, {overall['better']}/{overall['n']} batches and {local_wins}/{len(labs)} lab means rose. "
          f"Nominal lab sign test, <i>p</i> ≈ {p_lab:.3f}; labs share reference data. "
-         f"Right: logistic regression trained on ten labs, tested on the eleventh, {e21['n_plates']:,} plates; {lr['labs_at_0.99_or_more_in_every_arm']} labs score 0.99 or more either way. "
+         f"Right: one-vs-rest ROC AUC averaged over compounds, logistic regression trained on ten labs, tested on the eleventh, {e21['n_plates']:,} plates; an AUC of 1 is perfect and 0.5 is chance. {high} labs score 0.99 or more either way, so their gains are smaller than the marks. "
          f"With training labels shuffled the AUC is {shuffled:.3f}. The alignment was learned on DMSO wells only, against the DMSO wells of the other ten labs. It ran on pooled public profiles; no lab sent summaries.")
 
 ink='#14171a'
@@ -70,14 +72,15 @@ def path(d,color=gray,lw=2):
     return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{lw}"/>'
 
 def start(x,y,color=gray):
-    return path(f'M{x:.2f} {y-8}v16',color,4.5)
+    return path(f'M{x:.2f} {y-9}v18',color,3)
 
 def end(x,y,color=gray):
-    return f'<path d="M{x:.2f} {y}l-11 -8v16Z" fill="{color}"/>'
+    return f'<circle cx="{x:.2f}" cy="{y}" r="5" fill="{color}"/>'
 
-def arrow(a,b,y,color):
-    """One lab's move, to scale: a tick at the value as measured, a head whose tip is the aligned value."""
-    return start(a,y,color)+(path(f'M{a+2:.2f} {y}H{b-9:.2f}',color,3.5) if b-a>13 else '')+end(b,y,color)
+def move(a,b,y,color):
+    """One lab's move, to scale: a tick at the value as measured, a dot at the aligned value, a line between. Each mark is centred
+    on its value and the tick is taller than the dot, so a gain too small to see reads as a dot on its tick, never as a loss."""
+    return start(a,y,color)+path(f'M{a:.2f} {y}H{b:.2f}',color,3)+end(b,y,color)
 
 def axis(g,X,x0,ticks,fmt,y0,y1):
     """A value axis broken from zero: zero, the break, then ticks with light guides."""
@@ -93,11 +96,11 @@ def make_graph():
     X=lambda v:110+(v-.55)/.35*510
     A=lambda v:802+(v-.85)/.15*300
     y0,y1=42,312
-    g+=[txt(28,26,'Lab',wt=600),txt(62,26,'Same drug, agreement with other labs',anchor='start',wt=600),
-        txt(722,26,'Lab',wt=600),txt(754,26,'Compound named in unseen lab',anchor='start',wt=600)]
+    g+=[txt(28,26,'Lab',wt=600),txt(62,26,'Drug-profile similarity across labs',anchor='start',wt=600),
+        txt(722,26,'Lab',wt=600),txt(754,26,'Compound classification',anchor='start',wt=600)]
     axis(g,X,62,[.55+.05*j for j in range(8)],'{:.2f}'.format,y0,y1)
     axis(g,A,754,[.85,.90,.95,1.0],'{:.2f}'.format,y0,y1)
-    g+=[txt(365,y1+55,'Mean cosine similarity (1 = same response)',color=ink),txt(952,y1+55,'AUC (1 = perfect, 0.5 = chance)',color=ink)]
+    g+=[txt(365,y1+55,'Cosine similarity',color=ink),txt(952,y1+55,'AUC',color=ink)]
     for j,(i,t) in enumerate(labs.items()):
         y=58+j*24
         color=pink if i==2 else green
@@ -106,10 +109,10 @@ def make_graph():
         tooltip=(f"Lab {i}. {t['gain']}/{t['n']} batches improved. Mean similarity {t['raw']:.3f} to {t['field']:.3f} (Δ {t['diff']:+.3f}). "
                  f"Held out, AUC {a:.4f} to {b:.4f}.")
         g+=[f'<g><title>{html.escape(tooltip)}</title><rect x="0" y="{y-12}" width="1132" height="24" fill="transparent"/>',
-            txt(28,y+7,i,**name),arrow(X(t['raw']),X(t['field']),y,color),
-            txt(722,y+7,i,**name),arrow(A(a),A(b),y,color),'</g>']
-    g+=[start(6,389),txt(20,396,'As measured',anchor='start',color=gray),
-        end(194,389),txt(206,396,'Aligned on DMSO wells',anchor='start',color=gray)]
+            txt(28,y+7,i,**name),move(X(t['raw']),X(t['field']),y,color),
+            txt(722,y+7,i,**name),move(A(a),A(b),y,color),'</g>']
+    g+=[start(6,389),txt(20,396,'Plate-centered',anchor='start',color=gray),
+        end(188,389),txt(202,396,'Aligned',anchor='start',color=gray)]
     return ''.join(g)+'</svg>'
 
 def replace_chart(t):

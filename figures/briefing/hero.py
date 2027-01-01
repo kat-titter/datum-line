@@ -90,7 +90,8 @@ def figure():
 def caption():
     n = results('e19-rank-order.json')['settings']
     assert (n['n_labs'], n['dose_um']) == (11, 5)
-    return f'{n["n_plates"]:,} plates in {n["n_labs"]} labs. Bars: each lab&#8217;s median. Cells: its median cell'
+    return (f'<b>Nuclear area after AMG 900 ({n["dose_um"]} &#181;M).</b> Top, median cells; DNA, pink; actin, Golgi and membrane, green. '
+            f'Bottom, median relative to same-plate DMSO (n = {n["n_plates"]:,} plates)')
 
 
 def detail():
