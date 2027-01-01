@@ -200,12 +200,16 @@ def timeline():
     assert [b['run'] for b in series if b['outside']]==[11,12,13]
     x=lambda day:round(66+(day-date(2021,6,1)).days*4.8,1)
     g=[]
+    # Each y quantity and its unit stay as a title above its axis. A rotated 22 px title with its unit needs about 200 px of axis,
+    # and two panels on one date axis, with the axis title and the key under them, leave 113 px each in this 406 px card.
+    height=113
+    tops=(40,196)
+    foot=tops[1]+height
     for i,(field,y,lo,hi,ticks,title) in enumerate([
-        ('drift',46,0,15,[0,5,10,15],'Lab 2 · DMSO drift from June baseline (plate spreads)'),
-        ('agree_own_baseline',207,.5,1,[.5,.75,1],'Drug response vs June baseline (cosine similarity)')]):
-        height=113
+        ('drift',tops[0],0,15,[0,5,10,15],'Lab 2 · DMSO drift from June baseline (plate spreads)'),
+        ('agree_own_baseline',tops[1],.5,1,[.5,.75,1],'Drug response vs June baseline (cosine similarity)')]):
         Y=lambda z:round(y+height*(hi-z)/(hi-lo),1)
-        g.append(label(66,y-16,title,weight=700,colour=INK))
+        g.append(label(66,y-14,title,weight=700,colour=INK))
         g.append(f'<rect x="66" y="{y}" width="648" height="{height}" fill="#eceeef"/>')
         for v in ticks:
             g.append(label(52,Y(v)+7,f'{v:g}','end'))
@@ -221,10 +225,13 @@ def timeline():
             g.append('</g>')
     for month in range(6,11):
         day=date(2021,month,1)
-        g.append(label(x(day),351,day.strftime('%b'),'middle'))
-        g.append(f'<path d="M{x(day)} 320 v7" stroke="#666e72" stroke-width="2"/>')
-    g.append(f'<circle cx="199" cy="383" r="6.5" fill="{PINK}"/>'+label(218,390,'Lab 2 batch'))
-    g.append(f'<circle cx="381" cy="383" r="6.5" fill="{PINK}"/><circle cx="381" cy="383" r="12" stroke="{PINK}" stroke-width="2.5" fill="none"/>'+label(405,390,'Flagged by controls'))
+        g.append(label(x(day),foot+29,day.strftime('%b'),'middle'))
+        g.append(f'<path d="M{x(day)} {foot} v7" stroke="#666e72" stroke-width="2"/>')
+    # The months carry no year, so the axis title names it. The key follows on the plot's left edge.
+    g.append(label(66+648/2,foot+57,'Batch date (2021)','middle',600,INK))
+    ky=foot+80
+    g.append(f'<circle cx="72.5" cy="{ky}" r="6.5" fill="{PINK}"/>'+label(91,ky+7,'Lab 2 batch'))
+    g.append(f'<circle cx="252" cy="{ky}" r="6.5" fill="{PINK}"/><circle cx="252" cy="{ky}" r="12" stroke="{PINK}" stroke-width="2.5" fill="none"/>'+label(276,ky+7,'Flagged by controls'))
     g.append('<g class="f" style="animation-delay:1.9s">')
     g.append(label(795,82,f'Across {corr["n_labs"]} labs',weight=700,colour=INK))
     g.append(label(795,173,f'−{abs(corr["spearman"]):.2f}',weight=700,colour=GREEN,size=72))
