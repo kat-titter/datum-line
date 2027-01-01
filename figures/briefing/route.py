@@ -16,6 +16,7 @@ LAST_TALK=names[CORE[-1]]
 def install(s):
     meta=json.loads(re.search(r'const META=(\[.*?\]);',s,re.S)[1])
     all_views={(i,j) for i,m in enumerate(meta) for j in range(len(m['steps']['tag']) if m['steps'] else 1)}
+    assert len(names)==len(CORE)+len(EXTRA), 'a view is listed twice'
     assert set(names)==all_views, all_views.symmetric_difference(names)
     pages=[[i,j,key] for (i,j),key in names.items()]
     s=s.replace('Evidence shown is public JUMP Cell Painting data (CC0). Click, or press the space bar or an arrow, for the next view or slide; press D for sources and figure legends; scroll to browse.',

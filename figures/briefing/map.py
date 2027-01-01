@@ -190,14 +190,14 @@ def caption():
     rows=load('e2-plate-position-1053600681.json')
     one,two=rows['pca']['variance_explained'][:2]
     return (f"<b>DMSO control profiles of {rows['n_labs']} laboratories.</b> Left, PCA (n = {rows['pca']['wells']:,} wells; PC1, {one:.1%}; PC2, {two:.1%} of variance). "
-            'Right, Euclidean distance between centroids, in mean within-plate spreads')
+            'Right, centroid distance; unit, mean well-to-centroid distance in a plate')
 
 def detail():
     """The reader's line for the map view, with its counts from the data."""
     wells=reference_map()[3]
     features=load('e9-replay.json')['labs']['source_2']['n_features']
     return (f'Eight wells per plate. Batch 7, {wells[0]} wells. Batch 11, {wells[1]}. Other labs, one well in three drawn. '
-            f'Closer on the map means more alike. The 2D map is for the eye. Distances at right use all {features:,} features, in multiples of the spread of DMSO wells within one plate. '
+            f'Closer on the map means more alike. The 2D map is for the eye. Distances at right use all {features:,} features, in multiples of the mean distance of a DMSO well from its plate&#8217;s centroid. Features are scaled on the other ten labs for the two batches and on all 11 for the two labs. '
             f'Two labs: the mean distance between two single-lab reference maps (e13).')
 
 def ruler(moved,between,e23,features,T):
@@ -287,7 +287,7 @@ def transform(t: str,k: int)->str:
     if 'data-map-revision="2"' in t: return t
     assert '<template id="t4">' in t
     figure,moved,between,_=reference_map()
-    heads=[('Control cells vary inside a lab and between labs',f'Two batches, same cell count: {moved:.1f} plate spreads apart'),
+    heads=[('Control cells vary inside a lab and between labs',f'Two batches, similar cell counts: {moved:.1f} plate spreads apart'),
            ('As control cells drift from baseline,','drug responses become less reproducible')]
     for i,(a,b) in enumerate(heads):
         t,n=re.subn(f'(<h2 class="s s{i}"[^>]+>).*?</h2>',lambda m:m[1].replace('width:900px','width:1168px')+a+'<br><span style="color:#3fe0a0;">'+b+'</span></h2>',t,count=1)

@@ -232,7 +232,7 @@ def contrast(t):
     # The headline names the families that moved by more than one SD of the field. Every family that moved is pink on the figure.
     large=[g for g in moved if FAMILIES[g]['mean_abs_shift']>1]
     assert large
-    headline=title(f'Same count: {count_change}',f'Different cells: {sentence(large)} moved',False)
+    headline=title(f'Similar count: {count_change}',f'Different cells: {sentence(large)} moved',False)
     return t[:b]+large_pair()+'<div class="s s4" style="position:absolute;inset:0;z-index:5">'+headline+card(s,contrast_alt(),False)+'</div>'+t[b:]
 
 def threshold(t):

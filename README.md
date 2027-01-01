@@ -34,7 +34,7 @@ The **five-minute talk** has fourteen views, including all reveals. The suggeste
 | 02 | Introduce the founder and her experience in high-content imaging | 20 s | 0:30 |
 | 03 | Do my cells look “normal”? | 10 s | 0:40 |
 | 04 | Show how labs look for comparisons and what it can cost to guess or wait | 20 s | 1:00 |
-| 05 | The problem: control cells vary inside a lab and between labs. Batch 11 sits far from Batch 7 at the same cell count | 25 s | 1:25 |
+| 05 | The problem: control cells vary inside a lab and between labs. Batch 11 sits far from Batch 7 at a similar cell count | 25 s | 1:25 |
 | 06 | The solution: align every batch on its vehicle control (DMSO). A linear classifier then names the lab 11.8% of the time, close to the 9.1% expected by chance | 30 s | 1:55 |
 | 07 | Case study: [AMG 900](explainers/amg900/index.html) enlarges nuclei in all 11 labs, with the mechanism in three steps | 30 s | 2:25 |
 | 08 | What aligning on control wells gives: drug profiles closer to other labs, and a model that names compounds better in a lab it never saw | 30 s | 2:55 |
@@ -59,7 +59,7 @@ The [PDF](datum-line-deck.pdf) has **25 pages**. Pages 1–14 follow the talk. P
 | [A5](https://kat-titter.github.io/datum-line/#A5) | Control drift and drug responses over time |
 | [A6](https://kat-titter.github.io/datum-line/#A6) | How reference size affects agreement |
 | [A7](https://kat-titter.github.io/datum-line/#A7) | Threshold calibration at equal plate counts |
-| [A8](https://kat-titter.github.io/datum-line/#A8) | Two batches with the same cell count and different cells |
+| [A8](https://kat-titter.github.io/datum-line/#A8) | Two batches with similar cell counts and different cells |
 | [A9](https://kat-titter.github.io/datum-line/#A9) | The control check on Batch 11, beside cell count |
 | [A10](https://kat-titter.github.io/datum-line/#A10) | One field of DMSO wells from each of the 11 labs |
 

@@ -6,7 +6,7 @@ def index(t,link,web,analysis,last_talk):
         'Lab 2 images from Batches 7 and 11','Why review Batch 11?','From a plate to a DMSO image',
         'Can a classifier identify the lab?', 'Drift and drug reproducibility',
         'How many labs make a reference?','Calibrating alerts at equal plate counts',
-        'Same cell count, different cells','The control check on Batch 11','DMSO controls in 11 labs',
+        'Similar cell count, different cells','The control check on Batch 11','DMSO controls in 11 labs',
     ]
     refs=[
         ('All 25 evidence boards',web+'archive.html#A0'),
