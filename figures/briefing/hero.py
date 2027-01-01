@@ -4,9 +4,10 @@ The archive keeps its own drawing of this card (slide07.value); the talk redraws
 plot: the value axis has a line, ticks and a rotated title with its unit, each bar has its lab under it, the stain key
 has a row to itself under the images it keys, and the mechanism is a three-step chain whose steps are the ones the
 explainer at explainers/amg900/ states (Figure 1b: Aurora B is inhibited, chromosomes misalign, one undivided cell;
-"both sets can end up inside one nuclear envelope"). Crops are each lab's median cell (results/e18); bars are each
+"both sets can end up inside one nuclear envelope"). Crops are each lab's cell nearest the median nuclear area (results/e18); bars are each
 lab's released profile over every plate (results/e19), so headline, bars and README give one range."""
 import base64
+import math
 import re
 
 from parts import *
@@ -80,7 +81,7 @@ def figure():
         x += w
     row.append(f'<g transform="translate({x + 6:.1f},{my - 19:.1f}) scale(0.85)" fill="none" stroke="{INK2}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></g>')
     g.append(f'<a class="f" style="animation-delay:2.4s" href="explainers/amg900/" target="_blank" rel="noopener">{"".join(row)}</a>')
-    aria = (f'AMG 900 in {len(labs)} labs. Top: each lab&#8217;s median cell in DMSO and in AMG 900, nuclei pink and cell body green. '
+    aria = (f'AMG 900 in {len(labs)} labs. Top: each lab&#8217;s cell nearest the median nuclear area in DMSO and in AMG 900, nuclei pink and cell body green. '
             f'Bottom: nuclear area in AMG 900 as a multiple of the lab&#8217;s own DMSO wells, {lo:.1f} to {hi:.1f}, median {e19["amg900"]["fold_change_median"]:.1f}. '
             f'Why: {STEPS[0]}, {STEPS[1].lower()}, {STEPS[2].lower()}; the row links to the mechanism explainer.')
     return (f'<div class="r fig" style="animation-delay:0.1s; position:absolute; left:56px; top:{FIG_TOP}px; width:1168px; height:{FIG_H}px; {CARD_ON_DARK} padding:14px 22px; display:flex; align-items:center;">'
@@ -90,15 +91,22 @@ def figure():
 def caption():
     n = results('e19-rank-order.json')['settings']
     assert (n['n_labs'], n['dose_um']) == (11, 5)
-    return (f'<b>Nuclear area after AMG 900 ({n["dose_um"]} &#181;M).</b> Top, median cells; DNA, pink; actin, Golgi and membrane, green. '
+    return (f'<b>Nuclear area after AMG 900 ({n["dose_um"]} &#181;M).</b> Top, cells nearest median area; DNA, pink; actin, Golgi and membrane, green. '
             f'Bottom, median relative to same-plate DMSO (n = {n["n_plates"]:,} plates)')
+
+
+def crop_gap():
+    """The largest distance of a pictured cell's nuclear area from its lab's median, as a percent of the median."""
+    labs = results('e18-median-cell.json')['labs'].values()
+    gap = max(abs(v['shown_nuclear_area_um2'][c] / v['median_area_um2'][c] - 1) for v in labs for c in ('dmso', 'amg900'))
+    return math.ceil(100 * gap)      # rounded up, so "within" holds
 
 
 def detail():
     n, a = results('e19-rank-order.json')['settings'], results('e19-rank-order.json')['amg900']
     return (f'AMG 900 at {n["dose_um"]} &#181;M against each plate&#8217;s own DMSO wells, {n["n_plates"]:,} plates. '
             f'Bars are the released nuclear area feature, each lab&#8217;s median over its plates: {a["fold_change_min"]}&#215; to {a["fold_change_max"]}&#215;, median {a["fold_change_median"]}&#215;. '
-            'The crops are the median cell of three plates per lab. '
+            f'Each crop is the whole cell nearest the median nuclear area of three plates per lab, within {crop_gap()}% of it. '
             'The chain is a summary: a treated cell can also form several nuclei.')
 
 

@@ -10,14 +10,14 @@ INK, SOFT, PINK, GREEN, DARK, GRID='#14171a','#454c50','#be1e74','#0f8f6c','#0c7
 # The method as run (analysis/e12_field_normalization.py: K, SHRINK, batch_move), named in the figure legend and spelled out in the D note.
 E12=json.loads((R/'e12-field-normalization.json').read_text())
 assert (E12['k'],E12['shrink'])==(200,0.2)
-caption=("<b>CORAL-type covariance alignment of DMSO profiles.</b> Left, PCA (n = 601 of 38,063 wells not used to fit batch transforms). "
+caption=("<b>CORAL-type covariance alignment of DMSO profiles.</b> Left, PCA (n = 601 of 38,063 wells). "
          "Right, logistic regression, fivefold cross-validation by plate")
 NAMED=json.loads((R/'e20-alignment-by-labs.json').read_text())['named']['balanced_accuracy']
 CENTRED=NAMED["plate's DMSO mean removed"]['balanced_accuracy']
 assert NAMED["field's frame"]['balanced_accuracy']<CENTRED<NAMED['as measured']['balanced_accuracy']
 # Centre on the plate, covariance from the batch, reference from every lab (e20 and e22 call e12.frame with no lab left out).
 method=(f"Per well, x′ = C_all^½ C_batch^−½ (x − m_plate): m_plate is the mean of the plate’s fitting DMSO wells, C_batch the covariance of the batch’s, shrunk {E12['shrink']} toward C_all, that of all 11 labs’, in {E12['k']} principal components "
-        f'of features z-scored on all labs’ DMSO wells. Half of each batch’s DMSO wells, chosen at random, fit m_plate and C_batch; the other half are shown and classified. The shared space and C_all use both halves. Removing the plate mean alone brings lab identification to {CENTRED:.1%}. Whole plates were held out for the linear classifier. Both panels share two components; their variance shares are not stored. Squared features raise aligned accuracy to 44.3%.')
+        f'of features z-scored on all labs’ DMSO wells. Half of each batch’s DMSO wells, chosen at random, fit m_plate and C_batch; the other half are shown and classified. The shared space and C_all use both halves, so the classified wells also shape the transform. Removing the plate mean alone brings lab identification to {CENTRED:.1%}. Whole plates were held out for the linear classifier. Both panels share two components; their variance shares are not stored. Squared features raise aligned accuracy to 44.3%.')
 def label(x,y,t,anchor='middle',weight=400,fill=SOFT,px=22):
     return f'<text x="{x:g}" y="{y:g}" text-anchor="{anchor}" font-size="{px}" fill="{fill}" font-weight="{weight}">{escape(str(t))}</text>'
 def line(x,y,X,Y,c=GRID,w=1.5,dash=''):

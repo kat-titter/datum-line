@@ -61,7 +61,7 @@ The [PDF](datum-line-deck.pdf) has **25 pages**. Pages 1–14 follow the talk. P
 | [A7](https://kat-titter.github.io/datum-line/#A7) | Threshold calibration at equal plate counts |
 | [A8](https://kat-titter.github.io/datum-line/#A8) | Two batches with similar cell counts and different cells |
 | [A9](https://kat-titter.github.io/datum-line/#A9) | The control check on Batch 11, beside cell count |
-| [A10](https://kat-titter.github.io/datum-line/#A10) | One field of DMSO wells from each of the 11 labs |
+| [A10](https://kat-titter.github.io/datum-line/#A10) | Twelve fields of DMSO wells from 11 labs, two of them from Lab 2 |
 
 The separate [archive](https://kat-titter.github.io/datum-line/archive.html) retains earlier views and 25 supporting boards, including the [market scenario on archive board A22](https://kat-titter.github.io/datum-line/archive.html#A22). Its board numbers are independent of the appendix above.
 
