@@ -58,7 +58,7 @@ def curves(ref,curve):
     # The plots take the subtitle's row, and the right panel moves right to hold its own y title.
     top,bottom=52,292
     g=[line(552,26,552,bottom+64)]
-    for i,(values,name,unit) in enumerate([(ref,'Distance between reference maps','Distance (within-plate spreads)'),
+    for i,(values,name,unit) in enumerate([(ref,'Distance between reference maps','Distance (plate spreads)'),
                                            ({k:v["field\'s frame"]['agree'] for k,v in curve['by_reference_labs'].items()},'Agreement on the same drugs','Cosine similarity')]):
         a=80+i*580
         end=a+446
@@ -78,6 +78,7 @@ def curves(ref,curve):
         g.append(f'<polyline points="{path("mean",steps)}" stroke="{GREEN}" stroke-width="3.5" fill="none"/>')
         for k in steps:
             g.append(label(X(k),bottom+27,k))
+            g.append(line(X(k),bottom,X(k),bottom+7,'#666e72',2))
             g.append(f'<circle cx="{X(k):g}" cy="{Y(values[str(k)]["mean"]):.1f}" r="5.5" fill="{DARK}"/>')
         g.append(label(a+223,bottom+57,'Labs in the reference',weight=600,fill=INK))
     # One key for both panels, on the figure's left edge under the x title.

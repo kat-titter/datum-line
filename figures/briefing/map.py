@@ -200,14 +200,15 @@ def timeline():
     assert [b['run'] for b in series if b['outside']]==[11,12,13]
     x=lambda day:round(66+(day-date(2021,6,1)).days*4.8,1)
     g=[]
-    # Each y quantity and its unit stay as a title above its axis. A rotated 22 px title with its unit needs about 200 px of axis,
-    # and two panels on one date axis, with the axis title and the key under them, leave 113 px each in this 406 px card.
+    # Each y quantity and its unit stay as a short title above its axis. A rotated 22 px title with its unit needs about 200 px
+    # of axis, and two panels on one date axis, with the axis title and the key under them, leave 113 px each in this 406 px card.
+    # The lab is named in the key and the baseline in the reader's line, so the titles carry only quantity and unit.
     height=113
     tops=(40,196)
     foot=tops[1]+height
     for i,(field,y,lo,hi,ticks,title) in enumerate([
-        ('drift',tops[0],0,15,[0,5,10,15],'Lab 2 · DMSO drift from June baseline (plate spreads)'),
-        ('agree_own_baseline',tops[1],.5,1,[.5,.75,1],'Drug response vs June baseline (cosine similarity)')]):
+        ('drift',tops[0],0,15,[0,5,10,15],'DMSO drift (plate spreads)'),
+        ('agree_own_baseline',tops[1],.5,1,[.5,.75,1],'Drug response similarity (cosine)')]):
         Y=lambda z:round(y+height*(hi-z)/(hi-lo),1)
         g.append(label(66,y-14,title,weight=700,colour=INK))
         g.append(f'<rect x="66" y="{y}" width="648" height="{height}" fill="#eceeef"/>')

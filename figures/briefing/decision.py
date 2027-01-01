@@ -236,8 +236,8 @@ def contrast(t):
     return t[:b]+large_pair()+'<div class="s s4" style="position:absolute;inset:0;z-index:5">'+headline+card(s,contrast_alt(),False)+'</div>'+t[b:]
 
 def threshold(t):
-    # Row names right-align against the zero line, which is drawn as the y axis. The x title sits under its axis with the
-    # unit and the good direction on one line, so the rows start 40 px higher and keep their pitch.
+    # Row names right-align against the zero line, which is drawn as the y axis. The x title sits under its axis as
+    # quantity and unit on one line, so the rows start 40 px higher and keep their pitch.
     x0,x1,top,base=340,1068,62,337
     unit=(x1-x0)/4
     s=[text(x0-16,46,'Source of the threshold',23,INK,600,'end')]
@@ -252,7 +252,7 @@ def threshold(t):
         fill=GREEN if j in (1,2) else GRAY
         s+=[text(x0-16,y+8,label,23,INK,anc='end'),f'<rect x="{x0}" y="{y-14:g}" width="{unit*val:g}" height="28" fill="{fill}"/>',text(x0+15+unit*val,y+8,f'{val:.2f}',23,fill,600)]
     s+=[f'<path d="M{x0} {top}V{base}H{x1}" fill="none" stroke="#666e72" stroke-width="2"/>',
-        text((x0+x1)/2,base+66,'Error from a 5% flag rate (percentage points, lower is better)',22,INK,600,'middle')]
+        text((x0+x1)/2,base+66,'Error from a 5% flag rate (percentage points)',22,INK,600,'middle')]
     result=title('A larger reference helped set the alert threshold','At equal plate counts, the advantage disappeared')
     result+=card(s,'External thresholds had 3.33 points of error at matched plate counts and 1.25 with the entire pool. Earlier local runs gave 1.24.')
     i=t.index('<h2 class="s s2"')
