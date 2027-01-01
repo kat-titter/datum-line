@@ -48,7 +48,8 @@ def _plate():
             wells = controls if col in (2, 23) else others
             wells.append(f'<circle cx="{X(col):g}" cy="{Y(row):g}" r="{r}"/>')
     assert len(controls) == 32 and len(others) == 352
-    rows = ''.join(f'<text x="{left - 10}" y="{Y(row) + 7.5:g}" text-anchor="end">{'ABCDEFGHIJKLMNOP'[row]}</text>' for row in range(0, 16, 3))
+    letters = 'ABCDEFGHIJKLMNOP'
+    rows = ''.join(f'<text x="{left - 10}" y="{Y(row) + 7.5:g}" text-anchor="end">{letters[row]}</text>' for row in range(0, 16, 3))
     cols = ''.join(f'<text x="{X(col):g}" y="{top - 8}" text-anchor="middle">{col}</text>' for col in (1, 6, 12, 18, 24))
     ax, ay = X(2), Y(0)
     return f'''<svg viewBox="0 0 1168 430" width="1168" height="430" role="img"
