@@ -63,17 +63,17 @@ def _game(s):
     # Only three bins occur in E1. Fail if any new data would need another bin.
     bins=[('#e0e5e6','0%'),('#85cfb4','&gt;0 to &lt;1%'),('#0a5c46','99–100%')]
     # The key sits in one row under the matrix, on the matrix's left edge, as every other key in the deck sits under its plot.
-    # Rows are 1 px shorter and the header 12 px tighter to make its room. Its baseline is the stain key's, left of it on the page.
+    # Rows are 1 px shorter and the header 12 px tighter to make its room; the top title keeps its whole text box inside the figure. Its baseline is the stain key's, left of it on the page.
     x0,y0,dx,dy,w,h=72,56,29,24,25,20
     xmid=x0+((n-1)*dx+w)/2
     ymid=y0+((n-1)*dy+h)/2
-    texts=[f'<text x="{xmid}" y="17" text-anchor="middle" font-weight="600" fill="#14171a">Predicted lab</text>',
+    texts=[f'<text x="{xmid}" y="21" text-anchor="middle" font-weight="600" fill="#14171a">Predicted lab</text>',
            f'<text transform="translate(21,{ymid}) rotate(-90)" text-anchor="middle" font-weight="600" fill="#14171a">Actual lab</text>']
     cells=[]
     for i,ri in enumerate(order):
         y=y0+i*dy
         accent='fill="#be1e74" font-weight="700"' if str(labs[ri])=='2' else ''
-        texts.append(f'<text x="{x0+i*dx+w/2}" y="43" {accent} text-anchor="middle">{labs[ri]}</text>')
+        texts.append(f'<text x="{x0+i*dx+w/2}" y="45" {accent} text-anchor="middle">{labs[ri]}</text>')
         texts.append(f'<text x="58" y="{y+h/2+7.5}" {accent} text-anchor="end">{labs[ri]}</text>')
         total=sum(raw[ri])
         for j,cj in enumerate(order):
