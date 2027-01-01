@@ -62,16 +62,18 @@ def _game(s):
     assert abs(a['chance']-1/n)<1e-9
     # Only three bins occur in E1. Fail if any new data would need another bin.
     bins=[('#e0e5e6','0%'),('#85cfb4','&gt;0 to &lt;1%'),('#0a5c46','99–100%')]
-    x0,y0,dx,dy,w,h=72,68,29,25,25,21
+    # The key sits in one row under the matrix, on the matrix's left edge, as every other key in the deck sits under its plot.
+    # Rows are 1 px shorter and the header 12 px tighter to make its room. Its baseline is the stain key's, left of it on the page.
+    x0,y0,dx,dy,w,h=72,56,29,24,25,20
     xmid=x0+((n-1)*dx+w)/2
     ymid=y0+((n-1)*dy+h)/2
-    texts=[f'<text x="{xmid}" y="20" text-anchor="middle">Predicted lab</text>',
-           f'<text transform="translate(21,{ymid}) rotate(-90)" text-anchor="middle">Actual lab</text>']
+    texts=[f'<text x="{xmid}" y="17" text-anchor="middle" font-weight="600" fill="#14171a">Predicted lab</text>',
+           f'<text transform="translate(21,{ymid}) rotate(-90)" text-anchor="middle" font-weight="600" fill="#14171a">Actual lab</text>']
     cells=[]
     for i,ri in enumerate(order):
         y=y0+i*dy
         accent='fill="#be1e74" font-weight="700"' if str(labs[ri])=='2' else ''
-        texts.append(f'<text x="{x0+i*dx+w/2}" y="54" {accent} text-anchor="middle">{labs[ri]}</text>')
+        texts.append(f'<text x="{x0+i*dx+w/2}" y="43" {accent} text-anchor="middle">{labs[ri]}</text>')
         texts.append(f'<text x="58" y="{y+h/2+7.5}" {accent} text-anchor="end">{labs[ri]}</text>')
         total=sum(raw[ri])
         for j,cj in enumerate(order):
@@ -81,13 +83,14 @@ def _game(s):
             color=bins[0 if p==0 else 1 if p<.01 else 2][0]
             title=f'Lab {labs[ri]} predicted as lab {labs[cj]}: {v:,} of {total:,} wells ({p:.3%})'
             cells.append(f'<rect class="f" style="animation-delay:{.30+.025*(i+j):.2f}s" x="{x0+dx*j}" y="{y}" width="{w}" height="{h}" rx="4" fill="{color}"><title>{title}</title></rect>')
-    key=['<text x="416" y="85" font-weight="600">Share of row</text>']
-    for i,(color,label) in enumerate(bins):
-        y=105+38*i
-        key.append(f'<rect x="416" y="{y}" width="{w}" height="{h}" rx="4" fill="{color}"/><text x="450" y="{y+18}">{label}</text>')
+    ky=328.5
+    key=[f'<text x="{x0}" y="{ky+17.5}" font-weight="600">Share of row</text>']
+    # Entry starts measured from the printed labels at 22 px: 16 px between entries, 8 px from swatch to label, all inside the 576 px panel.
+    for (color,label),x in zip(bins,(214,297,446),strict=True):
+        key.append(f'<rect x="{x}" y="{ky}" width="{w}" height="{h}" rx="4" fill="{color}"/><text x="{x+w+8}" y="{ky+17.5}">{label}</text>')
     matrix=f'''<div class="stat" style="position:absolute;left:648px;top:204px;width:576px;font:22px Archivo,Helvetica,sans-serif;color:#454c50">
     <div class="lab-score" data-stage="number"><b>{a['balanced_accuracy']:.1%}</b><span data-stage="label">balanced accuracy <span>({a['chance']:.0%} by chance)</span></span></div>
-    <div class="cm"><svg viewBox="0 0 576 348" width="576" height="348" role="img" aria-label="Rows are actual labs and columns are predictions for {a['n_wells']:,} held-out wells. Each row sums to 100 percent." font-size="22" fill="#454c50" style="display:block">
+    <div class="cm"><svg viewBox="0 0 576 352" width="576" height="352" role="img" aria-label="Rows are actual labs and columns are predictions for {a['n_wells']:,} held-out wells. Each row sums to 100 percent." font-size="22" fill="#454c50" style="display:block">
     {''.join(texts)}{''.join(cells)}<g data-stage="key">{''.join(key)}</g></svg></div></div>'''
     s=_sub(s,r'<div class="stat" .*?(?=<div class="foot")',matrix)
     css="""<style id="micro-keys">
