@@ -29,6 +29,10 @@ assert review['count']['hits']==review['drift']['hits']=='5' and review['count']
 def text(x,y,value,size=22,color=GRAY,w=400,anc='start'):
     return f'<text x="{x}" y="{y}" text-anchor="{anc}" font-size="{size}" font-weight="{w}" fill="{color}">{escape(str(value))}</text>'
 
+def rotated(x,y,value,size=22,color=INK,w=600):
+    """A y-axis title, read bottom to top along the left axis and centred on (x, y)."""
+    return f'<text transform="translate({x} {y}) rotate(-90)" text-anchor="middle" font-size="{size}" font-weight="{w}" fill="{color}">{escape(str(value))}</text>'
+
 def horizontal(x,y,x2):
     return f'<path d="M{x} {y}H{x2}" stroke="#cfd6d7" stroke-width="1.5"/>'
 
@@ -232,17 +236,23 @@ def contrast(t):
     return t[:b]+large_pair()+'<div class="s s4" style="position:absolute;inset:0;z-index:5">'+headline+card(s,contrast_alt(),False)+'</div>'+t[b:]
 
 def threshold(t):
-    s=[text(32,51,'Source of the threshold',23,INK,600),text(420,51,'Error from a 5% flag rate (percentage points)',23,INK,600),
-       text(420,84,'Lower is better')]
+    # Row names right-align against the zero line, which is drawn as the y axis. The x title sits under its axis as
+    # quantity and unit on one line, so the rows start 40 px higher and keep their pitch.
+    x0,x1,top,base=340,1068,62,337
+    unit=(x1-x0)/4
+    s=[text(x0-16,46,'Source of the threshold',23,INK,600,'end')]
     for j in range(5):
-        x=420+j*162
-        s+=[f'<path d="M{x} 102V370" stroke="#cdd5d6" stroke-width="1.5"/>',text(x,403,j,anc='middle')]
+        x=x0+j*unit
+        if j:s.append(f'<path d="M{x:g} {top}V{base}" stroke="#cdd5d6" stroke-width="1.5"/>')
+        s+=[f'<path d="M{x:g} {base}v7" stroke="#666e72" stroke-width="2"/>',text(x,base+33,j,anc='middle')]
+    pitch=(base-top)/5
     for j,(code,label) in enumerate([('own_first','Local first run'),('other_matched_first','Other labs, same plate count'),('other_first','Other labs, all first runs'),('own_prior','All earlier local runs'),('local_F','Local statistical model')]):
         val=float(cal[code]['median_pp'])
-        y=128+j*54
+        y=top+pitch*(j+.5)
         fill=GREEN if j in (1,2) else GRAY
-        s+=[text(32,y+8,label,23,INK),f'<rect x="420" y="{y-14}" width="{162*val}" height="28" fill="{fill}"/>',text(435+162*val,y+8,f'{val:.2f}',23,fill,600)]
-    s+=[horizontal(420,370,1068)]
+        s+=[text(x0-16,y+8,label,23,INK,anc='end'),f'<rect x="{x0}" y="{y-14:g}" width="{unit*val:g}" height="28" fill="{fill}"/>',text(x0+15+unit*val,y+8,f'{val:.2f}',23,fill,600)]
+    s+=[f'<path d="M{x0} {top}V{base}H{x1}" fill="none" stroke="#666e72" stroke-width="2"/>',
+        text((x0+x1)/2,base+66,'Error from a 5% flag rate (percentage points)',22,INK,600,'middle')]
     result=title('A larger reference helped set the alert threshold','At equal plate counts, the advantage disappeared')
     result+=card(s,'External thresholds had 3.33 points of error at matched plate counts and 1.25 with the entire pool. Earlier local runs gave 1.24.')
     i=t.index('<h2 class="s s2"')
@@ -255,13 +265,17 @@ def decision(t):
     assert min(ordered,key=lambda r:float(r['agreement']))==late.metric
     first=date.fromisoformat(dates[2])
     last=date.fromisoformat(dates[13])
-    X=lambda d:112+978*(date.fromisoformat(d)-first).days/(last-first).days
+    # The rotated y title starts on the card's 32 px content edge, so the axis moves right to hold it and the tick values.
+    # The last date label ends on the same margin at the right (1136).
+    axis,end=116,1100
+    X=lambda d:axis+20+934*(date.fromisoformat(d)-first).days/(last-first).days
     Y=lambda v:315-(float(v)-.6)*615
-    g=[text(32,46,'Lab 2',24,PINK,600),text(108,46,'Drug response agreement with the first batch',24,INK,600)]
+    g=[text(32,46,'Lab 2',24,PINK,600),text(108,46,'Drug response agreement with the first batch',24,INK,600),
+       rotated(49,192,'Cosine similarity')]
     for n in range(5):
         v=.6+n/10
-        g.extend([horizontal(92,Y(v),1120),text(77,Y(v)+7,f'{v:.1f}',anc='end')])
-    g.append('<path d="M92 69V315H1120" fill="none" stroke="#666e72" stroke-width="2"/>')
+        g.extend([horizontal(axis,Y(v),end),text(axis-15,Y(v)+7,f'{v:.1f}',anc='end')])
+    g.append(f'<path d="M{axis} 69V315H{end}" fill="none" stroke="#666e72" stroke-width="2"/>')
     points=[(X(dates[int(r['run'])]),Y(r['agreement'])) for r in ordered]
     coords=' '.join(f'{x:.1f},{y:.1f}' for x,y in points)
     g.append(f'<polyline points="{coords}" fill="none" stroke="#d875a9" stroke-width="3.5"/>')
@@ -280,8 +294,8 @@ def decision(t):
     for dt in (dates[2],early.date,late.date,dates[13]):
         x=X(dt)
         g.extend([f'<path d="M{x} 315v7" stroke="{GRAY}" stroke-width="2"/>',
-                  f'<text x="{x}" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="20" fill="{GRAY}">{dt}</text>'])
-    g.append(text(604,400,'Batch date',22,INK,600,'middle'))
+                  f'<text x="{x}" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="22" fill="{GRAY}">{dt}</text>'])
+    g.append(text((axis+end)/2,400,'Batch date',22,INK,600,'middle'))
     start=re.search(r'</style>\s*<div[^>]*>',t).end()
     rate=float(late.metric['median'])
     heading=title(f'<span style="color:#ef74ad">{rate:.0%} flagged</span> &nbsp;→&nbsp; Review before pooling',
