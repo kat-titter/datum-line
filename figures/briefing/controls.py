@@ -85,9 +85,10 @@ def clouds(E):
     g.append(line(chance,top,chance,base,INK,2,'5 3'))
     g.append(line(692,385,722,385,INK,2,'5 3')+label(732,392,f'Chance, {h["chance"]:.1%}','start'))
     assert B["field's frame"]['balanced_accuracy']<B['own controls']['balanced_accuracy']<B['as measured']['balanced_accuracy']
+    aligned=B["field's frame"]["balanced_accuracy"]
     desc=(f'Vehicle control: the liquid that carries the compound, with no bioactive molecule in it; DMSO here. {len(wells)} DMSO wells from {n} labs on two principal components, '
           f'as measured and after alignment on DMSO wells. A classifier names the lab from a DMSO well {B["as measured"]["balanced_accuracy"]:.1%} of the time as measured, '
-          f'{B["own controls"]["balanced_accuracy"]:.1%} with each batch scaled to its own controls and {B["field\'s frame"]["balanced_accuracy"]:.1%} after alignment. Chance is {h["chance"]:.1%}.')
+          f'{B["own controls"]["balanced_accuracy"]:.1%} with each batch scaled to its own controls and {aligned:.1%} after alignment. Chance is {h["chance"]:.1%}.')
     return svg(g,desc),len(wells)
 
 def curves(ref,curve):

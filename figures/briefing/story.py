@@ -163,7 +163,7 @@ def summaries():
             g.append(line(40, y + 52 if i else y + 44, 1128, y + 52 if i else y + 44, RULE if i == 0 else 'none'))
     tools = ('CellProfiler', 'Parquet', f'PCA, {K} components', 'Covariance alignment', 'SHA-256')
     g += [line(40, 352, 1128, 352), d.text(40, 396, 'Tools', 22, INK, 700),
-          f'<text x="118" y="396" font-size="22" fill="{GRAY}">' + ''.join(f'<tspan{" dx=\"34\"" if i else ""}>{t}</tspan>' for i, t in enumerate(tools)) + '</text>']
+          f'<text x="118" y="396" font-size="22" fill="{GRAY}">' + ''.join('<tspan' + (' dx="34"' if i else '') + f'>{t}</tspan>' for i, t in enumerate(tools)) + '</text>']
     return page(3, 'Sharing layer: control summaries',
                 f'About {NUMBERS:,} numbers per batch. No images, no drug wells', g,
                 f'Three levels of sharing. Run locally: nothing leaves, a reference summary comes back. Control summaries, the level tested in this talk: the mean and covariance of DMSO wells leave, '
