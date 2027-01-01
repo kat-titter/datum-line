@@ -29,6 +29,10 @@ assert review['count']['hits']==review['drift']['hits']=='5' and review['count']
 def text(x,y,value,size=22,color=GRAY,w=400,anc='start'):
     return f'<text x="{x}" y="{y}" text-anchor="{anc}" font-size="{size}" font-weight="{w}" fill="{color}">{escape(str(value))}</text>'
 
+def rotated(x,y,value,size=22,color=INK,w=600):
+    """A y-axis title, read bottom to top along the left axis and centred on (x, y)."""
+    return f'<text transform="translate({x} {y}) rotate(-90)" text-anchor="middle" font-size="{size}" font-weight="{w}" fill="{color}">{escape(str(value))}</text>'
+
 def horizontal(x,y,x2):
     return f'<path d="M{x} {y}H{x2}" stroke="#cfd6d7" stroke-width="1.5"/>'
 
@@ -255,13 +259,17 @@ def decision(t):
     assert min(ordered,key=lambda r:float(r['agreement']))==late.metric
     first=date.fromisoformat(dates[2])
     last=date.fromisoformat(dates[13])
-    X=lambda d:112+978*(date.fromisoformat(d)-first).days/(last-first).days
+    # The rotated y title starts on the card's 32 px content edge, so the axis moves right to hold it and the tick values.
+    # The last date label ends on the same margin at the right (1136).
+    axis,end=116,1100
+    X=lambda d:axis+20+934*(date.fromisoformat(d)-first).days/(last-first).days
     Y=lambda v:315-(float(v)-.6)*615
-    g=[text(32,46,'Lab 2',24,PINK,600),text(108,46,'Drug response agreement with the first batch',24,INK,600)]
+    g=[text(32,46,'Lab 2',24,PINK,600),text(108,46,'Drug response agreement with the first batch',24,INK,600),
+       rotated(49,192,'Cosine similarity')]
     for n in range(5):
         v=.6+n/10
-        g.extend([horizontal(92,Y(v),1120),text(77,Y(v)+7,f'{v:.1f}',anc='end')])
-    g.append('<path d="M92 69V315H1120" fill="none" stroke="#666e72" stroke-width="2"/>')
+        g.extend([horizontal(axis,Y(v),end),text(axis-15,Y(v)+7,f'{v:.1f}',anc='end')])
+    g.append(f'<path d="M{axis} 69V315H{end}" fill="none" stroke="#666e72" stroke-width="2"/>')
     points=[(X(dates[int(r['run'])]),Y(r['agreement'])) for r in ordered]
     coords=' '.join(f'{x:.1f},{y:.1f}' for x,y in points)
     g.append(f'<polyline points="{coords}" fill="none" stroke="#d875a9" stroke-width="3.5"/>')
@@ -280,8 +288,8 @@ def decision(t):
     for dt in (dates[2],early.date,late.date,dates[13]):
         x=X(dt)
         g.extend([f'<path d="M{x} 315v7" stroke="{GRAY}" stroke-width="2"/>',
-                  f'<text x="{x}" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="20" fill="{GRAY}">{dt}</text>'])
-    g.append(text(604,400,'Batch date',22,INK,600,'middle'))
+                  f'<text x="{x}" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="22" fill="{GRAY}">{dt}</text>'])
+    g.append(text((axis+end)/2,400,'Batch date',22,INK,600,'middle'))
     start=re.search(r'</style>\s*<div[^>]*>',t).end()
     rate=float(late.metric['median'])
     heading=title(f'<span style="color:#ef74ad">{rate:.0%} flagged</span> &nbsp;→&nbsp; Review before pooling',
