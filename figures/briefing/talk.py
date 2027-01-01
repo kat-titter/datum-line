@@ -43,7 +43,7 @@ views={
  ('Control wells','<b>Vehicle-control layout of a 384-well plate.</b> Lab 2, plate 1053597806. Right, one field of well A02','Illustrative plate from Batch 5. Each pink well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
  ('Case study',hero.caption(),hero.detail(),[R18,res('Plate summary','e19-rank-order.json'),('Mechanism',web+'explainers/amg900/')])],
 3:[
- ('DMSO controls','<b>DMSO-treated U2OS cells, 11 laboratories.</b> Intensity is scaled within each laboratory. Field width, 627 µm','Lab 2’s two fields share one intensity scale. Other labs use individual settings. Compare brightness only within the Lab 2 pair.',[pair_link,('Other fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
+ ('DMSO controls','<b>DMSO-treated U2OS cells, 11 laboratories.</b> Intensity is scaled within each laboratory. Field width, 627 µm','Lab 2’s two fields share one intensity scale; compare brightness only within that pair.',[pair_link,('Other fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
  ('Lab identification','<b>Laboratory classification.</b> Fivefold cross-validation by plate (n = 93,228 wells)','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
 4:[
  ('The problem',maps.caption(),maps.detail(),[R2,now('Distances','e23-same-count-different-cells.json'),white]),
@@ -65,6 +65,7 @@ ARROW='<svg aria-hidden="true" viewBox="0 0 24 24" width="0.95em" height="0.95em
 def link(v):
     attrs='' if v[1].startswith('#') else ' target="_blank" rel="noopener"'
     return f'<a href="{v[1]}"{attrs}>{v[0]}&nbsp;{ARROW}</a>'
+LONG_NOTE=180      # characters: two lines beside the source links
 def nav(t,k):
     ink,accent=('#c9cfd1','#3fe0a0') if k in (2,4,5,6) else ('#454c50','#0c7559')
     css="""<style>:host{position:relative}.cue,.cap,.pdf,.pdfv,[aria-hidden="true"][style*="bottom:22px"],[style*="bottom:44px"][style*="width:1168px"],a.doc,.cite,.foot{display:none!important}
@@ -75,10 +76,11 @@ def nav(t,k):
 .dlmeta .sources{flex:none;display:flex;gap:19px;align-items:baseline;white-space:nowrap}
 .dlmeta a,.dlmeta a:visited{color:ACC;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;pointer-events:auto}
 .dlmeta.light{color:#454c50}.dlmeta.light a,.dlmeta.light a:visited,.dlmeta.light .kicker b{color:#0c7559}
-.dlmeta .stage-note{text-wrap:pretty}
+.dlmeta .stage-note,.dlmeta .reader{text-wrap:pretty}
 .dlmeta .reader{display:none}
 :host(.details) .dlmeta .reader{display:inline}
 :host(.details) .dlmeta .stage-note{display:none}
+:host(.details) .dlmeta.long .refrow{flex-direction:column;align-items:flex-start;gap:5px;font-size:15px}
 </style>""".replace('INK',ink).replace('ACC',accent)
     v=views[k]
     for j,(title,caption,info,urls) in enumerate(v):
@@ -92,7 +94,13 @@ def nav(t,k):
         if len(v)>1 and k!=3:
             css+=f'<style>.flow.step-{j} .s:not(.s{j}){{display:none!important}}</style>'
         if len(v)>1:css+=f'<style>.flow:not(.step-{j}) ~ .nav{j}{{display:none!important}}</style>'
-        css+=f'<div class="dlmeta nav{j}{" light" if (k,j) in story.LIGHT else ""}"><div class="kicker"><b>{mark}</b>{title}</div><div class="refrow"><span><span class="stage-note">{caption}</span><span class="reader">{info}</span></span><span class="sources">{"".join(map(link,urls))}</span></div></div>'
+        # Two lines of note fit under a figure. A longer one gets the room from the figure, which steps down to 76% while D is on.
+        # `scale`, not `transform`: the card's entrance animation holds `transform`.
+        long=len(re.sub(r'<[^>]+>|&#?\w+;','.',info))>LONG_NOTE
+        if long:
+            at=f'.flow.step-{j} ' if len(v)>1 else ''
+            css+=f'<style>:host(.details) {at}:is(.fig,.figcard){{scale:.76;transform-origin:0 0}}</style>'
+        css+=f'<div class="dlmeta nav{j}{" light" if (k,j) in story.LIGHT else ""}{" long" if long else ""}"><div class="kicker"><b>{mark}</b>{title}</div><div class="refrow"><span><span class="stage-note">{caption}</span><span class="reader">{info}</span></span><span class="sources">{"".join(map(link,urls))}</span></div></div>'
     return t.replace('</template>',css+'</template>')
 def edit(m):
     t=m[0];k=int(m[1])

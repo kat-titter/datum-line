@@ -55,8 +55,8 @@ assert high=='6 of 11'
 caption=(f"<b>Drug profiles before and after alignment.</b> Left, n = {overall['n']} batches. "
          f"Right, held-out laboratories (n = {e21['n_wells']:,} wells); mean &#916;AUC, {lift['mean']:.3f} (95% CI, {lift['ci95'][0]:.3f}&#8211;{lift['ci95'][1]:.3f}); six &#8805; 0.99 in both arms")
 details=(f"Seven compounds. Plate-centered: each plate&#8217;s DMSO mean subtracted, the baseline for both panels. Left: each lab&#8217;s mean agreement with the other labs&#8217; average response to the same drug; {overall['gain']}/{overall['n']} batches rose (1 means the same response), "
-         f"AMG 900 in {amg_up}/{len(pairs)}. Against each lab&#8217;s own controls alone, {overall['better']}/{overall['n']} batches and {local_wins}/{len(labs)} lab means rose. "
-         f"Nominal lab sign test, <i>p</i> ≈ {p_lab:.3f}; labs share reference data. "
+         f"AMG 900 in {amg_up}/{len(pairs)}. Lab means rose in {wins}/{len(labs)} (nominal two-sided sign test, <i>p</i> ≈ {p_lab:.3f}). "
+         f"Against scaling to each lab&#8217;s own controls, {overall['better']}/{overall['n']} batches and {local_wins}/{len(labs)} lab means rose (<i>p</i> ≈ {p_local:.3f}). Labs share reference data. "
          f"Right: one-vs-rest ROC AUC averaged over compounds, logistic regression trained on ten labs, tested on the eleventh, {e21['n_plates']:,} plates; an AUC of 1 is perfect and 0.5 is chance. {high} labs score 0.99 or more either way, so their gains are smaller than the marks. "
          f"With training labels shuffled the AUC is {shuffled:.3f}. The alignment was learned on DMSO wells only, against the DMSO wells of the other ten labs. It ran on pooled public profiles; no lab sent summaries.")
 

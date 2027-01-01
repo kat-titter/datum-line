@@ -41,7 +41,7 @@ def title(a,b,dark=True):
             f'<span style="color:{"#3fe0a0" if dark else GREEN}">{b}</span></h2>')
 
 def card(labels,alt,dark=True):
-    return ('<svg viewBox="0 0 1168 430" width="1168" height="430" role="img" '
+    return ('<svg class="figcard" viewBox="0 0 1168 430" width="1168" height="430" role="img" '
             f'aria-label="{alt}" style="position:absolute;left:56px;top:204px;font-family:Archivo,Helvetica,sans-serif;font-variant-numeric:tabular-nums">'
             f'<rect width="1168" height="430" rx="16" fill="{PAPER if dark else "#fff"}"/>'
             +''.join(labels)+'</svg>')

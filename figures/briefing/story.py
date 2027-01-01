@@ -31,7 +31,9 @@ def page(step, head, sub, body, alt):
 
 
 # 09 ------------------------------------------------------------------------------------------------------------------
-RHO, N_BATCH = E10['spearman'], E10['n_batches']
+RHO, N_BATCH = E10['spearman'], E10['n_batches']      # within_lab_spearman(): each lab's mean subtracted first, batches permuted inside their lab
+POOLED = load('results/e10-certificate-predicts-answer.json')['sensitivity']['not centred by lab: every batch as one point']['drift_vs_agreement_with_own_baseline']
+assert POOLED['n_batches'] == N_BATCH
 assert RHO < E10['null_5pct'] < 0 and E10['n_labs'] == 11      # more drift, less agreement, beyond the shuffled batches
 FOLD = E19['fold_change_by_lab']['source_2']['AMG900']
 PLATES = E19['plates_by_lab']['source_2']
@@ -57,22 +59,22 @@ def record():
           f'<circle cx="362" cy="{ky - 7}" r="7" fill="{GRAY}"/>', d.text(378, ky, 'File identity', 22, GRAY)]
     g.append(line(808, 34, 808, 396))
     g += [d.text(846, 128, minus(f'{RHO:.2f}'), 72, INK, 700),
-          d.text(846, 176, 'Spearman correlation', 22, INK, 700),
+          d.text(846, 176, 'Within-lab correlation', 22, INK, 700),
           d.text(846, 208, 'Control drift versus', 22, GRAY), d.text(846, 236, 'drug-profile similarity', 22, GRAY),
           d.text(846, 288, f'{N_BATCH} batches, {E10["n_labs"]} labs', 22, GRAY)]
     return page(1, 'A control record lets a reader check a published result',
                 minus(f'More control drift, less drug agreement ({RHO:.2f})'), g,
                 f'Left: a proposed record that travels with one published result, five linked entries: result, plates, control wells, reference, checksums. '
-                f'Right: across {N_BATCH} batches in {E10["n_labs"]} labs, control drift and drug-response agreement had a Spearman correlation of {RHO:.2f}.')
+                f'Right: across {N_BATCH} batches in {E10["n_labs"]} labs, control drift and drug-response agreement had a within-lab Spearman correlation of {RHO:.2f}.')
 
 
 def record_caption():
-    return (f'<b>Control drift and drug-profile reproducibility.</b> Both are measured relative to each laboratory&#8217;s first batch. One-sided permutation test, <i>P</i> = {E10["p_one_sided"]}')
+    return (f'<b>Control drift and drug-profile reproducibility.</b> Spearman correlation within laboratories, both relative to the first batch; one-sided permutation test, <i>P</i> = {E10["p_one_sided"]}')
 
 
 def record_detail():
     return (f'The record is a proposal; no result here measures traceability. The result shown is the median over Lab 2&#8217;s {PLATES} plates, each a ratio to its own DMSO wells; it was not aligned to the reference the record would name. The correlation is between how far a batch&#8217;s DMSO wells sit from the lab&#8217;s own baseline '
-            f'and how closely its drug responses match that baseline: Spearman {minus(f"{RHO:.3f}")}, shuffled batches {minus(str(E10["null_mean"]))} '
+            f'and how closely its drug responses match that baseline, after subtracting each lab&#8217;s mean: Spearman {minus(f"{RHO:.3f}")}; without that step, {minus(str(POOLED["spearman"]))}. Batches shuffled within their lab give {minus(str(E10["null_mean"]))} '
             f'(5th percentile {minus(str(E10["null_5pct"]))}), one-sided p = {E10["p_one_sided"]}. '
             f'Against the other labs&#8217; responses the correlation is {minus(str(load("results/e10-certificate-predicts-answer.json")["inside_labs"]["drift_vs_agreement_with_field"]["spearman"]))}. '
             f'The repository already pins the JUMP metadata commit ({PIN[:7]}) and lists SHA-256 checksums for the benchmark files.')

@@ -96,7 +96,7 @@ def caption():
 
 def detail():
     n, a = results('e19-rank-order.json')['settings'], results('e19-rank-order.json')['amg900']
-    return (f'AMG 900 at {n["dose_um"]} &#181;M against each plate&#8217;s own DMSO wells, {n["n_wells"]:,} wells on {n["n_plates"]:,} plates. '
+    return (f'AMG 900 at {n["dose_um"]} &#181;M against each plate&#8217;s own DMSO wells, {n["n_plates"]:,} plates. '
             f'Bars are the released nuclear area feature, each lab&#8217;s median over its plates: {a["fold_change_min"]}&#215; to {a["fold_change_max"]}&#215;, median {a["fold_change_median"]}&#215;. '
             'The crops are the median cell of three plates per lab. '
             'The chain is a summary: a treated cell can also form several nuclei.')
