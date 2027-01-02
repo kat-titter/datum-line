@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 from parts import set_meta
-from . import anomaly, founder, micro, map as maps, controls, business, other, alignment, decision, workflow, route
+from . import anomaly, founder, micro, map as maps, controls, business, other, alignment, decision, workflow, route, story, hero
 root=Path(__file__).resolve().parents[2]
 repo='https://github.com/kat-titter/datum-line/'
 web='https://kat-titter.github.io/datum-line/'
@@ -35,26 +35,29 @@ R18=res('Cell images','e18-median-cell.json')
 views={
 1:[
  ('Founder','','The patent summaries link to all four grants.',[]),
- ('Same question, every lab','A U2OS cell from Lab 2, grown with DMSO and no drug.','DMSO is the solvent control. The image shows a representative cell from Lab 2.',[R18,data]),
- ('Time and money','Kat Titterton estimates the cost and delay based on her screening experience.','Kat Titterton estimates $50,000 per run and three runs a week. Waiting for advice or repeating a screen can take months.',[res('Image credits','search-tiles.json')]),
- ('Batch images','Each field spans 647 µm. Both use the same intensity scale.','Plates 1086293386 and 1086290477. Staining, imaging and cell state can all change the signal. Each field is one example.',[('Batch 7',web+'figures/assets/lab2/batch-7.jpg'),('Batch 11',web+'figures/assets/lab2/batch-11.jpg'),source_link]),
+ ('Same question, every lab','<b>Vehicle-treated U2OS cell, Lab 2.</b> DNA, pink; actin, Golgi and membrane, green','DMSO is the solvent control. The image shows a representative cell from Lab 2.',[R18,data]),
+ ('Time and money','<b>Sources of a control reference.</b> Cost and delay are estimates from screening experience, not measurements','Kat Titterton estimates $50,000 per run and three runs a week. Waiting for advice or repeating a screen can take months.',[res('Image credits','search-tiles.json')]),
+ ('Batch images','<b>DMSO-treated U2OS cells, Lab 2.</b> Acquired five weeks apart; identical intensity scaling. Field width, 647 µm','Plates 1086293386 and 1086290477. Staining, imaging and cell state can all change the signal. Each field is one example.',[('Batch 7',web+'figures/assets/lab2/batch-7.jpg'),('Batch 11',web+'figures/assets/lab2/batch-11.jpg'),source_link]),
  ('Batch comparison',decision.count_note,decision.count_detail,[pair_link,res('Plate counts','cell-count-1053600681.csv'),now('Features','e23-feature-shifts.csv'),('Statistics',analysis+'#plate-counts')])],
 2:[
- ('Control wells','Lab 2, plate 1053597806. DMSO is the solvent used to deliver a drug.','Illustrative plate from Batch 5. Each pink well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
- ('Positive control','Representative cells above each lab’s median response across plates','The crops show representative cells. Each bar summarizes nuclear area across plates at one lab.',[R18,res('Plate summary','e19-rank-order.json'),prod])],
+ ('Control wells','<b>Vehicle-control layout of a 384-well plate.</b> Lab 2, plate 1053597806. Right, one field of well A02','Illustrative plate from Batch 5. Each pink well received DMSO without a test drug. The image shows one field in well A02.',[('Image',repo+'blob/main/figures/assets/tile-composite/source_2.jpg'),data,prod]),
+ ('Case study',hero.caption(),hero.detail(),[R18,res('Plate summary','e19-rank-order.json'),('Mechanism',web+'explainers/amg900/')])],
 3:[
- ('DMSO controls','U2OS cells in DMSO. Each field spans 627 µm.','Lab 2’s two fields share one intensity scale. Other labs use individual settings. Compare brightness only within the Lab 2 pair.',[pair_link,('Other fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
- ('Lab identification','93,228 wells across five held-out plate groups','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
+ ('DMSO controls','<b>DMSO-treated U2OS cells, 11 laboratories.</b> Intensity is scaled within each laboratory. Field width, 627 µm','Lab 2’s two fields share one intensity scale; compare brightness only within that pair.',[pair_link,('Other fields',repo+'blob/main/figures/assets/tile-composite/fields.json'),data,white]),
+ ('Lab identification','<b>Laboratory classification.</b> Fivefold cross-validation by plate (n = 93,228 wells)','Logistic regression used 3,773 features. Rows show the distribution of predictions for each true lab. Each plate appears in only one fold.',[R1,data])],
 4:[
- ('Reference map','One dot is one DMSO well. A numbered ring is a lab’s average.',maps.detail(),[R2,now('Distances','e23-same-count-different-cells.json'),white]),
- ('Batch drift','Both traces use lab 2’s first batch as the baseline','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
- ('Control check','Four test wells per plate. Median and 10th–90th percentiles over 100 splits','In the fields shown, Batch 11 had 8.9× the mean raw DNA intensity and 9.1× the cell body signal of Batch 7. The model flags unusual profiles.',[pair_link,('Batches',results('by_batch')),('Intensity',analysis+'#raw-intensity'),('Methods',analysis)])],
+ ('The problem',maps.caption(),maps.detail(),[R2,now('Distances','e23-same-count-different-cells.json'),white]),
+ ('Batch drift','<b>Control drift and drug-profile similarity, Lab 2.</b> Both are measured relative to the first batch. Spearman correlation is within laboratories','A flag means most plates were closer to another lab’s baseline. We centered values within labs before calculating the correlation.',[R9,R10,white]),
+ ('Control check','<b>Outlier detection in DMSO wells, one-class SVM.</b> Bars, median; error bars, 10th–90th percentiles of 100 random splits','In the fields shown, Batch 11 had 8.9× the mean raw DNA intensity and 9.1× the cell body signal of Batch 7. The model flags unusual profiles.',[pair_link,('Batches',results('by_batch')),('Intensity',analysis+'#raw-intensity'),('Methods',analysis)])],
 5:[
- ('Aligned controls','38,063 held-out wells, 601 shown','We held out entire plates when testing the linear classifier. Adding squared features raised balanced accuracy to 44.3%.',[res('Map data','e22-points.csv'),R20,white]),
- ('DMSO alignment',alignment.caption,alignment.details,[res('JUMP data','e12-points.csv'),('Statistics',analysis+'#agreement-across-labs'),white]),
- ('Reference size','Each added lab also contributes more wells','Left, 400 draws per size. Right, three per size and one at ten labs. Shading shows variation across draws.',[R13,R20,res('Batch data','e20-points.csv')]),
- ('Threshold calibration','6,584 DMSO wells, 11 labs and 100 splits','Each method scored the same wells in the same two-dimensional projection. The local statistical model uses an F distribution.',[('Calibration data',results('calibration')),('Methods',analysis),white])],
-6:[('Proposed review','Cosine similarity to the first batch. Higher values indicate closer agreement.','Inspect the five plates and check the reference drugs. With one review per lab, profile drift and cell count each found the weakest batch in 5 of 11 labs.',[('Batch data',results('by_batch')),('Review test',results('triage')),prod])],
+ ('The solution',controls.caption,controls.method,[res('Map data','e22-points.csv'),R20,white]),
+ ('What a lab gets',alignment.caption,alignment.details,[res('Batch data','e12-points.csv'),res('Model data','e21-auc-lift.json'),white]),
+ ('Reference size','<b>Reference stability by number of laboratories.</b> Lines, mean; shading, 10th–90th percentiles of random laboratory subsets','Left, 400 draws per size. Right, three per size and one at ten labs. Shading shows variation across draws.',[R13,R20,res('Batch data','e20-points.csv')]),
+ ('Threshold calibration','<b>Calibration of the alert threshold.</b> Deviation from a nominal 5% flag rate (n = 6,584 DMSO wells, 11 laboratories, 100 random splits)','Each method scored the same wells in the same two-dimensional projection. The local statistical model uses an F distribution.',[('Calibration data',results('calibration')),('Methods',analysis),white])],
+6:[('Proposed review','<b>Drug-profile reproducibility, Lab 2.</b> Cosine similarity to the first batch','Inspect the five plates and check the reference drugs. With one review per lab, profile drift and cell count each found the weakest batch in 5 of 11 labs.',[('Batch data',results('by_batch')),('Review test',results('triage')),prod]),
+ ('Control record',story.record_caption(),story.record_detail(),[res('Batch data','e10-certificate-predicts-answer.json'),('Checksums',repo+'blob/main/benchmark/SHA256SUMS'),white]),
+ ('Benchmark playground',story.playground_caption(),story.playground_detail(),[('Playground',web+'benchmark/'),res('Variance data','e22-variance-by-factor.json'),('Scores',repo+'blob/main/benchmark/scores.json')]),
+ ('Sharing layer',story.summaries_caption(),story.summaries_detail(),[('Method',repo+'blob/main/analysis/e12_field_normalization.py'),res('Result','e12-field-normalization.json'),white])],
 7:[('Existing tools','','The lab supplies identity and contamination results. Datum Line would combine them with plate checks and a comparison across labs.',[('Landscape',docs('landscape'))])],
 8:[('Funding','','Pre-revenue. The 18-month budget includes $884,000 in planned costs and the same amount in contingency, rounded to $1.8M.',[('Budget',arc(21)),('Roadmap',docs('roadmap')),('Funding options',docs('funders'))])],
 10:[('Appendix','','',[])]}
@@ -62,6 +65,7 @@ ARROW='<svg aria-hidden="true" viewBox="0 0 24 24" width="0.95em" height="0.95em
 def link(v):
     attrs='' if v[1].startswith('#') else ' target="_blank" rel="noopener"'
     return f'<a href="{v[1]}"{attrs}>{v[0]}&nbsp;{ARROW}</a>'
+LONG_NOTE=180      # characters: two lines beside the source links
 def nav(t,k):
     ink,accent=('#c9cfd1','#3fe0a0') if k in (2,4,5,6) else ('#454c50','#0c7559')
     css="""<style>:host{position:relative}.cue,.cap,.pdf,.pdfv,[aria-hidden="true"][style*="bottom:22px"],[style*="bottom:44px"][style*="width:1168px"],a.doc,.cite,.foot{display:none!important}
@@ -71,21 +75,32 @@ def nav(t,k):
 .dlmeta .refrow{position:absolute;left:56px;right:56px;bottom:29px;display:flex;align-items:center;justify-content:space-between;gap:26px;min-height:33px}
 .dlmeta .sources{flex:none;display:flex;gap:19px;align-items:baseline;white-space:nowrap}
 .dlmeta a,.dlmeta a:visited{color:ACC;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;pointer-events:auto}
+.dlmeta.light{color:#454c50}.dlmeta.light a,.dlmeta.light a:visited,.dlmeta.light .kicker b{color:#0c7559}
+.dlmeta .stage-note,.dlmeta .reader{text-wrap:pretty}
 .dlmeta .reader{display:none}
 :host(.details) .dlmeta .reader{display:inline}
 :host(.details) .dlmeta .stage-note{display:none}
+:host(.details) .dlmeta.long .refrow{flex-direction:column;align-items:flex-start;gap:5px;font-size:15px}
 </style>""".replace('INK',ink).replace('ACC',accent)
     v=views[k]
     for j,(title,caption,info,urls) in enumerate(v):
         mark=route.names[k,j]
         if caption:
-            caption=f'<b>Fig. {mark.lstrip("0")}</b>&ensp;{caption}'
+            # A legend: bold title, panels in order, n and interval. A quantity never breaks from its sign or unit.
+            caption=re.sub(r'(?<=\bn) = |(?<=<i>P</i>) = ','&nbsp;=&nbsp;',re.sub(r'(?<=\d) (?=µ|&#181;)','&nbsp;',caption))
+            caption=f'<b>Fig. {mark.lstrip("0")} |</b> {caption}.'
         if mark.startswith('A') and k!=10:
             urls=[*urls,('Appendix','#A0')]
         if len(v)>1 and k!=3:
             css+=f'<style>.flow.step-{j} .s:not(.s{j}){{display:none!important}}</style>'
         if len(v)>1:css+=f'<style>.flow:not(.step-{j}) ~ .nav{j}{{display:none!important}}</style>'
-        css+=f'<div class="dlmeta nav{j}"><div class="kicker"><b>{mark}</b>{title}</div><div class="refrow"><span><span class="stage-note">{caption}</span><span class="reader">{info}</span></span><span class="sources">{"".join(map(link,urls))}</span></div></div>'
+        # Two lines of note fit under a figure. A longer one gets the room from the figure, which steps down to 76% while D is on.
+        # `scale`, not `transform`: the card's entrance animation holds `transform`.
+        long=len(re.sub(r'<[^>]+>|&#?\w+;','.',info))>LONG_NOTE
+        if long:
+            at=f'.flow.step-{j} ' if len(v)>1 else ''
+            css+=f'<style>:host(.details) {at}:is(.fig,.figcard){{scale:.76;transform-origin:0 0}}</style>'
+        css+=f'<div class="dlmeta nav{j}{" light" if (k,j) in story.LIGHT else ""}{" long" if long else ""}"><div class="kicker"><b>{mark}</b>{title}</div><div class="refrow"><span><span class="stage-note">{caption}</span><span class="reader">{info}</span></span><span class="sources">{"".join(map(link,urls))}</span></div></div>'
     return t.replace('</template>',css+'</template>')
 def edit(m):
     t=m[0];k=int(m[1])
@@ -97,14 +112,14 @@ def edit(m):
         t=t.replace('AMG900 enlarged nuclei in all 11 labs','Nuclei were larger with AMG900 in all 11 labs')
         t=t.replace('How AMG900 blocks cell division','How AMG900 affects cell division')
         t=t.replace('>Share per row</span>','>Row share</span>')
-    if k==2:t=workflow.transform(t).replace('AMG900','AMG 900')
+    if k==2:t=hero.transform(workflow.transform(t).replace('AMG900','AMG 900'))
     if k==4:
         t=maps.transform(t,k).replace('As control cells drift from baseline,','Greater drift in DMSO controls').replace('drug responses become less reproducible','tracked with less reproducible drug responses')
     if k==5:
         t=controls.transform(t,k)
         t=decision.threshold(alignment.replace_chart(t))
         t=t.replace('From one lab to five, maps differ 55% less','Five-lab maps differ 55% less than one-lab maps').replace('Drug response agreement then levels off','Agreement on known drugs rose most at first')
-    if k==6:t=decision.decision(t)
+    if k==6:t=story.add(decision.decision(t))
     if k in (7,8):
         t=business.transform(t,k)
         if k==8:
@@ -129,6 +144,7 @@ def edit(m):
 
 def render(s):
     s,_=set_meta(s,'Founder',{'tag':[v[0] for v in views[1]]})
+    s,_=set_meta(s,'Product',{'tag':[v[0] for v in views[6]]})
     s=re.sub(r'<template id="t(\d+)">.*?</template>',edit,s,flags=re.S)
     s=s.replace('["The map", "The proof"]','["The map", "The proof", "Control check"]')
     s=s.replace('["The alignment", "The actives", "The standard"]','["The alignment", "The actives", "The standard", "Threshold calibration"]')

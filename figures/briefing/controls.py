@@ -3,8 +3,21 @@ import csv, json, re
 from pathlib import Path
 from html import escape
 
+from .map import corner
+
 R = Path(__file__).resolve().parents[2]/'results'
 INK, SOFT, PINK, GREEN, DARK, GRID='#14171a','#454c50','#be1e74','#0f8f6c','#0c7559','#d3d8da'
+# The method as run (analysis/e12_field_normalization.py: K, SHRINK, batch_move), named in the figure legend and spelled out in the D note.
+E12=json.loads((R/'e12-field-normalization.json').read_text())
+assert (E12['k'],E12['shrink'])==(200,0.2)
+caption=("<b>CORAL-type covariance alignment of DMSO profiles.</b> Left, PCA (n = 601 of 38,063 wells). "
+         "Right, logistic regression, fivefold cross-validation by plate")
+NAMED=json.loads((R/'e20-alignment-by-labs.json').read_text())['named']['balanced_accuracy']
+CENTRED=NAMED["plate's DMSO mean removed"]['balanced_accuracy']
+assert NAMED["field's frame"]['balanced_accuracy']<CENTRED<NAMED['as measured']['balanced_accuracy']
+# Centre on the plate, covariance from the batch, reference from every lab (e20 and e22 call e12.frame with no lab left out).
+method=(f"Per well, x′ = C_all^½ C_batch^−½ (x − m_plate): m_plate is the mean of the plate’s fitting DMSO wells, C_batch the covariance of the batch’s, shrunk {E12['shrink']} toward C_all, that of all 11 labs’, in {E12['k']} principal components "
+        f'of features z-scored on all labs’ DMSO wells. Half of each batch’s DMSO wells, chosen at random, fit m_plate and C_batch; the other half are shown and classified. The shared space and C_all use both halves, so the classified wells also shape the transform. Removing the plate mean alone brings lab identification to {CENTRED:.1%}. Whole plates were held out for the linear classifier. Both panels share two components; their variance shares are not stored. Squared features raise aligned accuracy to 44.3%.')
 def label(x,y,t,anchor='middle',weight=400,fill=SOFT,px=22):
     return f'<text x="{x:g}" y="{y:g}" text-anchor="{anchor}" font-size="{px}" fill="{fill}" font-weight="{weight}">{escape(str(t))}</text>'
 def line(x,y,X,Y,c=GRID,w=1.5,dash=''):
@@ -12,45 +25,66 @@ def line(x,y,X,Y,c=GRID,w=1.5,dash=''):
     return f'<line x1="{x:g}" y1="{y:g}" x2="{X:g}" y2="{Y:g}" stroke="{c}" stroke-width="{w}"{d}/>'
 def svg(parts,desc):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1132 406" role="img" aria-label="{escape(desc)}" style="display:block;width:100%;height:100%;font-family:Archivo,Helvetica,sans-serif">{"".join(parts)}</svg>'
+def gloss(y,term,words):
+    """One row of the two-row glossary above the figure: the term, then its plain-word meaning."""
+    return label(0,y,term,'start',700,INK)+label(190,y,words,'start')
+
 def clouds(E):
+    """Talk view 06. Two terms defined, the same DMSO wells before and after alignment, and how often a classifier names the lab.
+
+    Both panels share one scale and the first two components of the frame (results/e22-points.csv); no variance share is stored
+    for them, so the caption gives none."""
     with (R/'e22-points.csv').open() as f:
         wells=sorted((r for r in csv.DictReader(f) if r['drug']=='DMSO'),key=lambda r:r['lab']=='source_2')
     h=E['named']
     B=h['balanced_accuracy']
     n=h['n_labs']
     assert len({v['lab'] for v in wells})==n
-    g=[]
-    for i,(mode,head) in enumerate([('measured','Before alignment'),('field','After alignment')]):
-        x=75+331*i
-        g.append(label(x+156,46,head,weight=700,fill=INK,px=24))
-        def X(a):return x+156+1.64*a
-        def Y(a):return 207-1.64*a
-        g.append(f'<rect x="{x}" y="79" width="312" height="236" rx="4" fill="#eceeef"/>')
-        g.extend([line(x,207,x+312,207),line(x+156,79,x+156,315)])
-        for k in (-80,0,80):g.append(label(X(k),343,str(k).replace('-','−')))
-        if not i:
-            for k in (-50,0,50):g.append(label(x-8,Y(k)+7,str(k).replace('-','−'),'end'))
-            g.append(label(0,0,'PC2',weight=600).replace('<text ', '<text transform="translate(19 202) rotate(-90)" '))
-        g.append(label(x+156,373,'PC1',weight=600))
-        for r in wells:
-            cx,cy=X(float(r[mode+'_pc1'])),Y(float(r[mode+'_pc2']))
-            assert x<cx<x+312 and 79<cy<315
-            c=PINK if r['lab']=='source_2' else GREEN
-            g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3.2" fill="{c}" opacity=".67"/>')
-    for x,c,s in [(198,PINK,'Lab 2'),(315,GREEN,'Other labs')]:
-        g.append(f'<circle cx="{x}" cy="392" r="6" fill="{c}"/>'+label(x+15,399,s,'start'))
-    g.append(label(464,399,'1 dot = 1 DMSO well','start'))
-    g.extend([line(740,24,740,381),label(940,46,'Lab identification',weight=700,fill=INK,px=24),label(940,76,'Balanced accuracy')])
-    for i,(t,key) in enumerate([('As measured','as measured'),('Local DMSO','own controls'),('Aligned DMSO',"field's frame")]):
-        y=123+i*88
+    g=[gloss(24,'Vehicle control','the liquid that carries the compound, with no bioactive molecule in it. DMSO here'),
+       gloss(56,'Alignment','match each batch’s DMSO wells to a shared reference, then move its drug wells the same way'),
+       line(0,76,1132,76)]
+    top,bottom,wide,s=112,337,308,1.46
+    mid=(top+bottom)/2
+    AXIS='#666e72'
+    for i,(mode,head) in enumerate([('measured','As measured'),('field','Aligned')]):
+        x=344*i
+        def X(a):return x+s*(a+123)
+        def Y(a):return top+s*(75-a)
+        spots=[(X(float(r[mode+'_pc1'])),Y(float(r[mode+'_pc2'])),PINK if r['lab']=='source_2' else GREEN) for r in wells]
+        assert all(x<px<x+wide and top<py<bottom for px,py,_ in spots)
+        g.append(label(x+wide/2,100,head,weight=700,fill=INK))
+        g.append(f'<rect x="{x}" y="{top}" width="{wide}" height="{bottom-top}" fill="#eceeef"/>')
+        g.append(corner(x+14,bottom-16,22,[(px,py) for px,py,_ in spots]))
+        g.extend(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3" fill="{c}" opacity=".67"/>' for px,py,c in spots)
+    g.append(f'<path d="M312 {mid}h17" stroke="{INK}" stroke-width="2.4"/><path d="M338 {mid}l-11 -7v14Z" fill="{INK}"/>')
+    # The key, under the x title at the plot block's left edge: the two colours, then what one dot is.
+    for x,c,t in [(8,PINK,'Lab 2'),(104,GREEN,f'{n-1} other labs'),(300,SOFT,'DMSO well')]:
+        g.append(f'<circle cx="{x}" cy="385" r="6" fill="{c}"/>'+label(x+14,392,t,'start'))
+    # How often a classifier names the lab from a control well: three bars on one axis, chance drawn across them.
+    x0,per=848,2.0
+    g.append(label(690,100,'Laboratory classification',weight=700,fill=INK,anchor='start'))
+    rows=[('As measured','as measured'),('Z-scored','own controls'),('Aligned',"field's frame")]
+    for i,(t,key) in enumerate(rows):
+        y=124+i*54
         a=B[key]['balanced_accuracy']
-        col=DARK if i==2 else INK
-        g.append(label(776,y,t,'start',500,col)+label(1105,y,f'{a:.1%}','end',700,col))
-        g.append(f'<rect x="776" y="{y+12}" width="329" height="20" rx="3" fill="#e3e7e8"/><rect x="776" y="{y+12}" width="{329*a:.2f}" height="20" rx="3" fill="{GREEN if i==2 else "#818c90"}"/>')
-        xx=776+329*h['chance']
-        g.append(line(xx,y+6,xx,y+38,INK,2,'5 3'))
-    g.append(line(847,369,875,369,INK,2,'5 3')+label(885,376,f'Chance {h["chance"]:.1%}','start'))
-    desc=f'{len(wells)} DMSO wells from {n} labs, before and after alignment. Lab identification from control wells by logistic regression.'
+        last=i==len(rows)-1
+        col=DARK if last else INK
+        g.append(label(x0-12,y+22,t,'end',600 if last else 400,col))
+        g.append(f'<rect x="{x0}" y="{y}" width="{per*100*a:.1f}" height="30" fill="{GREEN if last else "#818c90"}"/>')
+        g.append(label(x0+per*100*a+8,y+22,f'{a:.1%}','start',700,col))
+    base=276
+    chance=x0+per*100*h['chance']
+    g.append(f'<path d="M{x0} {top}V{base}H{x0+per*100}" fill="none" stroke="{AXIS}" stroke-width="2"/>')
+    for k in (0,50,100):
+        g.append(line(x0+per*k,base,x0+per*k,base+7,AXIS,2)+label(x0+per*k,base+30,k))
+    g.append(label(x0+per*50,base+58,'Balanced accuracy (%)',weight=600,fill=INK))
+    g.append(line(chance,top,chance,base,INK,2,'5 3'))
+    g.append(line(692,385,722,385,INK,2,'5 3')+label(732,392,f'Chance, {h["chance"]:.1%}','start'))
+    assert B["field's frame"]['balanced_accuracy']<B['own controls']['balanced_accuracy']<B['as measured']['balanced_accuracy']
+    aligned=B["field's frame"]["balanced_accuracy"]
+    desc=(f'Vehicle control: the liquid that carries the compound, with no bioactive molecule in it; DMSO here. {len(wells)} DMSO wells from {n} labs on two principal components, '
+          f'as measured and after alignment on DMSO wells. A classifier names the lab from a DMSO well {B["as measured"]["balanced_accuracy"]:.1%} of the time as measured, '
+          f'{B["own controls"]["balanced_accuracy"]:.1%} with each batch scaled to its own controls and {aligned:.1%} after alignment. Chance is {h["chance"]:.1%}.')
     return svg(g,desc),len(wells)
 
 def curves(ref,curve):
@@ -110,8 +144,9 @@ def transform(t:str,k:int)->str:
         m=t.index('</span>',start)+len('</span>')
         end=t.index('</span></div>',m)
         t=t[:m]+' '+caption+t[end:]
-    rewrite(0,'Aligned on DMSO controls, the labs fall together',f'Lab identification fell from {old:.1%} to {new:.1%} (chance {e["named"]["chance"]:.1%})',chart,
-            f'Same {n} wells on two principal components. Lab 2 oversampled for display (e22). Logistic regression on 38,063 held-out wells from 11 labs, five folds by plate. Both methods share a PCA basis. Squared features raise aligned accuracy to 44.3% (e20). JUMP [7].')
+    rewrite(0,'Solution: align every batch on its vehicle control',f'Lab identification fell from {old:.1%} to {new:.1%} (chance {e["named"]["chance"]:.1%})',chart,
+            f'Same {n} wells on two principal components. Lab 2 oversampled for display (e22). Logistic regression on 38,063 held-out wells from 11 labs, five folds by plate. Both methods share a PCA basis. '
+            'Method (e12): covariance alignment on controls, CORAL-style. Features are z-scored on all labs’ DMSO wells and projected on their first 200 principal components; each well is centred on its plate’s DMSO mean, then the batch’s DMSO covariance, shrunk 0.2 toward that of all labs, is moved onto it, and the same move is applied to its drug wells. Squared features raise aligned accuracy to 44.3% (e20). JUMP [7].')
     rewrite(2,f'From one lab to five, maps differ {fall:.0%} less','Drug response agreement then levels off',curves(ref,e['curve']),
             'Left, distance between disjoint lab sets falls from 6.22 to 2.80 over 400 draws per size (e13). Right, similarity to other labs’ drug responses rises from 0.756 to 0.782, up in 118 of 125 batches (e20). Shading spans draws of labs. One draw at ten. JUMP [7].')
     return t

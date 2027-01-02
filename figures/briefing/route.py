@@ -3,10 +3,11 @@ import json
 import re
 
 # (Source template, reveal) pairs. A reveal counts as a full view in the timing budget.
-# The talk reads as one chain: same count, different features, the control check, the batch on the map,
-# each lab's own baseline, then the labs aligned on their controls.
-CORE=[(0,0),(1,0),(1,1),(1,2),(1,4),(4,2),(4,0),(3,0),(5,0),(2,1),(5,1),(7,0),(8,0),(9,0)]
-EXTRA=[(10,0),(1,3),(6,0),(2,0),(3,1),(4,1),(5,2),(5,3)]
+# The solution carries the talk: the problem in one view (the map), alignment on the vehicle control, the AMG 900 case and
+# what alignment does for drug wells, then the record, the playground and the sharing layer (template 6, views 1 to 3).
+# The count and feature families, the control check and the eleven fields moved to the appendix after A7, so A1 to A7 keep their codes.
+CORE=[(0,0),(1,0),(1,1),(1,2),(4,0),(5,0),(2,1),(5,1),(6,1),(6,2),(6,3),(7,0),(8,0),(9,0)]
+EXTRA=[(10,0),(1,3),(6,0),(2,0),(3,1),(4,1),(5,2),(5,3),(1,4),(4,2),(3,0)]
 names={v:f'{n:02}' for n,v in enumerate(CORE,1)}
 names.update({v:f'A{n}' for n,v in enumerate(EXTRA)})
 assert len(names)==len(CORE)+len(EXTRA)
@@ -15,6 +16,7 @@ LAST_TALK=names[CORE[-1]]
 def install(s):
     meta=json.loads(re.search(r'const META=(\[.*?\]);',s,re.S)[1])
     all_views={(i,j) for i,m in enumerate(meta) for j in range(len(m['steps']['tag']) if m['steps'] else 1)}
+    assert len(names)==len(CORE)+len(EXTRA), 'a view is listed twice'
     assert set(names)==all_views, all_views.symmetric_difference(names)
     pages=[[i,j,key] for (i,j),key in names.items()]
     s=s.replace('Evidence shown is public JUMP Cell Painting data (CC0). Click, or press the space bar or an arrow, for the next view or slide; press D for sources and figure legends; scroll to browse.',
@@ -50,6 +52,8 @@ SCRIPT=r"""
 // Each view has its own scroll position. The appendix is mounted only on request.
 const legacy=Object.fromEntries(ROUTE.map(([i,s,id])=>[String(i+1).padStart(2,'0')+String.fromCharCode(97+s),id]));
 const appendix=id=>id.startsWith('A');
+// A link drawn inside an SVG reports its tag name in lower case.
+const pressable=el=>/^(a|button)$/i.test(el.tagName);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const lastTalk=ROUTE.filter(([,,id])=>!appendix(id)).at(-1)[2];
 let extra=null,returnTo=lastTalk,tgt=null,last=0;
@@ -100,7 +104,7 @@ function mount(open){
     const n=secs.length;
     if(id!==(open?ROUTE.at(-1)[2]:lastTalk))st.classList.add('click');
     st.addEventListener('click',e=>{
-      if(e.defaultPrevented||e.composedPath().some(el=>['A','BUTTON'].includes(el.tagName)))return;
+      if(e.defaultPrevented||e.composedPath().some(pressable))return;
       go(n+1);
     });
     box.appendChild(st);sec.appendChild(box);deck.appendChild(sec);
@@ -132,7 +136,7 @@ function visit(id){
 jump();
 addEventListener('hashchange',jump);
 addEventListener('click',e=>{
-  const a=e.composedPath().find(el=>el.tagName==='A');
+  const a=e.composedPath().find(el=>/^a$/i.test(el.tagName));
   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   const href=a.getAttribute('href');
   if(href&&href.startsWith('#')){
@@ -144,7 +148,7 @@ for(const key of ['wheel','touchstart','pointerdown'])addEventListener(key,()=>{
 addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key;
-  if((k==='Enter'||k===' ')&&e.composedPath().some(n=>n.tagName==='A'||n.tagName==='BUTTON'))return;
+  if((k==='Enter'||k===' ')&&e.composedPath().some(pressable))return;
   const base=Date.now()-last<700&&tgt!==null?tgt:cur();
   if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(base+1);}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();go(base-1);}

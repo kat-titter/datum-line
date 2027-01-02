@@ -34,20 +34,20 @@ The **five-minute talk** has fourteen views, including all reveals. The suggeste
 | 02 | Introduce the founder and her experience in high-content imaging | 20 s | 0:30 |
 | 03 | Do my cells look “normal”? | 10 s | 0:40 |
 | 04 | Show how labs look for comparisons and what it can cost to guess or wait | 20 s | 1:00 |
-| 05 | Two batches with the same nuclei count. Stain brightness, texture and nuclear shape moved | 30 s | 1:30 |
-| 06 | The control check flags Batch 11. Cell count alone misses this change in the controls | 20 s | 1:50 |
-| 07 | On the map of control wells, Batch 11 sits far from Batch 7. Each lab forms its own group | 25 s | 2:15 |
-| 08 | Show the 11 JUMP labs. Lab 2 appears twice so viewers can compare its batches | 20 s | 2:35 |
-| 09 | Aligned on their DMSO controls, the labs fall together | 20 s | 2:55 |
-| 10 | Compare the paired images and quantify the effect of [AMG 900](explainers/amg900/index.html) on nuclear area | 30 s | 3:25 |
-| 11 | Explain what improved after alignment and what the pilot still needs to test | 30 s | 3:55 |
+| 05 | The problem: control cells vary inside a lab and between labs. Batch 11 sits far from Batch 7 at a similar cell count | 25 s | 1:25 |
+| 06 | The solution: align every batch on its vehicle control (DMSO). A linear classifier then names the lab 11.8% of the time, close to the 9.1% expected by chance | 30 s | 1:55 |
+| 07 | Case study: [AMG 900](explainers/amg900/index.html) enlarges nuclei in all 11 labs, with the mechanism in three steps | 30 s | 2:25 |
+| 08 | What aligning on control wells gives: drug profiles closer to other labs, and a model that names compounds better in a lab it never saw | 30 s | 2:55 |
+| 09 | A control record that travels with a published result, so a reader can check it | 20 s | 3:15 |
+| 10 | The open [benchmark](benchmark/README.md): control wells that vary on purpose, and the methods compared on today's practice set | 20 s | 3:35 |
+| 11 | The proposed sharing layer: control summaries, and what would leave the lab at each level | 20 s | 3:55 |
 | 12 | Compare the proposed review with existing checks | 20 s | 4:15 |
 | 13 | Explain the 18-month pilot and the follow-on request for five years of FRO funding to expand the [benchmark](benchmark/README.md) | 30 s | 4:45 |
 | 14 | Invite a sponsor and partner lab to test the next delivery | 15 s | 5:00 |
 
-On slide 08, select a field to enlarge it and select it again to close. Elsewhere, click to advance, or use **Space**, **Right Arrow** or **Page Down**. Use **Left Arrow** or **Page Up** to go back. Press **D** to toggle short methods. Select **Appendix** or press **A** to open the supporting views. Press **Escape** to return to the talk. **Home** and **End** move to the first and last views of whichever deck is open.
+On appendix view A10, select a field to enlarge it and select it again to close. Elsewhere, click to advance, or use **Space**, **Right Arrow** or **Page Down**. Use **Left Arrow** or **Page Up** to go back. Press **D** to toggle short methods. Select **Appendix** or press **A** to open the supporting views. Press **Escape** to return to the talk. **Home** and **End** move to the first and last views of whichever deck is open.
 
-The [PDF](datum-line-deck.pdf) has **22 pages**. Pages 1–14 follow the talk. Pages 15–22 cover the [appendix](https://kat-titter.github.io/datum-line/#A0), starting with its index.
+The [PDF](datum-line-deck.pdf) has **25 pages**. Pages 1–14 follow the talk. Pages 15–25 cover the [appendix](https://kat-titter.github.io/datum-line/#A0), starting with its index.
 
 | Appendix | Supporting material |
 | --- | --- |
@@ -59,6 +59,9 @@ The [PDF](datum-line-deck.pdf) has **22 pages**. Pages 1–14 follow the talk. P
 | [A5](https://kat-titter.github.io/datum-line/#A5) | Control drift and drug responses over time |
 | [A6](https://kat-titter.github.io/datum-line/#A6) | How reference size affects agreement |
 | [A7](https://kat-titter.github.io/datum-line/#A7) | Threshold calibration at equal plate counts |
+| [A8](https://kat-titter.github.io/datum-line/#A8) | Two batches with similar cell counts and different cells |
+| [A9](https://kat-titter.github.io/datum-line/#A9) | The control check on Batch 11, beside cell count |
+| [A10](https://kat-titter.github.io/datum-line/#A10) | Twelve fields of DMSO wells from 11 labs, two of them from Lab 2 |
 
 The separate [archive](https://kat-titter.github.io/datum-line/archive.html) retains earlier views and 25 supporting boards, including the [market scenario on archive board A22](https://kat-titter.github.io/datum-line/archive.html#A22). Its board numbers are independent of the appendix above.
 
@@ -204,7 +207,7 @@ The published application [US 2025/0284864 A1](https://patents.google.com/patent
 | Path | Contents |
 | --- | --- |
 | [index.html](index.html) | Five-minute talk and optional appendix, with embedded images and fonts from Google Fonts |
-| [datum-line-deck.pdf](datum-line-deck.pdf) | 22 pages covering 14 talk views, the appendix index and 7 supporting views |
+| [datum-line-deck.pdf](datum-line-deck.pdf) | 25 pages covering 14 talk views, the appendix index and 10 supporting views |
 | [archive.html](archive.html) | Earlier views and 25 separately numbered archive boards |
 | [preview.png](preview.png) | Title slide for link previews |
 | [docs/](docs/) | Supporting documents and index |

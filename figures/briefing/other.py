@@ -6,6 +6,7 @@ def index(t,link,web,analysis,last_talk):
         'Lab 2 images from Batches 7 and 11','Why review Batch 11?','From a plate to a DMSO image',
         'Can a classifier identify the lab?', 'Drift and drug reproducibility',
         'How many labs make a reference?','Calibrating alerts at equal plate counts',
+        'Similar cell count, different cells','The control check on Batch 11','DMSO controls in 11 labs',
     ]
     refs=[
         ('All 25 evidence boards',web+'archive.html#A0'),
@@ -31,7 +32,7 @@ def index(t,link,web,analysis,last_talk):
     .contents a{color:#0c7559;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
     .contents .cols{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:35px}
     .contents h3{margin:0;line-height:44px;border-bottom:2px solid #14171a;font-size:24px;font-weight:600}
-    .contents .item{display:flex;align-items:center;height:48px;border-bottom:1px solid #d3d8da;color:#14171a;text-decoration:none}
+    .contents .item{display:flex;align-items:center;height:44px;border-bottom:1px solid #d3d8da;color:#14171a;text-decoration:none}
     .contents a.item:hover,.contents a.item:focus-visible{color:#0c7559;text-decoration:underline}
     .contents strong{display:inline-block;width:54px;font:500 20px 'IBM Plex Mono',monospace;color:#0c7559}
     </style><div class="contents"><h2>Figures and supporting documents</h2><nav><a href="#''' + last_talk + '''">Back to talk</a>''' + link(('All documents',web+'docs/')) + '</nav><div class="cols">'+''.join(cols)+'</div></div></template>'

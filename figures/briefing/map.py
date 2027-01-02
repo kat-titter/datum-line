@@ -15,6 +15,9 @@ GREEN='#0c7559'
 def load(name):
     return json.loads((DATA/name).read_text())
 
+# A batch name sits among other labs' wells: a halo in the plot's ground keeps the name readable and removes no well.
+HALO='paint-order:stroke;stroke:#eceeef;stroke-width:7px;stroke-linejoin:round'
+
 def label(x,y,s,anchor='start',weight=400,colour=SOFT,size=22):
     return (f'<text x="{x}" y="{y}" font-family="Archivo, Helvetica, sans-serif" font-size="{size}" '
             f'font-weight="{weight}" fill="{colour}" text-anchor="{anchor}">{s}</text>')
@@ -36,7 +39,8 @@ def window(rows,marked,x0,y0,w,h,pad=.06):
     unit=min(w/(b-a),h/(d-c))
     a,c=(a+b)/2-w/unit/2,(c+d)/2-h/unit/2
     inside=lambda r:0<=float(r['pc1'])-a<=w/unit and 0<=float(r['pc2'])-c<=h/unit
-    return (lambda r:x0+(float(r['pc1'])-a)*unit),(lambda r:y0+h-(float(r['pc2'])-c)*unit),inside
+    scale=((lambda v:x0+(v-a)*unit),(lambda v:y0+h-(v-c)*unit),(a,a+w/unit),(c,c+h/unit))      # the axes' ticks come from this same mapping
+    return (lambda r:x0+(float(r['pc1'])-a)*unit),(lambda r:y0+h-(float(r['pc2'])-c)*unit),inside,scale
 
 def centre(points,X,Y):
     """A lab's average: the mean of its plates, each plate one vote."""
@@ -106,13 +110,22 @@ def first_label(words,ax,ay,marked,badge,R,T):
     box=(lx-4.2*T,ly-T,lx,ly+6)
     assert not any(box[0]-6<px<box[2]+6 and box[1]-6<py<box[3]+6 for px,py in marked), 'the Batch 7 label sits on a marked well'
     assert not any(box[0]-R<rx<box[2]+R and box[1]-R<ry<box[3]+R for rx,ry in badge.values()), 'the Batch 7 label sits on a ring'
-    return '<g class="f" style="animation-delay:2.4s">'+label(lx,ly,words,'end',700,PINK,T)+'</g>'
+    return f'<g class="f" style="animation-delay:2.4s;{HALO}">'+label(lx,ly,words,'end',700,PINK,T)+'</g>'
 
 def colour_key(x,y,green,field,T):
-    """The key holds the two colours. What a dot and a ring are is in the line under the figure."""
-    return (f'<circle cx="{x+14}" cy="{y-11}" r="6" fill="{PINK}"/><circle cx="{x+52}" cy="{y-11}" r="16" fill="#fff" stroke="{PINK}" stroke-width="4"/>'+label(x+82,y,'Lab 2',size=T)
-            +f'<circle cx="{x+234}" cy="{y-11}" r="6" fill="{green}"/><circle cx="{x+272}" cy="{y-11}" r="16" fill="#fff" stroke="{green}" stroke-width="4"/>'
-            +label(x+302,y,f'The field, {field} other labs',size=T))
+    """One row under the x title, from the plot block's left edge: the two colours, a wider gap, then the two kinds of mark."""
+    dot=lambda cx,c:f'<circle cx="{cx}" cy="{y-11}" r="6" fill="{c}"/>'
+    return (dot(x+12,PINK)+label(x+28,y,'Lab 2',size=T)+dot(x+157,green)+label(x+173,y,f'{field} other labs',size=T)
+            +dot(x+467,SOFT)+label(x+483,y,'DMSO well',size=T)
+            +f'<circle cx="{x+688}" cy="{y-11}" r="15" fill="#fff" stroke="{SOFT}" stroke-width="4"/>'+label(x+714,y,'Lab centroid',size=T))
+
+def corner(x,y,size,wells,arm=30,a='PC1',b='PC2'):
+    """The axes of a projection: a small L at the plot's lower left, naming its two directions. A projection's values have no unit
+    to read off, so it carries no ticks. `x`, `y` is the L's corner; no drawn well may sit under the mark or its two names."""
+    wide,tall=arm+6+2.2*size,arm+8+size
+    assert not any(x-6<px<x+wide and y-size*.4-4<py<y+size*.4+4 or x-6<px<x+2.2*size and y-tall-4<py<y+4 for px,py in wells), 'the corner mark sits on a well'
+    return (f'<path d="M{x} {y-arm}V{y}H{x+arm}" fill="none" stroke="{INK}" stroke-width="2.5"/>'
+            +label(x+arm+6,round(y+size*.35,1),a,weight=600,colour=INK,size=size)+label(x-2,y-arm-8,b,weight=600,colour=INK,size=size))
 
 def number(lab):return int(lab.split('_')[1])
 
@@ -138,17 +151,20 @@ def reference_map():
     assert moved>between, 'the headline says Batch 11 sits further from Batch 7 than labs sit from each other'
     with (DATA/'e2-embedding.csv').open() as f:rows=list(csv.DictReader(f))
     early,late=mine=list(compared(rows,e23).items())
-    x0,y0,w,h,R,T=20,20,1000,466,25,31.9
-    X,Y,inside=window(rows,early[1]+late[1],x0,y0,w,h)
+    pca=load('e2-plate-position-1053600681.json')['pca']
+    assert pca['wells']==len(rows), 'the caption gives the variance shares of the fit these wells were projected by'
+    x0,y0,w,h,R,T=8,12,920,474,25,31.9
+    X,Y,inside,scale=window(rows,early[1]+late[1],x0,y0,w,h)
     others=sorted({r['lab'] for r in rows}-{'source_2'},key=number)
     shade=dict(zip(others,greens(len(others))))
     true={l:centre([r for r in rows if r['lab']==l],X,Y) for l in [*others,'source_2']}
     marked=[(X(p),Y(p)) for p in early[1]+late[1]]
     badge=clear(apart({l:list(p) for l,p in true.items()},2*R+14),true,marked,R,2*R+14,(x0,y0,x0+w,y0+h))
+    drawn=[p for l in others for p in [r for r in rows if r['lab']==l][::3]]+early[1]+late[1]
     def dots(points,fill,r,whole=False):
         """Wells as dots. The field's wells leave room for the rings; the two compared batches are drawn whole."""
         return wells_svg([(X(p),Y(p)) for p in points if inside(p)],fill,r,[] if whole else badge.values(),R+4)
-    g=[f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="18" fill="#eceeef"/>']
+    g=[f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" fill="#eceeef"/>',corner(x0+26,y0+h-26,T,[(X(p),Y(p)) for p in drawn if inside(p)],arm=42)]
     g+=[f'<g class="f" style="animation-delay:{.15+.09*k:.2f}s">'+dots([r for r in rows if r['lab']==l][::3],shade[l],3.6)+'</g>' for k,l in enumerate(others)]
     # Every well of the two batches is drawn. The arrow between them runs under the labs' rings.
     (ax,ay),(bx,by)=centre(early[1],X,Y),centre(late[1],X,Y)
@@ -159,10 +175,9 @@ def reference_map():
     g.append('<g class="f" style="animation-delay:4.2s">'+dots(late[1],PINK,4.4,True)+f'<polygon points="{head}" fill="{PINK}"/></g>')
     assert all(inside(p) for p in early[1]+late[1]), 'the reader line counts every well of both batches as drawn'
     g.append(first_label(name(early[0]),ax,ay,marked,badge,R,T))
-    g.append('<g class="f" style="animation-delay:4.2s">'+label(x0+w-24,by-62,name(late[0]),'end',700,PINK,T)+'</g>')
-    g.append(label(x0+26,y0+h-22,'closer = more alike',size=T))
-    g.append(colour_key(x0,y0+h+59,shade[others[2]],len(others),T))
-    g+=ruler(moved,between)
+    g.append(f'<g class="f" style="animation-delay:4.2s;{HALO}">'+label(x0+w-24,by-62,name(late[0]),'end',700,PINK,T)+'</g>')
+    g.append(colour_key(8,550,shade[others[2]],len(others),T))
+    g+=ruler(moved,between,e23,load('e2-plate-position-1053600681.json')['n_features'],T)
     wells=[len(v) for _,v in mine]
     alt=(f'DMSO wells from {len(others)+1} labs on two principal components. Each lab forms its own group. Lab 2 {name(early[0])} ({wells[0]} wells) sits beside Lab 2 and Lab 6. '
          f'{name(late[0])} ({wells[1]} wells) sits at the far edge. In all features the two batches are {moved:.1f} within-plate spreads apart. Two labs average {between:.1f}.')
@@ -170,24 +185,44 @@ def reference_map():
             'style="display:block; width:100%; height:auto;">'+''.join(g)+'</svg>')
     return figure,moved,between,wells
 
+def caption():
+    """The stage line under the map: its n and what is drawn."""
+    rows=load('e2-plate-position-1053600681.json')
+    one,two=rows['pca']['variance_explained'][:2]
+    return (f"<b>DMSO control profiles of {rows['n_labs']} laboratories.</b> Left, PCA (n = {rows['pca']['wells']:,} wells; PC1, {one:.1%}; PC2, {two:.1%} of variance). "
+            'Right, centroid distance; unit, mean well-to-centroid distance in a plate')
+
 def detail():
     """The reader's line for the map view, with its counts from the data."""
     wells=reference_map()[3]
     features=load('e9-replay.json')['labs']['source_2']['n_features']
     return (f'Eight wells per plate. Batch 7, {wells[0]} wells. Batch 11, {wells[1]}. Other labs, one well in three drawn. '
-            f'The 2D map is for the eye. Distances at right use all {features:,} features.')
+            f'Closer on the map means more alike. The 2D map is for the eye. Distances at right use all {features:,} features, in multiples of the mean distance of a DMSO well from its plate&#8217;s centroid. Features are scaled on the other ten labs for the two batches and on all 11 for the two labs. '
+            f'Two labs: the mean distance between two single-lab reference maps (e13).')
 
-def ruler(moved,between):
-    """The measured distance beside the projection: a 2D map is only for the eye. One bar per distance, on one scale."""
-    unit=500/moved
-    g=['<g class="f" style="animation-delay:4.6s">']
-    g.append(label(1090,133,f'{moved:.1f}×',weight=700,colour=PINK,size=104.3))
-    g.append(label(1090,190,'Batch 7 to Batch 11',weight=700,colour=INK,size=31.9))
-    g.append(f'<rect x="1090" y="212" width="{unit*moved:.1f}" height="24" fill="{PINK}"/>')
-    for y,value,caption,c in [(330,between,'Between two labs',GREEN),(440,1,'Within a plate',SOFT)]:
-        g.append(label(1090,y-18,caption,size=31.9))
-        g.append(f'<rect x="1090" y="{y}" width="{unit*value:.1f}" height="24" fill="{c}"/>')
-        g.append(label(round(1104+unit*value,1),y+23,f'{value:.0f}×' if value==1 else f'{value:.1f}×',colour=c,size=31.9))
+def ruler(moved,between,e23,features,T):
+    """The measured distances beside the projection, as a bar chart on one axis, and the count of the same two batches under it.
+
+    A 2D map is only for the eye: the bars use every feature. The unit, one within-plate spread, is the third bar."""
+    zero,per=1214,23.2
+    minus=lambda v:v.replace('-','−')
+    g=['<g class="f" style="animation-delay:4.6s">',label(990,40,'Distance between DMSO profiles',weight=700,colour=INK,size=T)]
+    for y,value,name,c,weight in [(84,moved,'Batch 7 to 11',PINK,700),(150,between,'Two labs',GREEN,400),(216,1,'One plate',SOFT,400)]:
+        g.append(label(zero-16,y+26,name,'end',weight,c if c==PINK else INK,T))
+        g.append(f'<rect x="{zero}" y="{y}" width="{per*value:.1f}" height="34" fill="{c}"/>')
+        g.append(label(round(zero+per*value+12,1),y+26,f'{value:.0f}' if value==1 else f'{value:.1f}',weight=weight,colour=c,size=T))
+    base=270
+    g.append(f'<path d="M{zero} 70V{base}H{zero+per*15:.0f}" fill="none" stroke="#666e72" stroke-width="2"/>')
+    for v in (0,5,10,15):
+        g+=[f'<path d="M{zero+per*v:.1f} {base}v9" stroke="#666e72" stroke-width="2"/>',label(round(zero+per*v,1),base+40,v,'middle',size=T)]
+    mid=zero+per*7.5
+    g.append(label(mid,base+82,'Distance (plate spreads)','middle',600,INK,T))
+    count=e23['count']
+    assert not count['significant_at_0.05'] and count['percent_ci95'][0]<0<count['percent_ci95'][1], 'the line reads as no change in the count'
+    g+=[f'<path d="M990 440H1620" stroke="#d1d6d8" stroke-width="2"/>',
+        label(990,490,'Cell count, Batch 11 vs 7',weight=700,colour=INK,size=T),
+        label(990,532,minus(f"{count['percent']:+.1f}%"),weight=700,colour=PINK,size=T)
+        +label(1096,532,minus(f"95% CI {count['percent_ci95'][0]:+.1f}% to {count['percent_ci95'][1]:+.1f}%"),size=T)]
     return g+['</g>']
 
 def timeline():
@@ -252,7 +287,7 @@ def transform(t: str,k: int)->str:
     if 'data-map-revision="2"' in t: return t
     assert '<template id="t4">' in t
     figure,moved,between,_=reference_map()
-    heads=[('On the map, Batch 11 sits far from Batch 7',f'{moved:.1f}× a plate’s spread apart. Two labs average {between:.1f}×'),
+    heads=[('Control cells vary inside a lab and between labs',f'Two batches, similar cell counts: {moved:.1f} plate spreads apart'),
            ('As control cells drift from baseline,','drug responses become less reproducible')]
     for i,(a,b) in enumerate(heads):
         t,n=re.subn(f'(<h2 class="s s{i}"[^>]+>).*?</h2>',lambda m:m[1].replace('width:900px','width:1168px')+a+'<br><span style="color:#3fe0a0;">'+b+'</span></h2>',t,count=1)
